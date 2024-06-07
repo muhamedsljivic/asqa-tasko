@@ -1,0 +1,51 @@
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
+import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/widget/my_button.dart';
+import 'package:task_management_app/view/widget/my_text_field.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:task_management_app/config/routes/routes.dart';
+
+class ForgotPasswordScreen extends StatelessWidget {
+  const ForgotPasswordScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final LoginController loginController = Get.find<LoginController>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Forgot Password'),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: DEFAULT_PADDING,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MyTextField(
+              labelText: 'Email',
+              hintText: 'example@gmail.com',
+              controller: loginController.emailController,
+            ),
+            SizedBox(height: 20),
+            MyButton(
+              onPressed: () async {
+                bool success = await loginController.sendResetLink();
+                if (success) {
+                  Get.snackbar('Success', 'Reset link sent to your email');
+                  Get.offNamed(AppLinks.login); // Preusmjeravanje na login ekran
+                } else {
+                  Get.snackbar('Error', 'Failed to send reset link');
+                }
+              },
+              text: 'Send Reset Link',
+              textSize: 14,
+              haveRoundedEdges: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

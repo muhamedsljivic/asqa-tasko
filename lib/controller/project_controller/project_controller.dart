@@ -1,0 +1,133 @@
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+import 'dart:async';
+
+import 'package:task_management_app/model/project_model/project_model.dart';
+
+class ProjectController extends GetxController {
+  var projects = <ProjectModel>[].obs;
+  var isLoading = false.obs;
+  Timer? _timer;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchProjects();
+    startAutoRefresh();
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel();
+    super.onClose();
+  }
+
+  void startAutoRefresh() {
+    _timer = Timer.periodic(Duration(minutes: 5), (timer) {
+      fetchProjects();
+    });
+  }
+
+  void fetchProjects() async {
+    isLoading.value = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      var responseData = json.decode(response.body);
+      if (responseData is List) {
+        projects.value = responseData.map((json) => ProjectModel.fromJson(json)).toList();
+      } else {
+        projects.value = [];
+      }
+    } else {
+      Get.snackbar('Error', 'Failed to load projects');
+    }
+
+    isLoading.value = false;
+  }
+
+  Future<void> addProject(String name) async {
+    isLoading.value = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({'name': name}),
+    );
+
+    if (response.statusCode == 201) {
+      fetchProjects();  // Refresh projects list after adding new project
+    } else {
+      Get.snackbar('Error', 'Failed to add project');
+    }
+
+    isLoading.value = false;
+  }
+
+  Future<void> updateProject(int id, String name) async {
+    isLoading.value = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.put(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$id'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({'name': name}),
+    );
+
+    if (response.statusCode == 202) {
+      fetchProjects();  // Refresh projects list after updating project
+    } else {
+      Get.snackbar('Error', 'Failed to update project');
+    }
+
+    isLoading.value = false;
+  }
+
+  Future<void> deleteProject(int id) async {
+    isLoading.value = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.delete(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$id'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 204) {
+      fetchProjects();  // Refresh projects list after deleting project
+    } else {
+      Get.snackbar('Error', 'Failed to delete project');
+    }
+
+    isLoading.value = false;
+  }
+
+  List<ProjectModel> get getProjects => projects.toList();
+}

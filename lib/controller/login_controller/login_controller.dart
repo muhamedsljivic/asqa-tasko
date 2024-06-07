@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
+
+class LoginController extends GetxController {
+  var emailController = TextEditingController();
+  var passwordController = TextEditingController();
+  var isLoading = false.obs;
+  var userName = ''.obs; 
+  var userId = ''.obs; 
+  var userCredits = 0.0.obs; 
+  var lastName = ''.obs;
+  var email = ''.obs;
+
+  Future<void> login() async {
+    isLoading.value = true;
+
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/login'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode(<String, String>{
+        'email': emailController.text,
+        'password': passwordController.text,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = json.decode(response.body);
+      final token = responseData['token'];
+      final userId = responseData['user_id'];
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString('token', token);
+      await prefs.setString('user_id', userId.toString());
+
+      await getUserInfo(token, userId); 
+
+      // Preusmjeravanje na BottomNavBar nakon uspješne prijave
+      Get.off(
+        () => BottomNavBar(),
+      );
+    } else {
+      Get.snackbar('Error', 'Login failed');
+    }
+
+    isLoading.value = false;
+  }
+
+  Future<void> getUserInfo(String token, int userId) async {
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/users/$userId'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = json.decode(response.body);
+      userName.value = responseData['data']['name'];
+      lastName.value = responseData['data']['last_name'];
+      email.value = responseData['data']['email'];
+      userCredits.value = responseData['data']['credit'].toDouble();
+    } else {
+      Get.snackbar('Error', 'Failed to fetch user info');
+    }
+  }
+
+  Future<bool> sendResetLink() async {
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/password/email'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(<String, String>{
+        'email': emailController.text,
+      }),
+    );
+
+    return response.statusCode == 200;
+  }
+}

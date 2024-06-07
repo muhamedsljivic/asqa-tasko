@@ -1,0 +1,57 @@
+name: task_management_app
+description: "A new Flutter project."
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.2
+  dotted_border: ^2.1.0
+  expandable_text: ^2.3.0
+  flutter_calendar_carousel:
+  flutter_rating_bar: ^4.0.1
+  flutter_switch: ^0.3.2
+  get: ^4.6.6
+  intl:
+  percent_indicator: ^4.2.3
+  sliver_tools: ^0.2.12
+  shared_preferences: ^2.2.3
+  http: ^1.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^2.0.0
+
+flutter:
+
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/dummy_chat/
+    - assets/images/dummy_files/
+    - assets/images/dummy_public_accounts/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/poppins/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/poppins/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/poppins/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/poppins/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/poppins/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/poppins/Poppins-Black.ttf
+          weight: 900

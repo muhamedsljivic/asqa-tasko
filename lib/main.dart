@@ -1,0 +1,29 @@
+import 'package:task_management_app/config/routes/routes.dart';
+import 'package:task_management_app/config/theme/light_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  Get.put(LoginController());
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      debugShowMaterialGrid: false,
+      debugShowCheckedModeBanner: false,
+      title: 'Tasko',
+      theme: lightTheme,
+      initialRoute: AppLinks.splashScreen,
+      getPages: AppRoutes.pages,
+      themeMode: ThemeMode.light,
+      defaultTransition: Transition.fadeIn,
+    );
+  }
+}

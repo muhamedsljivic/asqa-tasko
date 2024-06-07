@@ -1,0 +1,130 @@
+import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
+import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
+import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
+import 'package:task_management_app/view/screens/company/tasks/starting_tasks.dart';
+import 'package:task_management_app/constant/app_colors.dart';
+import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/widget/custom_app_bar.dart';
+import 'package:task_management_app/view/widget/dashboard_tiles.dart';
+import 'package:task_management_app/view/widget/my_text.dart';
+import 'package:task_management_app/view/widget/task_widget.dart';  // Import TasKWidget
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class EHome extends StatelessWidget {
+  const EHome({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<ProjectController>(
+      init: ProjectController(),
+      builder: (controller) {
+        return Scaffold(
+          appBar: const CustomAppBarWithLogo(),
+          body: ListView(
+            padding: DEFAULT_PADDING,
+            shrinkWrap: true,
+            physics: const BouncingScrollPhysics(),
+            children: [
+              MyText(
+                text: 'My Task',
+                size: 18,
+                weight: FontWeight.w500,
+              ),
+              MyText(
+                text: '10 Jan, 2022',
+                size: 12,
+                color: kDarkPurpleColor,
+                paddingBottom: 20,
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: dashBoardTiles(
+                      'Starting',
+                      '12',
+                      kBlueColor,
+                      () => Get.to(() => const StartingTasks()),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 15,
+                  ),
+                  Expanded(
+                    child: dashBoardTiles(
+                      'Running',
+                      '18',
+                      kYellowColor,
+                      () => Get.to(() => const RunningTasks()),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 15,
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: dashBoardTiles(
+                      'Completed',
+                      '26',
+                      kGreenColor,
+                      () => Get.to(() => const CompletedTasks()),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 15,
+                  ),
+                  Expanded(
+                    child: dashBoardTiles(
+                      'Cancel',
+                      '0',
+                      kRedColor,
+                      () => Get.to(() => const CancelTasks()),
+                    ),
+                  ),
+                ],
+              ),
+              MyText(
+                text: 'My latest task report',
+                size: 16,
+                weight: FontWeight.w500,
+                paddingTop: 30,
+              ),
+              const SizedBox(
+                height: 30,
+              ),
+              Obx(() {
+                if (controller.isLoading.value) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (controller.projects.isEmpty) {
+                  return Center(child: Text('No projects found'));
+                }
+
+                return ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: controller.projects.length,
+                  physics: const BouncingScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    var project = controller.projects[index];
+                    return TasKWidget(
+                      project: project,
+                    );
+                  },
+                );
+              }),
+              const SizedBox(
+                height: 60,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
