@@ -1,8 +1,7 @@
 import 'package:task_management_app/view/screens/company/give_rating/give_rating.dart';
+import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
-import 'package:task_management_app/view/screens/company/tasks/add_task/add_task.dart';
-import 'package:task_management_app/view/screens/company/tasks/add_task/invite_employees.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -33,8 +32,7 @@ class TaskDashBoard extends StatefulWidget {
   bool? urgentProject;
   double? indicatorProgress = 0.0;
   bool? haveRequestToJoin;
-  List<String>? assignees; 
-  
+  List<String>? assignees;
 
   @override
   State<TaskDashBoard> createState() => _TaskDashBoardState();
@@ -92,7 +90,7 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                   pinned: true,
                   leading: backButton(),
                   title: MyText(
-                    text: 'Project Dashboard',
+                    text: 'Project Details',
                     weight: FontWeight.w500,
                     size: 14,
                     color: kBlackColor2,
@@ -108,7 +106,7 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                                 onTap: () {
                                   Get.back();
                                   Get.to(
-                                    () => const AddTask(),
+                                    () => AddProject(),
                                   );
                                 },
                                 child: MyText(
@@ -168,8 +166,7 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                             'assets/images/dummy_chat/halil.jpg',
                             'assets/images/dummy_chat/amer.jpg',
                           ],
-                          description:
-                              widget.projectDesc, // Promijenjeno
+                          description: widget.projectDesc, // Promijenjeno
                           timeLeft: '4 d, 56 m, 45 s',
                         ),
                       ),
@@ -314,7 +311,8 @@ class TaskDetails extends StatelessWidget {
     this.timeLeft,
     this.projectProgress,
     this.persons,
-    this.indicatorProgress, String? projectDesc,
+    this.indicatorProgress,
+    String? projectDesc,
   }) : super(key: key);
   String? projectTitle, description, timeLeft;
   int? projectProgress;

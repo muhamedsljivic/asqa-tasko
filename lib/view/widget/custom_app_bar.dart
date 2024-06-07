@@ -35,7 +35,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 // ignore: must_be_immutable
-class CustomAppBarWithLogo extends StatelessWidget implements PreferredSizeWidget {
+class CustomAppBarWithLogo extends StatelessWidget
+    implements PreferredSizeWidget {
   const CustomAppBarWithLogo({
     Key? key,
   }) : super(key: key);
@@ -49,29 +50,32 @@ class CustomAppBarWithLogo extends StatelessWidget implements PreferredSizeWidge
       leading: Padding(
         padding: const EdgeInsets.only(left: 10),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset(
-              'assets/images/hc_icon.png',
-              height: 20,
+            Expanded(
+              child: Image.asset(
+                'assets/images/hc_icon.png',
+                height: 20,
+              ),
             ),
             SizedBox(width: 2),
             SizedBox(
-              width: 50, // Povećajte širinu po potrebi
               child: Obx(() => Text(
-                '${loginController.userCredits.value.toStringAsFixed(0)}',
-                style: TextStyle(
-                  color: kSecondaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-                overflow: TextOverflow.ellipsis,
-              )),
-            ),
+                    '${loginController.userCredits.value.toStringAsFixed(0)}',
+                    style: TextStyle(
+                      color: kSecondaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  )),
+            )
           ],
         ),
       ),
       title: Padding(
-        padding: const EdgeInsets.only(bottom: 10.0), // Dodajte padding ispod logotipa
+        padding: const EdgeInsets.only(
+            bottom: 10.0), // Dodajte padding ispod logotipa
         child: Image.asset(
           'assets/images/tasko_logo.png',
           height: 70, // Postavite visinu logotipa

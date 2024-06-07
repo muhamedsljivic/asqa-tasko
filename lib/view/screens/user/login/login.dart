@@ -4,7 +4,7 @@ import 'package:task_management_app/controller/login_controller/login_controller
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/screens/user/sign_up/sign_up.dart';
-import 'package:task_management_app/view/screens/user/forgot_password/reset.dart'; 
+import 'package:task_management_app/view/screens/user/forgot_password/reset.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
@@ -41,7 +41,7 @@ class _LoginState extends State<Login> {
             centerTitle: true,
             title: Image.asset(
               'assets/images/tasko_logo.png',
-              height: 70,  // Postavite visinu logotipa
+              height: 70, // Postavite visinu logotipa
             ),
           ),
           body: Center(
@@ -126,7 +126,8 @@ class _LoginState extends State<Login> {
           ),
           GestureDetector(
             onTap: () {
-              Get.to(() => const ForgotPasswordScreen());  // Navigacija na ekran za reset
+              Get.to(() =>
+                  const ForgotPasswordScreen()); // Navigacija na ekran za reset
             },
             child: MyText(
               paddingTop: 15.71,
@@ -145,6 +146,13 @@ class _LoginState extends State<Login> {
                     onPressed: () => controller.login(),
                   );
           }),
+          SizedBox(
+            height: 50,
+          ),
+          Image.asset(
+            "assets/images/login_photo.png",
+            height: 250,
+          ),
         ],
       ),
     );

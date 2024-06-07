@@ -29,7 +29,7 @@ const Map<String, String> statusMap = {
 
 // ignore: must_be_immutable
 class TasKWidget extends StatelessWidget {
-  final ProjectModel project;  
+  final ProjectModel project;
 
   TasKWidget({
     Key? key,
@@ -54,7 +54,7 @@ class TasKWidget extends StatelessWidget {
               projectDesc: project.projectDesc,
               urgentProject: project.statuses == 'urgent',
               indicatorProgress: project.indicatorProgress,
-              assignees: project.assignees, 
+              assignees: project.assignees,
             ),
           ),
           splashColor: kBlackColor.withOpacity(0.02),
@@ -84,9 +84,13 @@ class TasKWidget extends StatelessWidget {
                       ),
                       child: Center(
                         child: MyText(
-                          text: project.statuses == 'urgent' ? 'Urgent' : statusMap[project.statuses] ?? project.statuses,
+                          text: project.statuses == 'urgent'
+                              ? 'Urgent'
+                              : statusMap[project.statuses] ?? project.statuses,
                           size: 10,
-                          color: project.statuses == 'urgent' ? kRedColor : kSecondaryColor,
+                          color: project.statuses == 'urgent'
+                              ? kRedColor
+                              : kSecondaryColor,
                         ),
                       ),
                     ),
@@ -101,7 +105,8 @@ class TasKWidget extends StatelessWidget {
                       color: kBlackColor,
                     ),
                     MyText(
-                      text: '${getProgress(project.indicatorProgress)}% complete',
+                      text:
+                          '${getProgress(project.indicatorProgress)}% complete',
                       size: 12,
                       color: getProgressBarColor(project.indicatorProgress),
                     ),
@@ -137,29 +142,28 @@ class TasKWidget extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Expanded(
-                      flex: 7,
-                      child: Wrap(
-                        spacing: 10.0,
-                        alignment: WrapAlignment.start,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Image.asset(
-                            kClockLight,
-                            height: 15,
+                    Wrap(
+                      spacing: 10.0,
+                      alignment: WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Image.asset(
+                          kClockLight,
+                          height: 15,
+                        ),
+                        Text(
+                          project.indicatorProgress == 1.0
+                              ? getDaysAgo(project.createdAt)
+                              : formatDate(project.createdAt),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontStyle: FontStyle.italic,
+                            color: project.statuses == 'urgent'
+                                ? kRedColor
+                                : kPurpleColor,
                           ),
-                          Text(
-                            project.indicatorProgress == 1.0
-                                ? getDaysAgo(project.createdAt)
-                                : formatDate(project.createdAt),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontStyle: FontStyle.italic,
-                              color: project.statuses == 'urgent' ? kRedColor : kPurpleColor,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     Expanded(
                       flex: 3,
@@ -167,7 +171,8 @@ class TasKWidget extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           MyText(
-                            text: '${project.assignees.length} users on project',
+                            text:
+                                '${project.assignees.length} users on project',
                             size: 10,
                             color: kPurpleColor,
                           ),

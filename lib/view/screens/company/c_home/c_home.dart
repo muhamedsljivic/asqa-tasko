@@ -1,4 +1,4 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
 import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
@@ -8,7 +8,7 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/dashboard_tiles.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
-import 'package:task_management_app/view/widget/task_widget.dart';  // Import TasKWidget
+import 'package:task_management_app/view/widget/task_widget.dart'; // Import TasKWidget
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

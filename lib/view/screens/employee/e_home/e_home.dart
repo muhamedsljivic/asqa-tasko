@@ -1,4 +1,5 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:intl/intl.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
 import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
@@ -8,12 +9,19 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/dashboard_tiles.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
-import 'package:task_management_app/view/widget/task_widget.dart';  // Import TasKWidget
+import 'package:task_management_app/view/widget/task_widget.dart'; // Import TasKWidget
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class EHome extends StatelessWidget {
+class EHome extends StatefulWidget {
   const EHome({Key? key}) : super(key: key);
+
+  @override
+  State<EHome> createState() => _EHomeState();
+}
+
+class _EHomeState extends State<EHome> {
+  DateTime now = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +36,12 @@ class EHome extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             children: [
               MyText(
-                text: 'My Task',
+                text: 'My projects',
                 size: 18,
                 weight: FontWeight.w500,
               ),
               MyText(
-                text: '10 Jan, 2022',
+                text: '${now.day}.${now.month}.${now.year}',
                 size: 12,
                 color: kDarkPurpleColor,
                 paddingBottom: 20,
@@ -88,7 +96,7 @@ class EHome extends StatelessWidget {
                 ],
               ),
               MyText(
-                text: 'My latest task report',
+                text: 'My last projects',
                 size: 16,
                 weight: FontWeight.w500,
                 paddingTop: 30,

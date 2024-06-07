@@ -47,9 +47,10 @@ class ProjectController extends GetxController {
     if (response.statusCode == 200) {
       var responseData = json.decode(response.body);
       if (responseData is List) {
-        projects.value = responseData.map((json) => ProjectModel.fromJson(json)).toList();
+        projects.value =
+            responseData.map((json) => ProjectModel.fromJson(json)).toList();
       } else {
-        projects.value = [];
+        // projects.value = [];
       }
     } else {
       Get.snackbar('Error', 'Failed to load projects');
@@ -58,28 +59,60 @@ class ProjectController extends GetxController {
     isLoading.value = false;
   }
 
-  Future<void> addProject(String name) async {
-    isLoading.value = true;
+  Future<void> addProject(String name, String description, String status,
+      bool isPublic, String bucketStatus) async {
+    try {
+      isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    final response = await http.post(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({'name': name}),
-    );
+      final response = await http.post(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({"project_name": name, "project_desc": "desc"}),
+      );
+      print(response.body);
+      print(response.statusCode);
+      print(token);
 
-    if (response.statusCode == 201) {
-      fetchProjects();  // Refresh projects list after adding new project
-    } else {
+      if (response.statusCode == 201) {
+        Map<String, dynamic> responseData = json.decode(response.body);
+
+        if (responseData.containsKey('data') && responseData['data'] != null) {
+          Map<String, dynamic> data = responseData['data'];
+
+          String projectName = data['project_name'] ?? '';
+          String projectDesc = data['project_desc'] ?? '';
+          String statuses = data['stasuses'] ?? '';
+          bool isPublic = data['is_public'] ?? false;
+          String bucketStasus = data['bucket_status'] ?? '';
+
+          ProjectModel project = ProjectModel(
+              projectName: projectName,
+              projectDesc: projectDesc,
+              statuses: statuses,
+              isPublic: isPublic,
+              bucketStatus: bucketStasus);
+
+          projects.add(project);
+        } else {
+          print('Error: Invalid response data');
+        }
+      } else {
+        Get.snackbar('Error', 'Failed to add project');
+      }
+
+      isLoading.value = false;
+    } catch (error) {
+      print('Error adding project: $error');
       Get.snackbar('Error', 'Failed to add project');
+      isLoading.value = false;
     }
-
-    isLoading.value = false;
   }
 
   Future<void> updateProject(int id, String name) async {
@@ -98,7 +131,7 @@ class ProjectController extends GetxController {
     );
 
     if (response.statusCode == 202) {
-      fetchProjects();  // Refresh projects list after updating project
+      fetchProjects(); // Refresh projects list after updating project
     } else {
       Get.snackbar('Error', 'Failed to update project');
     }
@@ -121,7 +154,7 @@ class ProjectController extends GetxController {
     );
 
     if (response.statusCode == 204) {
-      fetchProjects();  // Refresh projects list after deleting project
+      fetchProjects(); // Refresh projects list after deleting project
     } else {
       Get.snackbar('Error', 'Failed to delete project');
     }

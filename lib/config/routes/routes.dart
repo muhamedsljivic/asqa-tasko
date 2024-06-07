@@ -2,10 +2,10 @@ import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.d
 import 'package:task_management_app/view/screens/chat/chat_head.dart';
 import 'package:task_management_app/view/screens/chat/chat_screen.dart';
 import 'package:task_management_app/view/screens/company/get_employee_account/get_employee_account.dart';
+import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
 import 'package:task_management_app/view/screens/company/subscriptions/payment.dart';
 import 'package:task_management_app/view/screens/company/subscriptions/subscription.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/task_dash_board.dart';
-import 'package:task_management_app/view/screens/company/tasks/add_task/add_task.dart';
 import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
@@ -36,10 +36,6 @@ class AppRoutes {
     GetPage(
       name: AppLinks.getStarted,
       page: () => const GetStarted(),
-    ),
-    GetPage(
-      name: AppLinks.login,
-      page: () => const Login(),
     ),
     GetPage(
       name: AppLinks.login,
@@ -99,8 +95,8 @@ class AppRoutes {
       page: () => TaskDashBoard(),
     ),
     GetPage(
-      name: AppLinks.addTask,
-      page: () => const AddTask(),
+      name: AppLinks.createProject,
+      page: () => AddProject(),
     ),
     GetPage(
       name: AppLinks.startingTasks,
@@ -165,7 +161,7 @@ class AppLinks {
 //  Tasks
   static const tasks = '/tasks';
   static const taskDashBoard = '/task_dash_board';
-  static const addTask = '/add_task';
+  static const createProject = '/create_project';
   static const startingTasks = '/starting_tasks';
   static const runningTasks = '/running_tasks';
   static const completedTasks = '/completed_tasks';

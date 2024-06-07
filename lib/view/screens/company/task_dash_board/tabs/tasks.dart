@@ -31,6 +31,7 @@ class Tasks extends StatelessWidget {
                       weight: FontWeight.w500,
                       text: 'Task to do',
                     ),
+                    Text("Add new task"),
                   ],
                 ),
               ),

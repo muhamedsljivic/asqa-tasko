@@ -2,6 +2,7 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/screens/employee/e_home/e_home.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -15,7 +16,11 @@ class AddProject extends StatelessWidget {
   final ProjectController projectController = Get.put(ProjectController());
 
   final TextEditingController projectNameController = TextEditingController();
-  final TextEditingController projectDescriptionController = TextEditingController();
+  final TextEditingController projectDescriptionController =
+      TextEditingController();
+  final TextEditingController statusesController = TextEditingController();
+  final TextEditingController isPublicController = TextEditingController();
+  final TextEditingController bucketStatusController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +85,7 @@ class AddProject extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<String>(
-                              items: ['No', 'Yes']
-                                  .map((String value) {
+                              items: ['No', 'Yes'].map((String value) {
                                 return DropdownMenuItem<String>(
                                   value: value,
                                   child: MyText(text: value),
@@ -120,8 +124,7 @@ class AddProject extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<String>(
-                              items: ['No', 'Yes']
-                                  .map((String value) {
+                              items: ['No', 'Yes'].map((String value) {
                                 return DropdownMenuItem<String>(
                                   value: value,
                                   child: MyText(text: value),
@@ -267,7 +270,20 @@ class AddProject extends StatelessWidget {
                 haveRoundedEdges: true,
                 haveCustomElevation: true,
                 onPressed: () async {
-                  await projectController.addProject(projectNameController.text);
+                  String projectName = projectNameController.text.trim();
+                  String projectDescription =
+                      projectDescriptionController.text.trim();
+                  String status = statusesController.text.trim();
+                  bool isPublic = isPublicController.text.trim() == true;
+                  String bucketStatus = bucketStatusController.text.trim();
+                  if (projectName.isEmpty) {
+                    Get.snackbar('Error', 'Name is required');
+                    return;
+                  }
+                  Get.snackbar('Success', 'Project is created');
+                  await projectController.addProject(projectName,
+                      projectDescription, status, isPublic, bucketStatus);
+                  Get.to(() => EHome());
                 },
                 text: 'Create Project',
               ),
