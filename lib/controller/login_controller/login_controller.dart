@@ -3,15 +3,18 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 
 class LoginController extends GetxController {
+  final ProjectController projectController = Get.find<ProjectController>();
+
   var emailController = TextEditingController();
   var passwordController = TextEditingController();
   var isLoading = false.obs;
-  var userName = ''.obs; 
-  var userId = ''.obs; 
-  var userCredits = 0.0.obs; 
+  var userName = ''.obs;
+  var userId = ''.obs;
+  var userCredits = 0.0.obs;
   var lastName = ''.obs;
   var email = ''.obs;
 
@@ -38,7 +41,9 @@ class LoginController extends GetxController {
       await prefs.setString('token', token);
       await prefs.setString('user_id', userId.toString());
 
-      await getUserInfo(token, userId); 
+      await getUserInfo(token, userId);
+
+      await projectController.fetchProjects();
 
       // Preusmjeravanje na BottomNavBar nakon uspješne prijave
       Get.off(

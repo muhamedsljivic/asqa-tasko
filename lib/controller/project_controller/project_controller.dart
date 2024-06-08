@@ -30,33 +30,50 @@ class ProjectController extends GetxController {
     });
   }
 
-  void fetchProjects() async {
-    isLoading.value = true;
+  Future<void> fetchProjects() async {
+    try {
+      isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
-      if (responseData is List) {
-        projects.value =
-            responseData.map((json) => ProjectModel.fromJson(json)).toList();
-      } else {
-        // projects.value = [];
+      if (token == null) {
+        print('Error: No token found');
+        isLoading.value = false;
+        return;
       }
-    } else {
-      Get.snackbar('Error', 'Failed to load projects');
-    }
 
-    isLoading.value = false;
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        Map<String, dynamic> responseData = json.decode(response.body);
+
+        if (responseData.containsKey('data') && responseData['data'] != null) {
+          List<dynamic> projectsData = responseData['data'];
+
+          projects.clear();
+          for (var project in projectsData) {
+            projects.add(ProjectModel.fromJson(project));
+          }
+        } else {
+          print('Error: Invalid response data');
+        }
+      } else {
+        print(
+            'Error: Failed to fetch projects with status code ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error: $e');
+    } finally {
+      // Ensure isLoading is set to false when the operation completes
+      isLoading.value = false;
+    }
   }
 
   Future<void> addProject(String name, String description, String status,

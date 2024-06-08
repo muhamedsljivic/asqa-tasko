@@ -1,3 +1,4 @@
+import 'package:get/get_navigation/get_navigation.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -31,7 +32,62 @@ class Tasks extends StatelessWidget {
                       weight: FontWeight.w500,
                       text: 'Task to do',
                     ),
-                    Text("Add new task"),
+                    InkWell(
+                        onTap: () async {
+                          await showDialog<void>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                    content: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: <Widget>[
+                                        Positioned(
+                                          right: -40,
+                                          top: -40,
+                                          child: InkResponse(
+                                            onTap: () {
+                                              Navigator.of(context).pop();
+                                            },
+                                            child: const CircleAvatar(
+                                              backgroundColor: Colors.red,
+                                              child: Icon(Icons.close),
+                                            ),
+                                          ),
+                                        ),
+                                        Form(
+                                          // key: _formKey,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.all(8),
+                                                child: TextFormField(),
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.all(8),
+                                                child: TextFormField(),
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.all(8),
+                                                child: ElevatedButton(
+                                                  child: const Text('Submit'),
+                                                  onPressed: () {
+                                                    // if (_formKey.currentState!.validate()) {
+                                                    //   _formKey.currentState!.save();
+                                                    // }
+                                                  },
+                                                ),
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ));
+                        },
+                        child: Text("Add new task")),
                   ],
                 ),
               ),

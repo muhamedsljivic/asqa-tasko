@@ -143,7 +143,7 @@ class _LoginState extends State<Login> {
                 ? const Center(child: CircularProgressIndicator())
                 : MyButton(
                     text: 'Sign in',
-                    onPressed: () => controller.login(),
+                    onPressed: () => {controller.login()},
                   );
           }),
           SizedBox(

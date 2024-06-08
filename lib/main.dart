@@ -3,9 +3,11 @@ import 'package:task_management_app/config/theme/light_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  Get.put(ProjectController());
   Get.put(LoginController());
   runApp(const MyApp());
 }
