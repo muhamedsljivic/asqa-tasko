@@ -10,8 +10,9 @@ import 'package:task_management_app/model/task_model/task_model.dart';
 class TaskController extends GetxController {
   var tasks = <TaskModel>[].obs;
   var isLoading = false.obs;
-  var taskType = 0.obs;  // Dodajemo varijablu taskType
+  var taskType = 0.obs; // Dodajemo varijablu taskType
   Timer? _timer;
+  int? projectsId;
 
   // Lista zaposlenika
   final List<InviteEmployeesModel> allEmployees = [
@@ -67,50 +68,87 @@ class TaskController extends GetxController {
       fetchTasks();
     });
   }
-void fetchTasks() async {
-  isLoading.value = true;
 
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? token = prefs.getString('token');
-  String? userId = prefs.getString('user_id');
+  void fetchTasks() async {
+    isLoading.value = true;
 
-  final response = await http.get(
-    Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/my/$userId'),
-    headers: {
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
-    },
-  );
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    // String? userId = prefs.getString('user_id');
 
-  print('Status Code: ${response.statusCode}');
-  print('Response Body: ${response.body}');
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
 
-  if (response.statusCode == 200) {
-    var responseData = json.decode(response.body);
+    if (response.statusCode == 200) {
+      var responseData = json.decode(response.body);
+      if (responseData['data'] is List) {
+        var data = responseData['data'] as List;
 
-    if (responseData['data'] is List) {
-      var data = responseData['data'] as List;
-      tasks.value = data.map((json) => TaskModel.fromJson(json)).toList();
-      print('Broj zadataka: ${tasks.length}');
+        tasks.value = data
+            .map((json) => TaskModel.fromJson(json))
+            // .where((task) => task.projectsId == projectsId)
+            .toList();
+        print('Number of tasks: ${tasks.length}');
+      } else {
+        print(
+            'Error: Expected a list, but got ${responseData['data'].runtimeType}');
+        tasks.value = [];
+      }
     } else {
-      print('Greška: Očekivana lista, ali dobiven je ${responseData['data'].runtimeType}');
-      tasks.value = [];  // Resetirajte listu zadataka
+      Get.snackbar('Error', 'Failed to load tasks');
     }
-  } else {
-    Get.snackbar('Error', 'Failed to load tasks');
+
+    isLoading.value = false;
   }
 
-  isLoading.value = false;
-}
+  Future<void> addTask(String title, String description, int projectId) async {
+    isLoading.value = true;
 
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
 
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+      headers: {
+        "Accept": "application/json",
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        'name': title,
+        'description': description,
+        // 'due_data': due_data,
+        'projects_id': projectId,
+      }),
+    );
+
+    print('Status Code: ${response.statusCode}');
+    print('Response Body: ${response.body}');
+    print(token);
+
+    if (response.statusCode == 201) {
+      var responseData = json.decode(response.body);
+      var newTask = TaskModel.fromJson(responseData['data']);
+      tasks.add(newTask);
+      Get.snackbar('Success', 'Task added successfully');
+    } else {
+      Get.snackbar('Error', 'Failed to add task');
+    }
+
+    isLoading.value = false;
+  }
 
   List<TaskModel> get getTasks => tasks.toList();
 
   void selectTasksToDo(String taskName, bool isSelected, int index) {
     var data = tasks[index];
     data.isSelected = !data.isSelected;
-    tasks[index] = data;  // Update the task in the list
+    tasks[index] = data; // Update the task in the list
     update();
   }
 }

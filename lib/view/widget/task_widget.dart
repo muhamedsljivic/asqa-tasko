@@ -48,15 +48,18 @@ class TasKWidget extends StatelessWidget {
         elevation: 10,
         shadowColor: kBlackColor.withOpacity(0.2),
         child: InkWell(
-          onTap: () => Get.to(
-            () => TaskDashBoard(
-              projectTitle: project.projectName,
-              projectDesc: project.projectDesc,
-              urgentProject: project.statuses == 'urgent',
-              indicatorProgress: project.indicatorProgress,
-              assignees: project.assignees,
+          onTap: () => {
+            Get.to(
+              () => TaskDashBoard(
+                id: project.id,
+                projectTitle: project.projectName,
+                projectDesc: project.projectDesc,
+                urgentProject: project.statuses == 'urgent',
+                indicatorProgress: project.indicatorProgress,
+                assignees: project.assignees,
+              ),
             ),
-          ),
+          },
           splashColor: kBlackColor.withOpacity(0.02),
           highlightColor: kBlackColor.withOpacity(0.02),
           borderRadius: RadiusHandler.radius10,

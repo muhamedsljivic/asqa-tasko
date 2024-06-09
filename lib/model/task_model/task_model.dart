@@ -2,10 +2,11 @@ class TaskModel {
   TaskModel({
     required this.name,
     required this.description,
+    required this.projectsId,
     this.dueDate,
-    required this.status,
-    required this.priority,
-    required this.assigneeName,
+    this.status,
+    this.priority,
+    this.assigneeName,
     this.projectTitle,
     this.urgentProject = false,
     this.timeLeft,
@@ -16,10 +17,11 @@ class TaskModel {
 
   String name;
   String description;
+  int projectsId;
   DateTime? dueDate;
-  String status;
-  String priority;
-  String assigneeName;
+  String? status;
+  String? priority;
+  String? assigneeName;
   String? projectTitle;
   String? timeLeft;
   int? personsWorking;
@@ -31,16 +33,20 @@ class TaskModel {
     return TaskModel(
       name: json['name'],
       description: json['description'],
-      dueDate: json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
+      dueDate:
+          json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
       status: json['status'],
       priority: json['priority'],
-      assigneeName: json['assignee_to'] != null ? json['assignee_to']['name'] : 'Unassigned',
+      assigneeName: json['assignee_to'] != null
+          ? json['assignee_to']['name']
+          : 'Unassigned',
       projectTitle: json['project_title'] ?? '',
       urgentProject: json['urgent_project'] ?? false,
       timeLeft: json['time_left'] ?? '',
       personsWorking: json['persons_working'] ?? 0,
       indicatorProgress: (json['indicator_progress'] ?? 0.0).toDouble(),
       isSelected: false,
+      projectsId: json['projects_id'] ?? 0,
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:task_management_app/model/task_model/task_model.dart';
 
 class ProjectModel {
+  final int? id;
   final String projectName;
   final String projectDesc;
   final String statuses;
@@ -14,6 +15,7 @@ class ProjectModel {
   final List<TaskModel> tasks; // Dodano za zadatke
 
   ProjectModel({
+    this.id,
     required this.projectName,
     required this.projectDesc,
     required this.statuses,
@@ -26,7 +28,6 @@ class ProjectModel {
     required this.bucketStatus,
     this.tasks = const [], // Inicijalizacija praznom listom
   });
-
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
     List<String> assignees = [];
     if (json['assignee_to'] != null && json['assignee_to'] is List) {
@@ -43,15 +44,22 @@ class ProjectModel {
     }
 
     return ProjectModel(
+      id: json['id'] ?? 0,
       projectName: json['project_name'],
       projectDesc: json['project_desc'],
       statuses: json['statuses'],
       assignees: assignees,
       indicatorProgress: json['indicator_progress'] ?? 0.0,
       isPublic: json['is_public'] == 'yes',
-      createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
-      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
-      deletedAt: json['deleted_at'] != null ? DateTime.parse(json['deleted_at']) : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'])
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'])
+          : null,
+      deletedAt: json['deleted_at'] != null
+          ? DateTime.parse(json['deleted_at'])
+          : null,
       bucketStatus: json['bucket_status'],
       tasks: tasks,
     );

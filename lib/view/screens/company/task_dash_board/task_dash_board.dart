@@ -17,6 +17,7 @@ import 'package:percent_indicator/percent_indicator.dart';
 class TaskDashBoard extends StatefulWidget {
   TaskDashBoard({
     Key? key,
+    this.id,
     this.projectTitle,
     this.projectDesc, // Dodano
     this.urgentProject = false,
@@ -26,6 +27,7 @@ class TaskDashBoard extends StatefulWidget {
     this.assignees,
   }) : super(key: key);
 
+  int? id;
   String? projectTitle;
   String? projectDesc; // Dodano
   int? projectProgress;
@@ -40,24 +42,21 @@ class TaskDashBoard extends StatefulWidget {
 
 class _TaskDashBoardState extends State<TaskDashBoard>
     with SingleTickerProviderStateMixin {
-  final List<String>? tabs = [
-    'Task',
-    'Comment',
-  ];
+  final List<String>? tabs = ['Task', 'Comment'];
 
-  final List<Widget>? tabsData = [
-    const Tasks(),
-    const Comments(),
-  ];
+  List<Widget>? tabsData;
+  late int projectId;
 
   int? currentIndex = 0;
   TabController? _controller;
 
   @override
   void initState() {
+    super.initState();
+    projectId = widget.id!;
     print('Assignees u TaskDashBoard: ${widget.assignees}');
     _controller = TabController(
-      length: 2, // Promijenjeno
+      length: tabs!.length,
       vsync: this,
       initialIndex: currentIndex!,
     );
@@ -66,13 +65,16 @@ class _TaskDashBoardState extends State<TaskDashBoard>
         currentIndex = _controller!.index;
       });
     });
-    super.initState();
+    tabsData = [
+      Tasks(projectId: projectId),
+      const Comments(),
+    ];
   }
 
   @override
   void dispose() {
-    super.dispose();
     _controller!.dispose();
+    super.dispose();
   }
 
   @override

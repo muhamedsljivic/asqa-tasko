@@ -1,4 +1,3 @@
-import 'package:get/get_navigation/get_navigation.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -6,9 +5,16 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class Tasks extends StatelessWidget {
-  const Tasks({Key? key}) : super(key: key);
+class Tasks extends StatefulWidget {
+  final int? projectId; // Accept projectId
 
+  const Tasks({Key? key, this.projectId}) : super(key: key);
+
+  @override
+  State<Tasks> createState() => _TasksState();
+}
+
+class _TasksState extends State<Tasks> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TaskController>(
@@ -33,84 +39,114 @@ class Tasks extends StatelessWidget {
                       text: 'Task to do',
                     ),
                     InkWell(
-                        onTap: () async {
-                          await showDialog<void>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                    content: Stack(
-                                      clipBehavior: Clip.none,
-                                      children: <Widget>[
-                                        Positioned(
-                                          right: -40,
-                                          top: -40,
-                                          child: InkResponse(
-                                            onTap: () {
-                                              Navigator.of(context).pop();
-                                            },
-                                            child: const CircleAvatar(
-                                              backgroundColor: Colors.red,
-                                              child: Icon(Icons.close),
-                                            ),
-                                          ),
-                                        ),
-                                        Form(
-                                          // key: _formKey,
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.all(8),
-                                                child: TextFormField(),
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.all(8),
-                                                child: TextFormField(),
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.all(8),
-                                                child: ElevatedButton(
-                                                  child: const Text('Submit'),
-                                                  onPressed: () {
-                                                    // if (_formKey.currentState!.validate()) {
-                                                    //   _formKey.currentState!.save();
-                                                    // }
-                                                  },
-                                                ),
-                                              )
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ));
-                        },
-                        child: Text("Add new task")),
+                      onTap: () async {
+                        await _showAddTaskDialog(context, controller);
+                      },
+                      child: Text("Add new task"),
+                    ),
                   ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    var data = controller.getTasks[index];
-                    return tasksTiles(
-                      data.name,
-                      data.isSelected,
-                      index,
-                    );
-                  },
-                  childCount: controller.getTasks.length,
-                ),
-              ),
-            ),
+            Obx(() {
+              if (controller.isLoading.value) {
+                return SliverToBoxAdapter(
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              } else if (controller.getTasks.isEmpty) {
+                return SliverToBoxAdapter(
+                  child: Center(
+                    child: Text("No tasks available"),
+                  ),
+                );
+              } else {
+                return SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        var data = controller.getTasks[index];
+                        return tasksTiles(
+                          data.name,
+                          data.isSelected,
+                          index,
+                        );
+                      },
+                      childCount: controller.getTasks.length,
+                    ),
+                  ),
+                );
+              }
+            }),
           ],
         );
       },
+    );
+  }
+
+  Future<void> _showAddTaskDialog(
+      BuildContext context, TaskController controller) async {
+    TextEditingController taskNameController = TextEditingController();
+    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            Positioned(
+              right: -40,
+              top: -40,
+              child: InkResponse(
+                onTap: () {
+                  Navigator.of(context).pop();
+                },
+                child: const CircleAvatar(
+                  backgroundColor: Colors.red,
+                  child: Icon(Icons.close),
+                ),
+              ),
+            ),
+            Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: TextFormField(
+                      controller: taskNameController,
+                      decoration: const InputDecoration(labelText: 'Task Name'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a task name';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: ElevatedButton(
+                      child: const Text('Add Task'),
+                      onPressed: () {
+                        if (taskNameController.text.isNotEmpty) {
+                          controller.addTask(
+                              "Task", "Description", widget.projectId!);
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    ),
+                  )
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
