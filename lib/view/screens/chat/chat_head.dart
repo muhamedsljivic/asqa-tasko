@@ -23,7 +23,7 @@ class ChatHead extends StatelessWidget {
               toolbarHeight: 80,
               leadingWidth: 75,
               pinned: true,
-              leading: currentUser(),
+              // leading: currentUser(),
               title: MyText(
                 size: 14,
                 text: 'Connections',
