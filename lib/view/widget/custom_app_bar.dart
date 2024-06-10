@@ -75,7 +75,7 @@ class CustomAppBarWithLogo extends StatelessWidget
       ),
       title: Padding(
         padding: const EdgeInsets.only(
-            bottom: 10.0), // Dodajte padding ispod logotipa
+            bottom: 10.0), 
         child: Image.asset(
           'assets/images/tasko_logo.png',
           height: 70, // Postavite visinu logotipa
