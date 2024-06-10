@@ -53,8 +53,8 @@ class TaskController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchTasks();
-    startAutoRefresh();
+    // fetchTasks();
+    // startAutoRefresh();
   }
 
   @override
@@ -65,11 +65,11 @@ class TaskController extends GetxController {
 
   void startAutoRefresh() {
     _timer = Timer.periodic(Duration(minutes: 5), (timer) {
-      fetchTasks();
+      // fetchTasks();
     });
   }
 
-  void fetchTasks() async {
+  void fetchTasks(int? projectID) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -91,7 +91,7 @@ class TaskController extends GetxController {
 
         tasks.value = data
             .map((json) => TaskModel.fromJson(json))
-            // .where((task) => task.projectsId == projectsId)
+            .where((task) => task.projectsId == projectID)
             .toList();
         print('Number of tasks: ${tasks.length}');
       } else {

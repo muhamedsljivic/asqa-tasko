@@ -4,28 +4,28 @@ class ProjectModel {
   final int? id;
   final String projectName;
   final String projectDesc;
-  final String statuses;
+  final String? statuses;
   final List<String> assignees;
   final double indicatorProgress;
-  final bool isPublic;
+  final bool? isPublic;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
-  final String bucketStatus;
+  final String? bucketStatus;
   final List<TaskModel> tasks; // Dodano za zadatke
 
   ProjectModel({
     this.id,
     required this.projectName,
     required this.projectDesc,
-    required this.statuses,
+    this.statuses,
     this.assignees = const [],
     this.indicatorProgress = 0.0,
-    required this.isPublic,
+    this.isPublic,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
-    required this.bucketStatus,
+    this.bucketStatus,
     this.tasks = const [], // Inicijalizacija praznom listom
   });
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
@@ -47,7 +47,7 @@ class ProjectModel {
       id: json['id'] ?? 0,
       projectName: json['project_name'],
       projectDesc: json['project_desc'],
-      statuses: json['statuses'],
+      statuses: json['statuses'], // change
       assignees: assignees,
       indicatorProgress: json['indicator_progress'] ?? 0.0,
       isPublic: json['is_public'] == 'yes',
@@ -60,7 +60,7 @@ class ProjectModel {
       deletedAt: json['deleted_at'] != null
           ? DateTime.parse(json['deleted_at'])
           : null,
-      bucketStatus: json['bucket_status'],
+      bucketStatus: json['bucket_status'], // change
       tasks: tasks,
     );
   }

@@ -76,8 +76,7 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> addProject(String name, String description, String status,
-      bool isPublic, String bucketStatus) async {
+  Future<void> addProject(String name, String description) async {
     try {
       isLoading.value = true;
 
@@ -117,6 +116,7 @@ class ProjectController extends GetxController {
               bucketStatus: bucketStasus);
 
           projects.add(project);
+          fetchProjects();
         } else {
           print('Error: Invalid response data');
         }

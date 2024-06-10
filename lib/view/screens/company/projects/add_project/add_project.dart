@@ -1,3 +1,4 @@
+import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -273,17 +274,20 @@ class AddProject extends StatelessWidget {
                   String projectName = projectNameController.text.trim();
                   String projectDescription =
                       projectDescriptionController.text.trim();
-                  String status = statusesController.text.trim();
-                  bool isPublic = isPublicController.text.trim() == true;
-                  String bucketStatus = bucketStatusController.text.trim();
+                  // String status = statusesController.text.trim();
+                  // bool isPublic = isPublicController.text.trim() == true;
+                  // String bucketStatus = bucketStatusController.text.trim();
                   if (projectName.isEmpty) {
                     Get.snackbar('Error', 'Name is required');
                     return;
                   }
                   Get.snackbar('Success', 'Project is created');
-                  await projectController.addProject(projectName,
-                      projectDescription, status, isPublic, bucketStatus);
-                  Get.to(() => EHome());
+
+                  await projectController.addProject(
+                      projectName, projectDescription);
+
+                  // Get.back();
+                  // Navigator.pushReplacementNamed(context, AppLinks.eHome);
                 },
                 text: 'Create Project',
               ),

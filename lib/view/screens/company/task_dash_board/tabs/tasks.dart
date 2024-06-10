@@ -15,6 +15,14 @@ class Tasks extends StatefulWidget {
 }
 
 class _TasksState extends State<Tasks> {
+  late TaskController taskController;
+  @override
+  void initState() {
+    super.initState();
+    taskController = Get.put(TaskController());
+    taskController.fetchTasks(widget.projectId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TaskController>(
@@ -134,8 +142,8 @@ class _TasksState extends State<Tasks> {
                       child: const Text('Add Task'),
                       onPressed: () {
                         if (taskNameController.text.isNotEmpty) {
-                          controller.addTask(
-                              "Task", "Description", widget.projectId!);
+                          controller.addTask(taskNameController.text,
+                              "Description", widget.projectId!);
                           Navigator.of(context).pop();
                         }
                       },

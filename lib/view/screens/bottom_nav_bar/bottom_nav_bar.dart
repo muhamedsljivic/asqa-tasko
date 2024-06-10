@@ -49,15 +49,13 @@ class _BottomNavBarState extends State<BottomNavBar> {
       extendBodyBehindAppBar: true,
       extendBody: true,
       floatingActionButton: InkWell(
-        onTap: () {
-          setState(() {
-            Get.to(() => AddProject());
-            // if (widget.userType == 'company') {
-            //   Get.to(() => const AddTask());
-            // } else {
-            //   Get.to(() => const Tasks());
-            // }
-          });
+        onTap: () async {
+          final result = await Get.to(() => AddProject());
+          if (result == 'project_created') {
+            setState(() {
+              currentIndex = 0; // Navigate to EHome
+            });
+          }
         },
         child: Container(
           height: 50,
