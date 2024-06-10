@@ -50,7 +50,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Starting',
-                      '12',
+                      '12 projects',
                       kBlueColor,
                       () => Get.to(() => const StartingTasks()),
                     ),
@@ -61,7 +61,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Running',
-                      '18',
+                      '18 projects',
                       kYellowColor,
                       () => Get.to(() => const RunningTasks()),
                     ),
@@ -76,7 +76,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Completed',
-                      '26',
+                      '26 projects',
                       kGreenColor,
                       () => Get.to(() => const CompletedTasks()),
                     ),
@@ -86,8 +86,8 @@ class _EHomeState extends State<EHome> {
                   ),
                   Expanded(
                     child: dashBoardTiles(
-                      'Cancel',
-                      '0',
+                      'Create',
+                      'New project',
                       kRedColor,
                       () => Get.to(() => const CancelTasks()),
                     ),
@@ -95,7 +95,7 @@ class _EHomeState extends State<EHome> {
                 ],
               ),
               MyText(
-                text: 'My last projects',
+                text: 'My recent projects',
                 size: 16,
                 weight: FontWeight.w500,
                 paddingTop: 30,

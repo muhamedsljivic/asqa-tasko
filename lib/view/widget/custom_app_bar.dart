@@ -44,67 +44,50 @@ class CustomAppBarWithLogo extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
-
     return AppBar(
       centerTitle: true,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Image.asset(
-                'assets/images/hc_icon.png',
-                height: 20,
-              ),
-            ),
-            SizedBox(width: 2),
-            SizedBox(
-              child: Obx(() => Text(
-                    '${loginController.userCredits.value.toStringAsFixed(0)}',
-                    style: TextStyle(
-                      color: kSecondaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  )),
-            )
-          ],
-        ),
-      ),
-      title: Padding(
-        padding: const EdgeInsets.only(
-            bottom: 10.0), 
-        child: Image.asset(
-          'assets/images/tasko_logo.png',
-          height: 70, // Postavite visinu logotipa
-        ),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: Center(
-            child: IconButton(
-              onPressed: () => Get.to(
-                const Calendar(),
-              ),
-              padding: EdgeInsets.zero,
-              icon: Container(
-                height: 40,
-                width: 40,
-                decoration: iconBg,
-                child: Center(
-                  child: Image.asset(
-                    kCalendarIcon,
-                    height: 20,
-                  ),
-                ),
-              ),
-            ),
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/images/hc_icon.png',
+            height: 25,
           ),
-        ),
-      ],
+          SizedBox(width: 5),
+          Obx(() => Text(
+                '${loginController.userCredits.value.toStringAsFixed(0)}',
+                style: TextStyle(
+                  color: kSecondaryColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+                overflow: TextOverflow.ellipsis,
+              )),
+        ],
+      ),
+
+      // actions: [
+      //   Padding(
+      //     padding: const EdgeInsets.only(right: 10),
+      //     child: Center(
+      //       child: IconButton(
+      //         onPressed: () => Get.to(const Calendar()),
+      //         padding: EdgeInsets.zero,
+      //         icon: Container(
+      //           height: 40,
+      //           width: 40,
+      //           decoration: iconBg,
+      //           child: Center(
+      //             child: Image.asset(
+      //               kCalendarIcon,
+      //               height: 20,
+      //             ),
+      //           ),
+      //         ),
+      //       ),
+      //     ),
+      //   ),
+      // ],
     );
   }
 
