@@ -9,6 +9,12 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+enum Status {
+  newStatus,
+  inProgress,
+  completed,
+}
+
 class AddProject extends StatelessWidget {
   AddProject({Key? key}) : super(key: key);
 
@@ -62,10 +68,10 @@ class AddProject extends StatelessWidget {
                     ],
                   ),
                 ),
-                AddProjectInputField(
-                  haveLabel: false,
-                  hintText: 'NEW  IN PROGRESS  COMPLETED',
-                ),
+                //  AddProjectDropdownField<Status>(
+                //   items: Status.values,
+                //   labelText: 'Task to add to bucket when in status',
+                // ),
                 AddProjectInputField(
                   labelText: 'Task to add to bucket when in status:',
                   hintText: 'COMPLETED',

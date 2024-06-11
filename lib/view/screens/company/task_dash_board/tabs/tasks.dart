@@ -1,6 +1,8 @@
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/view/screens/company/task_dash_board/tabs/detailed_task.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -162,43 +164,59 @@ class _TasksState extends State<Tasks> {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 15),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            borderRadius: RadiusHandler.radius10,
-            color: kPrimaryColor,
-            boxShadow: [
-              BoxShadow(
-                offset: const Offset(2, 2),
-                color: kBlackColor.withOpacity(0.04),
-                blurRadius: 6,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Checkbox(
-                value: isSelected,
-                onChanged: (value) {
-                  controller.selectTasksToDo(taskName, isSelected, index);
-                },
-                activeColor: kSecondaryColor,
-                checkColor: kPrimaryColor,
-                side: const BorderSide(
-                  color: kSecondaryColor,
-                  width: 2.0,
+        return GestureDetector(
+          onTap: () {
+            Get.to(() => DetailedTask(
+                  taskTitle: taskName,
+                  id: index,
+                  assignees: [],
+                  haveRequestToJoin: true,
+                  indicatorProgress: 0.5,
+                  taskDesc: "Desc",
+                  taskProgress: 1,
+                  urgentTask: true,
+                ));
+
+            print('a');
+          },
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: RadiusHandler.radius10,
+              color: kPrimaryColor,
+              boxShadow: [
+                BoxShadow(
+                  offset: const Offset(2, 2),
+                  color: kBlackColor.withOpacity(0.04),
+                  blurRadius: 6,
                 ),
-              ),
-              Expanded(
-                flex: 8,
-                child: MyText(
-                  text: taskName,
-                  color: kBlackColor2,
-                  paddingRight: 15,
+              ],
+            ),
+            child: Row(
+              children: [
+                Checkbox(
+                  value: isSelected,
+                  onChanged: (value) {
+                    controller.selectTasksToDo(taskName, isSelected, index);
+                  },
+                  activeColor: kSecondaryColor,
+                  checkColor: kPrimaryColor,
+                  side: const BorderSide(
+                    color: kSecondaryColor,
+                    width: 2.0,
+                  ),
                 ),
-              ),
-            ],
+                Expanded(
+                  flex: 8,
+                  child: MyText(
+                    text: taskName,
+                    color: kBlackColor2,
+                    paddingRight: 15,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

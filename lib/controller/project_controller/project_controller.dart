@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +8,8 @@ import 'dart:async';
 import 'package:task_management_app/model/project_model/project_model.dart';
 
 class ProjectController extends GetxController {
+  var projectNameController = TextEditingController();
+  var projectDescriptionController = TextEditingController();
   var projects = <ProjectModel>[].obs;
   var isLoading = false.obs;
   Timer? _timer;
@@ -28,6 +31,40 @@ class ProjectController extends GetxController {
     _timer = Timer.periodic(Duration(minutes: 5), (timer) {
       fetchProjects();
     });
+  }
+
+  Future<void> fetchProject(int projectID) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+
+      if (token == null) {
+        print('Error: No token found');
+        throw Exception('No token found');
+      }
+
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        Map<String, dynamic> responseData = json.decode(response.body);
+        projectNameController.text = responseData['data']['project_name'];
+        projectDescriptionController.text =
+            responseData['data']['project_desc'];
+      } else {
+        print(
+            'Error: Failed to fetch project with status code ${response.statusCode}');
+        throw Exception('Failed to fetch project');
+      }
+    } catch (e) {
+      print('Error: $e');
+      throw e;
+    }
   }
 
   Future<void> fetchProjects() async {
@@ -132,7 +169,7 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> updateProject(int id, String name) async {
+  Future<void> updateProject(int id, String name, String desc) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -141,11 +178,13 @@ class ProjectController extends GetxController {
     final response = await http.put(
       Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$id'),
       headers: {
+        "Accept": "application/json",
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
-      body: json.encode({'name': name}),
+      body: json.encode({'project_name': name, 'project_desc': desc}),
     );
+    print(response.body);
 
     if (response.statusCode == 202) {
       fetchProjects(); // Refresh projects list after updating project

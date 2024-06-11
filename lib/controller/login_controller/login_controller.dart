@@ -50,6 +50,7 @@ class LoginController extends GetxController {
         () => BottomNavBar(),
       );
     } else {
+      print("AA");
       Get.snackbar('Error', 'Login failed');
     }
 

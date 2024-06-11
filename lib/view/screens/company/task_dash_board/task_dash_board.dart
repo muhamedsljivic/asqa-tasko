@@ -1,5 +1,5 @@
-import 'package:task_management_app/view/screens/company/give_rating/give_rating.dart';
-import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/screens/company/projects/update_project/update_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
@@ -49,6 +49,7 @@ class _TaskDashBoardState extends State<TaskDashBoard>
 
   int? currentIndex = 0;
   TabController? _controller;
+  final ProjectController _projectController = Get.put(ProjectController());
 
   @override
   void initState() {
@@ -105,10 +106,12 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                           return [
                             PopupMenuItem(
                               child: GestureDetector(
-                                onTap: () {
-                                  Get.back();
+                                onTap: () async {
+                                  _projectController.fetchProject(projectId);
                                   Get.to(
-                                    () => AddProject(),
+                                    () => UpdateProject(
+                                      projectID: projectId,
+                                    ),
                                   );
                                 },
                                 child: MyText(
@@ -118,26 +121,54 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                               ),
                             ),
                             PopupMenuItem(
-                              onTap: () {},
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return AlertDialog(
+                                      title: Text('Confirm Delete'),
+                                      content: Text(
+                                          'Are you sure you want to delete the project?'),
+                                      actions: <Widget>[
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                          },
+                                          child: Text('No'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            _projectController
+                                                .deleteProject(projectId);
+                                            Navigator.of(context).pop();
+                                            Navigator.of(context).pop();
+                                          },
+                                          child: Text('Yes'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
                               child: MyText(
                                 text: 'Delete Project',
                                 size: 12,
                               ),
                             ),
-                            PopupMenuItem(
-                              child: GestureDetector(
-                                onTap: () {
-                                  Get.back();
-                                  Get.to(
-                                    () => const GiveRating(),
-                                  );
-                                },
-                                child: MyText(
-                                  text: 'Rated',
-                                  size: 12,
-                                ),
-                              ),
-                            ),
+                            // PopupMenuItem(
+                            //   child: GestureDetector(
+                            //     onTap: () {
+                            //       Get.back();
+                            //       Get.to(
+                            //         () => const GiveRating(),
+                            //       );
+                            //     },
+                            //     child: MyText(
+                            //       text: 'Rated',
+                            //       size: 12,
+                            //     ),
+                            //   ),
+                            // ),
                           ];
                         },
                         shape: RadiusHandler.roundedRadius10,

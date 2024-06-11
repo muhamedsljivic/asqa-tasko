@@ -1,4 +1,5 @@
 import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
+import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
 import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
@@ -89,7 +90,7 @@ class _EHomeState extends State<EHome> {
                       'Create',
                       'New project',
                       kRedColor,
-                      () => Get.to(() => const CancelTasks()),
+                      () => Get.to(() => AddProject()),
                     ),
                   ),
                 ],
