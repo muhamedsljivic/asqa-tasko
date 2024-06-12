@@ -127,11 +127,11 @@ class ProjectController extends GetxController {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
-        body: json.encode({"project_name": name, "project_desc": "desc"}),
+        body: json.encode({
+          "project_name": name,
+          "project_desc": description,
+        }),
       );
-      print(response.body);
-      print(response.statusCode);
-      print(token);
 
       if (response.statusCode == 201) {
         Map<String, dynamic> responseData = json.decode(response.body);
@@ -141,7 +141,7 @@ class ProjectController extends GetxController {
 
           String projectName = data['project_name'] ?? '';
           String projectDesc = data['project_desc'] ?? '';
-          String statuses = data['stasuses'] ?? '';
+          String statuses = data['statuses'] ?? '';
           bool isPublic = data['is_public'] ?? false;
           String bucketStasus = data['bucket_status'] ?? '';
 

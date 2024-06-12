@@ -46,6 +46,9 @@ class CustomAppBarWithLogo extends StatelessWidget
     final LoginController loginController = Get.find<LoginController>();
     return AppBar(
       centerTitle: true,
+      leading: Icon(
+        Icons.abc,
+      ),
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

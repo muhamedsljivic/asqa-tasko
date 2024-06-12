@@ -40,11 +40,8 @@ class _EHomeState extends State<EHome> {
                 size: 18,
                 weight: FontWeight.w500,
               ),
-              MyText(
-                text: '${now.day}.${now.month}.${now.year}',
-                size: 12,
-                color: kDarkPurpleColor,
-                paddingBottom: 20,
+              SizedBox(
+                height: 20,
               ),
               Row(
                 children: [

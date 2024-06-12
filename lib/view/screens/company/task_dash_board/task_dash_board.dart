@@ -105,19 +105,17 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                         itemBuilder: (context) {
                           return [
                             PopupMenuItem(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  _projectController.fetchProject(projectId);
-                                  Get.to(
-                                    () => UpdateProject(
-                                      projectID: projectId,
-                                    ),
-                                  );
-                                },
-                                child: MyText(
-                                  text: 'Edit Project',
-                                  size: 12,
-                                ),
+                              onTap: () async {
+                                _projectController.fetchProject(projectId);
+                                Get.to(
+                                  () => UpdateProject(
+                                    projectID: projectId,
+                                  ),
+                                );
+                              },
+                              child: MyText(
+                                text: 'Edit Project',
+                                size: 12,
                               ),
                             ),
                             PopupMenuItem(

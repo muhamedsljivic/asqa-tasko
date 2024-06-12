@@ -54,116 +54,6 @@ class _UpdateProjectState extends State<UpdateProject> {
                   controller: projectController.projectDescriptionController,
                   maxLines: 4,
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      MyText(
-                        text: 'Statuses',
-                        weight: FontWeight.w500,
-                      ),
-                    ],
-                  ),
-                ),
-                AddProjectInputField(
-                  haveLabel: false,
-                  hintText: 'NEW  IN PROGRESS  COMPLETED',
-                  // controller: statusesController,
-                ),
-                AddProjectInputField(
-                  labelText: 'Task to add to bucket when in status:',
-                  hintText: 'COMPLETED',
-                  // controller: bucketStatusController,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MyText(
-                              text: 'Hide if Public',
-                              weight: FontWeight.w500,
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              // value: isPublicController.text,
-                              items: ['No', 'Yes'].map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: MyText(text: value),
-                                );
-                              }).toList(),
-                              onChanged: (String? newValue) {
-                                // isPublicController.text = newValue!;
-                              },
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kBorderColor,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kSecondaryColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MyText(
-                              text: 'Request join',
-                              weight: FontWeight.w500,
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              // value: statusesController.text,
-                              items: ['No', 'Yes'].map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: MyText(text: value),
-                                );
-                              }).toList(),
-                              onChanged: (String? newValue) {
-                                // statusesController.text = newValue!;
-                              },
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kBorderColor,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kSecondaryColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
@@ -273,12 +163,13 @@ class _UpdateProjectState extends State<UpdateProject> {
                 haveRoundedEdges: true,
                 haveCustomElevation: true,
                 onPressed: () async {
-                  // String projectName = projectNameController.text.trim();
-                  // String projectDescription =
-                  // projectDescriptionController.text.trim();
-
                   if (projectController.projectNameController.text.isEmpty) {
                     Get.snackbar('Error', 'Name is required');
+                    return;
+                  }
+                  if (projectController
+                      .projectDescriptionController.text.isEmpty) {
+                    Get.snackbar('Error', 'Description is required');
                     return;
                   }
                   await projectController.updateProject(

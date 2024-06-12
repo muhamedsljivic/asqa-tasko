@@ -1,5 +1,7 @@
+import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +17,11 @@ class ForgotPasswordScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Forgot Password'),
+        leading: backButton(),
+        title: Text(
+          'Forgot Password',
+          style: TextStyle(color: kSecondaryColor, fontSize: 18),
+        ),
         centerTitle: true,
       ),
       body: Padding(
@@ -34,7 +40,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                 bool success = await loginController.sendResetLink();
                 if (success) {
                   Get.snackbar('Success', 'Reset link sent to your email');
-                  Get.offNamed(AppLinks.login); // Preusmjeravanje na login ekran
+                  Get.offNamed(
+                      AppLinks.login); // Preusmjeravanje na login ekran
                 } else {
                   Get.snackbar('Error', 'Failed to send reset link');
                 }

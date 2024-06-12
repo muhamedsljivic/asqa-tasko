@@ -3,17 +3,12 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
+import 'package:task_management_app/view/widget/custom_project_dropdown.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-enum Status {
-  newStatus,
-  inProgress,
-  completed,
-}
 
 class AddProject extends StatelessWidget {
   AddProject({Key? key}) : super(key: key);
@@ -27,6 +22,30 @@ class AddProject extends StatelessWidget {
   final TextEditingController isPublicController = TextEditingController();
   final TextEditingController bucketStatusController = TextEditingController();
 
+  static const Map<String, String> statusMap = {
+    'new': 'New',
+    'in_progress': 'In Progress',
+    'completed': 'Completed',
+    'blocked': 'Blocked',
+    'defferred': 'Defferred',
+    'paused': 'Paused',
+    'in_review': 'In Review',
+    'backlog': 'Backlog',
+    're_open': 'Re-Open',
+    'done': 'Done',
+    'failed': 'Failed',
+    'open': 'Open',
+    'closed': 'Closed',
+    'postponed': 'Postponed',
+  };
+  String statusMapKey = "";
+  String bucketMapKey = "";
+
+  static const Map<String, String> bucketMap = {
+    'in_progress': 'In Progress',
+    'new': 'New',
+    'completed': 'Completed',
+  };
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,110 +75,16 @@ class AddProject extends StatelessWidget {
                   controller: projectDescriptionController,
                   maxLines: 4,
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      MyText(
-                        text: 'Statuses',
-                        weight: FontWeight.w500,
-                      ),
-                    ],
-                  ),
-                ),
-                //  AddProjectDropdownField<Status>(
-                //   items: Status.values,
-                //   labelText: 'Task to add to bucket when in status',
+                // AddProjectDropdownField(
+                //   labelText: 'Statuses',
+                //   items: statusMap.values.toList(),
+                //   onChanged: (value) {
+                //     statusMapKey = statusMap.keys.firstWhere(
+                //       (k) => statusMap[k] == value,
+                //     );
+                //   },
                 // ),
-                AddProjectInputField(
-                  labelText: 'Task to add to bucket when in status:',
-                  hintText: 'COMPLETED',
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MyText(
-                              text: 'Hide if Public',
-                              weight: FontWeight.w500,
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              items: ['No', 'Yes'].map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: MyText(text: value),
-                                );
-                              }).toList(),
-                              onChanged: (_) {},
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kBorderColor,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kSecondaryColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MyText(
-                              text: 'Request join',
-                              weight: FontWeight.w500,
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              items: ['No', 'Yes'].map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: MyText(text: value),
-                                );
-                              }).toList(),
-                              onChanged: (_) {},
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kBorderColor,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: kSecondaryColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
@@ -278,13 +203,15 @@ class AddProject extends StatelessWidget {
                   String projectName = projectNameController.text.trim();
                   String projectDescription =
                       projectDescriptionController.text.trim();
-                  // String status = statusesController.text.trim();
-                  // bool isPublic = isPublicController.text.trim() == true;
-                  // String bucketStatus = bucketStatusController.text.trim();
+
                   if (projectName.isEmpty) {
                     Get.snackbar('Error', 'Name is required');
                     return;
+                  } else if (projectDescription.isEmpty) {
+                    Get.snackbar('Error', 'Description is required');
+                    return;
                   }
+
                   Get.snackbar('Success', 'Project is created');
 
                   await projectController.addProject(

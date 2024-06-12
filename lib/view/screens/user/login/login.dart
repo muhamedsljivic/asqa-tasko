@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/screens/launch/get_started.dart';
 import 'package:task_management_app/view/screens/user/sign_up/sign_up.dart';
 import 'package:task_management_app/view/screens/user/forgot_password/reset.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
@@ -18,6 +20,8 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   int _currentIndex = 0;
+  final ValueNotifier<bool> _isPasswordVisible =
+      ValueNotifier<bool>(false); // ValueNotifier for password visibility
 
   void _getCurrentIndex(int index) {
     setState(() {
@@ -38,10 +42,28 @@ class _LoginState extends State<Login> {
         return Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                onPressed: () => Get.to(() => const GetStarted()),
+                icon: Container(
+                  height: 40,
+                  width: 40,
+                  decoration: iconBg,
+                  child: Center(
+                    child: Image.asset(
+                      kArrowBack,
+                      width: 24,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             centerTitle: true,
             title: Image.asset(
               'assets/images/tasko_logo.png',
-              height: 70, // Postavite visinu logotipa
+              height: 70, // Set the height of the logo
             ),
           ),
           body: Center(
@@ -117,17 +139,31 @@ class _LoginState extends State<Login> {
             labelText: 'Email',
             hintText: 'example@gmail.com',
           ),
-          MyTextField(
-            controller: controller.passwordController,
-            labelText: 'Password',
-            hintText: '**********',
-            obSecure: true,
-            bottomPadding: 0.0,
+          ValueListenableBuilder<bool>(
+            valueListenable: _isPasswordVisible,
+            builder: (context, isPasswordVisible, child) {
+              return MyTextField(
+                controller: controller.passwordController,
+                labelText: 'Password',
+                hintText: '**********',
+                obSecure:
+                    !isPasswordVisible, // Use ValueNotifier value for visibility
+                bottomPadding: 0.0,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    _isPasswordVisible.value = !isPasswordVisible;
+                  },
+                ),
+              );
+            },
           ),
           GestureDetector(
             onTap: () {
               Get.to(() =>
-                  const ForgotPasswordScreen()); // Navigacija na ekran za reset
+                  const ForgotPasswordScreen()); // Navigation to reset screen
             },
             child: MyText(
               paddingTop: 15.71,

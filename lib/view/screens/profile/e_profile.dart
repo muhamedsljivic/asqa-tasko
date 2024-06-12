@@ -15,7 +15,8 @@ class EProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final loginController = Get.find<LoginController>(); // Dohvaćanje kontrolera
+    final loginController =
+        Get.find<LoginController>(); // Dohvaćanje kontrolera
 
     return Scaffold(
       appBar: AppBar(
@@ -62,7 +63,8 @@ class EProfile extends StatelessWidget {
           Obx(() => MyText(
                 paddingTop: 20,
                 align: TextAlign.center,
-                text: loginController.userName.value,
+                text:
+                    '${loginController.userName.value} ${loginController.lastName.value}',
                 size: 16,
                 weight: FontWeight.w500,
               )),
@@ -74,7 +76,7 @@ class EProfile extends StatelessWidget {
           const SizedBox(
             height: 30,
           ),
-      
+
           const SizedBox(
             height: 30,
           ),
@@ -92,16 +94,16 @@ class EProfile extends StatelessWidget {
           //   bgColor: kGreenColor,
           //   onTap: () => Get.toNamed(AppLinks.report),
           // ),
-          
-          ProfileTiles(
-            icon: kAlarmClock,
-            iconSize: 19,
-            haveNotificationButton: true,
-            title: 'Notification settings',
-            bgColor: kYellowColor,
-            onTap: () {},
-          ),
-         
+
+          // ProfileTiles(
+          //   icon: kAlarmClock,
+          //   iconSize: 19,
+          //   haveNotificationButton: true,
+          //   title: 'Notification settings',
+          //   bgColor: kYellowColor,
+          //   onTap: () {},
+          // ),
+
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,

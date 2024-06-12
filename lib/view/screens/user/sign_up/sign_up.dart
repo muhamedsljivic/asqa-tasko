@@ -10,6 +10,10 @@ class SignUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ValueNotifier<bool> _isPasswordVisible = ValueNotifier<bool>(false);
+    final ValueNotifier<bool> _isConfirmPasswordVisible =
+        ValueNotifier<bool>(false);
+
     return GetBuilder<SignUpController>(
       init: SignUpController(),
       builder: (signUpController) {
@@ -40,18 +44,50 @@ class SignUp extends StatelessWidget {
                       hintText: 'example@gmail.com',
                       controller: signUpController.emailController,
                     ),
-                    MyTextField(
-                      labelText: 'Password',
-                      hintText: '**********',
-                      obSecure: true,
-                      controller: signUpController.passwordController,
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isPasswordVisible,
+                      builder: (context, isPasswordVisible, child) {
+                        return MyTextField(
+                          labelText: 'Password',
+                          hintText: '**********',
+                          obSecure: !isPasswordVisible,
+                          controller: signUpController.passwordController,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isPasswordVisible
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () {
+                              _isPasswordVisible.value = !isPasswordVisible;
+                            },
+                          ),
+                        );
+                      },
                     ),
-                    MyTextField(
-                      labelText: 'Confirm Password',
-                      hintText: '**********',
-                      obSecure: true,
-                      controller: signUpController.confirmPasswordController,
-                      bottomPadding: 30,
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isConfirmPasswordVisible,
+                      builder: (context, isConfirmPasswordVisible, child) {
+                        return MyTextField(
+                          labelText: 'Confirm Password',
+                          hintText: '**********',
+                          obSecure: !isConfirmPasswordVisible,
+                          controller:
+                              signUpController.confirmPasswordController,
+                          bottomPadding: 30,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              isConfirmPasswordVisible
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () {
+                              _isConfirmPasswordVisible.value =
+                                  !isConfirmPasswordVisible;
+                            },
+                          ),
+                        );
+                      },
                     ),
                     Row(
                       children: [

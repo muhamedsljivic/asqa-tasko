@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 // ignore: must_be_immutable
 class MyTextField extends StatefulWidget {
-  // ignore: prefer_typing_uninitialized_variables
   var labelText, hintText;
   bool? obSecure;
   double? bottomPadding;
   TextEditingController? controller = TextEditingController();
+  Widget? suffixIcon;
 
   MyTextField({
     Key? key,
@@ -17,6 +17,7 @@ class MyTextField extends StatefulWidget {
     this.bottomPadding = 25.0,
     this.controller,
     this.obSecure = false,
+    this.suffixIcon,
   }) : super(key: key);
 
   @override
@@ -50,6 +51,7 @@ class _MyTextFieldState extends State<MyTextField> {
               ),
             ],
           ),
+          suffixIcon: widget.suffixIcon, // Add the suffix icon here
           hintText: '${widget.hintText}',
           hintStyle: TextFieldStyling.hintStyle,
           enabledBorder: TextFieldStyling.enableBorder,
@@ -62,7 +64,6 @@ class _MyTextFieldState extends State<MyTextField> {
 
 // ignore: must_be_immutable
 class CustomTextField extends StatefulWidget {
-  // ignore: prefer_typing_uninitialized_variables
   var labelText, hintText;
   bool? obSecure, haveSuffixIcon;
   TextEditingController? controller = TextEditingController();
