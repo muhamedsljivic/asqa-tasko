@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/view/screens/launch/get_started.dart';
 import 'package:task_management_app/view/screens/user/sign_up/sign_up.dart';
 import 'package:task_management_app/view/screens/user/forgot_password/reset.dart';
+import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
@@ -42,24 +41,7 @@ class _LoginState extends State<Login> {
         return Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Get.to(() => const GetStarted()),
-                icon: Container(
-                  height: 40,
-                  width: 40,
-                  decoration: iconBg,
-                  child: Center(
-                    child: Image.asset(
-                      kArrowBack,
-                      width: 24,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            leading: backButton(),
             centerTitle: true,
             title: Image.asset(
               'assets/images/tasko_logo.png',

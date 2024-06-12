@@ -21,7 +21,8 @@ class EProfile extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: backButton(),
+        // leading: backButton(),
+        leading: Icon(Icons.abc),
         title: MyText(
           text: 'TASKO',
           size: 26,
