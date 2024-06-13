@@ -3,13 +3,13 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
-import 'package:task_management_app/view/widget/custom_project_dropdown.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+// ignore: must_be_immutable
 class AddProject extends StatelessWidget {
   AddProject({Key? key}) : super(key: key);
 

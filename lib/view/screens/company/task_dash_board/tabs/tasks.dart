@@ -46,14 +46,14 @@ class _TasksState extends State<Tasks> {
                   children: [
                     MyText(
                       weight: FontWeight.w500,
-                      text: 'Task to do',
+                      text: 'Tasks',
                     ),
-                    InkWell(
-                      onTap: () async {
-                        await _showAddTaskDialog(context, controller);
-                      },
-                      child: Text("Add new task"),
-                    ),
+                    // InkWell(
+                    //   onTap: () async {
+                    //     await _showAddTaskDialog(context, controller);
+                    //   },
+                    //   child: Text("Add new task"),
+                    // ),
                   ],
                 ),
               ),
@@ -96,69 +96,69 @@ class _TasksState extends State<Tasks> {
     );
   }
 
-  Future<void> _showAddTaskDialog(
-      BuildContext context, TaskController controller) async {
-    TextEditingController taskNameController = TextEditingController();
-    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  // Future<void> _showAddTaskDialog(
+  //     BuildContext context, TaskController controller) async {
+  //   TextEditingController taskNameController = TextEditingController();
+  //   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Stack(
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            Positioned(
-              right: -40,
-              top: -40,
-              child: InkResponse(
-                onTap: () {
-                  Navigator.of(context).pop();
-                },
-                child: const CircleAvatar(
-                  backgroundColor: Colors.red,
-                  child: Icon(Icons.close),
-                ),
-              ),
-            ),
-            Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: TextFormField(
-                      controller: taskNameController,
-                      decoration: const InputDecoration(labelText: 'Task Name'),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter a task name';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: ElevatedButton(
-                      child: const Text('Add Task'),
-                      onPressed: () {
-                        if (taskNameController.text.isNotEmpty) {
-                          controller.addTask(taskNameController.text,
-                              "Description", widget.projectId!);
-                          Navigator.of(context).pop();
-                        }
-                      },
-                    ),
-                  )
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  //   return showDialog<void>(
+  //     context: context,
+  //     builder: (context) => AlertDialog(
+  //       content: Stack(
+  //         clipBehavior: Clip.none,
+  //         children: <Widget>[
+  //           Positioned(
+  //             right: -40,
+  //             top: -40,
+  //             child: InkResponse(
+  //               onTap: () {
+  //                 Navigator.of(context).pop();
+  //               },
+  //               child: const CircleAvatar(
+  //                 backgroundColor: Colors.red,
+  //                 child: Icon(Icons.close),
+  //               ),
+  //             ),
+  //           ),
+  //           Form(
+  //             key: _formKey,
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: <Widget>[
+  //                 Padding(
+  //                   padding: const EdgeInsets.all(8),
+  //                   child: TextFormField(
+  //                     controller: taskNameController,
+  //                     decoration: const InputDecoration(labelText: 'Task Name'),
+  //                     validator: (value) {
+  //                       if (value == null || value.isEmpty) {
+  //                         return 'Please enter a task name';
+  //                       }
+  //                       return null;
+  //                     },
+  //                   ),
+  //                 ),
+  //                 Padding(
+  //                   padding: const EdgeInsets.all(8),
+  //                   child: ElevatedButton(
+  //                     child: const Text('Add Task'),
+  //                     onPressed: () {
+  //                       if (taskNameController.text.isNotEmpty) {
+  //                         controller.addTask(taskNameController.text,
+  //                             "Description", widget.projectId!);
+  //                         Navigator.of(context).pop();
+  //                       }
+  //                     },
+  //                   ),
+  //                 )
+  //               ],
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget tasksTiles(String taskName, bool isSelected, int index) {
     return GetBuilder<TaskController>(
@@ -176,44 +176,36 @@ class _TasksState extends State<Tasks> {
                   taskProgress: 1,
                   urgentTask: true,
                 ));
-
-            print('a');
           },
           child: Container(
             margin: const EdgeInsets.only(bottom: 15),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: RadiusHandler.radius10,
-              color: kPrimaryColor,
+              borderRadius: BorderRadius.circular(10),
               boxShadow: [
                 BoxShadow(
                   offset: const Offset(2, 2),
-                  color: kBlackColor.withOpacity(0.04),
+                  color: Colors.black.withOpacity(0.04),
                   blurRadius: 6,
                 ),
               ],
             ),
             child: Row(
               children: [
-                Checkbox(
-                  value: isSelected,
-                  onChanged: (value) {
-                    controller.selectTasksToDo(taskName, isSelected, index);
-                  },
-                  activeColor: kSecondaryColor,
-                  checkColor: kPrimaryColor,
-                  side: const BorderSide(
-                    color: kSecondaryColor,
-                    width: 2.0,
+                Expanded(
+                  child: Text(
+                    taskName,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : Colors.black,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-                Expanded(
-                  flex: 8,
-                  child: MyText(
-                    text: taskName,
-                    color: kBlackColor2,
-                    paddingRight: 15,
-                  ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: isSelected ? Colors.white : Colors.grey,
                 ),
               ],
             ),

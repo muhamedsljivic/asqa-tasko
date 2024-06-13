@@ -1,6 +1,6 @@
 import 'package:task_management_app/view/screens/chat/chat_head.dart';
 import 'package:task_management_app/view/screens/company/c_home/c_home.dart';
-import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/view/screens/company/tasks/add_task/add_task.dart';
 import 'package:task_management_app/view/screens/company/tasks/tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -50,7 +50,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       extendBody: true,
       floatingActionButton: InkWell(
         onTap: () async {
-          final result = await Get.to(() => AddProject());
+          final result = await Get.to(() => AddTask());
           if (result == 'project_created') {
             setState(() {
               currentIndex = 0; // Navigate to EHome

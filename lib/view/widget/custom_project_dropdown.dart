@@ -1,52 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/view/widget/my_text.dart';
+import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/model/project_model/project_model.dart';
 
 class AddProjectDropdownField extends StatelessWidget {
   final String labelText;
-  final List<String> items;
-  final ValueChanged<String?>? onChanged;
+  final List<ProjectModel> items;
+  final void Function(ProjectModel?) onChanged;
 
   AddProjectDropdownField({
     required this.labelText,
     required this.items,
-    this.onChanged,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MyText(
-          text: labelText,
-          weight: FontWeight.w500,
+        Text(
+          labelText,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+          ),
         ),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          items: items.map((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: MyText(text: value),
+        const SizedBox(
+          height: 8,
+        ),
+        DropdownButtonFormField<ProjectModel>(
+          items: items.map((project) {
+            return DropdownMenuItem<ProjectModel>(
+              value: project,
+              child: Text(project.projectName),
             );
           }).toList(),
           onChanged: onChanged,
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: kBorderColor,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: kSecondaryColor,
-              ),
-            ),
+            contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+            enabledBorder: TextFieldStyling.roundedBorder,
+            focusedBorder: TextFieldStyling.roundedBorder,
           ),
         ),
       ],
