@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:task_management_app/view/screens/company/projects/update_project/update_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
-import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:get/get.dart';
-import 'package:percent_indicator/percent_indicator.dart';
 
 import '../../../../../controller/company_controller/task_controller/task_controller.dart';
 
@@ -22,19 +18,13 @@ class DetailedTask extends StatefulWidget {
     this.taskTitle,
     this.taskDesc,
     this.urgentTask = false,
-    this.taskProgress,
-    this.indicatorProgress,
-    this.haveRequestToJoin = false,
     this.assignees,
   }) : super(key: key);
 
   int? id;
   String? taskTitle;
   String? taskDesc;
-  int? taskProgress;
   bool? urgentTask;
-  double? indicatorProgress = 0.0;
-  bool? haveRequestToJoin;
   List<String>? assignees;
 
   @override
@@ -43,13 +33,9 @@ class DetailedTask extends StatefulWidget {
 
 class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
-  final List<String>? tabs = ['Task', 'Comment'];
-
-  List<Widget>? tabsData;
   late int taskId;
 
   int? currentIndex = 0;
-  TabController? _controller;
   final TaskController _taskController = Get.put(TaskController());
 
   @override
@@ -57,25 +43,10 @@ class _DetailedTaskState extends State<DetailedTask>
     super.initState();
     taskId = widget.id!;
     print('Assignees u DetailedTask: ${widget.assignees}');
-    _controller = TabController(
-      length: tabs!.length,
-      vsync: this,
-      initialIndex: currentIndex!,
-    );
-    _controller!.addListener(() {
-      setState(() {
-        currentIndex = _controller!.index;
-      });
-    });
-    tabsData = [
-      Tasks(),
-      const Comments(),
-    ];
   }
 
   @override
   void dispose() {
-    _controller!.dispose();
     super.dispose();
   }
 
@@ -106,16 +77,10 @@ class _DetailedTaskState extends State<DetailedTask>
                         itemBuilder: (context) {
                           return [
                             PopupMenuItem(
-                              child: GestureDetector(
-                                onTap: () {
-                                  // Get.to(
-                                  //   () => UpdateProject(projectId: '',),
-                                  // );
-                                },
-                                child: MyText(
-                                  text: 'Edit Task',
-                                  size: 12,
-                                ),
+                              onTap: () {},
+                              child: MyText(
+                                text: 'Edit Task',
+                                size: 12,
                               ),
                             ),
                             PopupMenuItem(
@@ -163,7 +128,7 @@ class _DetailedTaskState extends State<DetailedTask>
                       ),
                     ),
                   ],
-                  expandedHeight: 340,
+                  expandedHeight: 270,
                   flexibleSpace: ListView(
                     shrinkWrap: true,
                     physics: const BouncingScrollPhysics(),
@@ -175,8 +140,6 @@ class _DetailedTaskState extends State<DetailedTask>
                           taskTitle: widget.taskTitle,
                           taskDesc: widget.taskDesc,
                           urgentTask: widget.urgentTask,
-                          taskProgress: widget.taskProgress,
-                          indicatorProgress: widget.indicatorProgress,
                           persons: const [
                             'assets/images/dummy_chat/ademir.jpg',
                             'assets/images/dummy_chat/halil.jpg',
@@ -211,31 +174,16 @@ class _DetailedTaskState extends State<DetailedTask>
                                 ),
                               ],
                             ),
-                            child: TabBar(
-                              padding: EdgeInsets.zero,
-                              labelPadding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
-                              controller: _controller,
-                              indicatorColor: Colors.transparent,
-                              tabs: List.generate(
-                                tabs!.length,
-                                (index) => Container(
-                                  height: 40,
-                                  width: Get.width,
-                                  decoration: BoxDecoration(
-                                    borderRadius: RadiusHandler.radius10,
-                                    color: currentIndex == index
-                                        ? kSecondaryColor
-                                        : kPrimaryColor,
-                                  ),
-                                  child: Center(
-                                    child: MyText(
-                                      color: currentIndex == index
-                                          ? kPrimaryColor
-                                          : kSecondaryColor,
-                                      text: tabs![index],
-                                    ),
-                                  ),
+                            child: Container(
+                              height: 40,
+                              width: Get.width,
+                              decoration: BoxDecoration(
+                                  borderRadius: RadiusHandler.radius10,
+                                  color: kSecondaryColor),
+                              child: Center(
+                                child: MyText(
+                                  color: kPrimaryColor,
+                                  text: Comments(),
                                 ),
                               ),
                             ),
@@ -247,72 +195,9 @@ class _DetailedTaskState extends State<DetailedTask>
                 ),
               ];
             },
-            // body: TabBarView(
-            //   physics: const BouncingScrollPhysics(),
-            //   controller: _controller,
-            //   children: tabsData!,
-            // ),
-            body: Text("Text"),
+            body: Comments(),
           ),
-          // widget.haveRequestToJoin == true
-          //     ? acceptRequestToJoin()
-          //     : const SizedBox(),
         ],
-      ),
-    );
-  }
-
-  Widget acceptRequestToJoin() {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Container(
-        width: Get.width,
-        height: 80,
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        decoration: BoxDecoration(
-          color: kPrimaryColor,
-          boxShadow: [
-            BoxShadow(
-              offset: const Offset(0, -4),
-              color: kBlackColor.withOpacity(0.04),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: MyButton(
-                onPressed: () {},
-                height: 42,
-                text: 'Accept',
-                textSize: 14,
-                weight: FontWeight.w400,
-              ),
-            ),
-            const SizedBox(
-              width: 15,
-            ),
-            Expanded(
-              child: Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  borderRadius: RadiusHandler.radius10,
-                  border: Border.all(
-                    color: kBorderColor,
-                    width: 1.0,
-                  ),
-                ),
-                child: Center(
-                  child: MyText(
-                    text: 'Cancel',
-                    color: kSecondaryColor,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -457,55 +342,6 @@ class TaskDetails extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(
-          height: 15,
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            MyText(
-              text: 'Progress',
-              size: 12,
-              color: kBlackColor,
-            ),
-            MyText(
-              text: '${getProgress(indicatorProgress!)}% complete',
-              size: 12,
-              color: getProgressBarColor(indicatorProgress!),
-            ),
-          ],
-        ),
-        const SizedBox(
-          height: 10,
-        ),
-        LinearPercentIndicator(
-          lineHeight: 7,
-          percent: indicatorProgress!,
-          alignment: MainAxisAlignment.center,
-          padding: EdgeInsets.zero,
-          barRadius: const Radius.circular(50),
-          widgetIndicator: Card(
-            shape: RadiusHandler.roundedRadius100,
-            margin: const EdgeInsets.only(bottom: 0),
-            color: kPrimaryColor,
-            elevation: 4,
-            shadowColor: kBlackColor.withOpacity(0.3),
-            child: Container(
-              width: 13,
-              height: 13,
-              decoration: BoxDecoration(
-                color: getProgressBarColor(indicatorProgress!),
-                border: Border.all(
-                  width: 2.0,
-                  color: kPrimaryColor,
-                ),
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-          ),
-          backgroundColor: const Color(0xffF4F4FF),
-          progressColor: getProgressBarColor(indicatorProgress!),
-        ),
       ],
     );
   }
@@ -527,24 +363,5 @@ class TaskDetails extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String? getProgress(double indicatorProgress) {
-    int? currentProgress;
-    indicatorProgress = indicatorProgress * 100;
-    currentProgress = indicatorProgress.toInt();
-    progress = currentProgress.toString();
-    return progress;
-  }
-
-  Color? getProgressBarColor(double indicatorProgress) {
-    if (indicatorProgress < 0.5) {
-      progressBarColor = kRedColor;
-    } else if (indicatorProgress == 0.5 && indicatorProgress < 1.0) {
-      progressBarColor = kYellowColor;
-    } else if (indicatorProgress == 1.0) {
-      progressBarColor = kGreenColor;
-    }
-    return progressBarColor;
   }
 }

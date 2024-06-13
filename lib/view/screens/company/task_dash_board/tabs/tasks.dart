@@ -1,7 +1,4 @@
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
-import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/detailed_task.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
@@ -170,10 +167,7 @@ class _TasksState extends State<Tasks> {
                   taskTitle: taskName,
                   id: index,
                   assignees: [],
-                  haveRequestToJoin: true,
-                  indicatorProgress: 0.5,
                   taskDesc: "Desc",
-                  taskProgress: 1,
                   urgentTask: true,
                 ));
           },
