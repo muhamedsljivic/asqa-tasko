@@ -3,7 +3,6 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/screens/user/login/login.dart';
-import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/profile_resuable_widgets.dart';
 import 'package:flutter/material.dart';
