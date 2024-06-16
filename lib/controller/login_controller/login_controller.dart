@@ -45,6 +45,7 @@ class LoginController extends GetxController {
 
       await projectController.fetchProjects();
 
+      print(token);
       // Preusmjeravanje na BottomNavBar nakon uspješne prijave
       Get.off(
         () => BottomNavBar(),

@@ -151,4 +151,32 @@ class TaskController extends GetxController {
     tasks[index] = data; // Update the task in the list
     update();
   }
+
+  void deleteTask(int? taskID) async {
+    isLoading.value = true;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.delete(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/${taskID}'),
+      headers: {
+        "Accept": "application/json",
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+    print(token);
+    print(taskID);
+    print(response.body);
+
+    if (response.statusCode == 204) {
+      fetchTasks(projectsId);
+      Get.snackbar("Success", "Task is deleted");
+    } else {
+      Get.snackbar('Error', 'Failed to load tasks');
+    }
+
+    isLoading.value = false;
+  }
 }

@@ -77,7 +77,9 @@ class _DetailedTaskState extends State<DetailedTask>
                         itemBuilder: (context) {
                           return [
                             PopupMenuItem(
-                              onTap: () {},
+                              onTap: () {
+                                editTask(context);
+                              },
                               child: MyText(
                                 text: 'Edit Task',
                                 size: 12,
@@ -101,9 +103,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                            // _taskController.deleteTask(taskId);
-                                            Navigator.of(context).pop();
-                                            Navigator.of(context).pop();
+                                            print(taskId);
+                                            _taskController.deleteTask(taskId);
                                           },
                                           child: Text('Yes'),
                                         ),
@@ -199,6 +200,77 @@ class _DetailedTaskState extends State<DetailedTask>
           ),
         ],
       ),
+    );
+  }
+
+  void editTask(BuildContext context) {
+    final TextEditingController taskNameController =
+        TextEditingController(text: widget.taskTitle);
+    final TextEditingController taskDescriptionController =
+        TextEditingController(text: widget.taskDesc);
+    final RxList<String> selectedUsers = widget.assignees!.obs;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Edit Task'),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: taskNameController,
+                  decoration: InputDecoration(labelText: 'Task name'),
+                ),
+                TextField(
+                  controller: taskDescriptionController,
+                  decoration: InputDecoration(labelText: 'Task description'),
+                  maxLines: 4,
+                ),
+                SizedBox(height: 10),
+                Text('User assignments'),
+                Wrap(
+                  spacing: 10,
+                  children: [
+                    for (var user in _taskController.allEmployees)
+                      ChoiceChip(
+                        label: Text(user.name),
+                        selected: selectedUsers.contains(user.name),
+                        onSelected: (selected) {
+                          if (selected) {
+                            selectedUsers.add(user.name);
+                          } else {
+                            selectedUsers.remove(user.name);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                // Perform update operation here
+                // _taskController.updateTask(
+                //   taskId,
+                //   taskNameController.text,
+                //   taskDescriptionController.text,
+                //   selectedUsers.toList(),
+                // );
+                Navigator.of(context).pop();
+              },
+              child: Text('Save'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

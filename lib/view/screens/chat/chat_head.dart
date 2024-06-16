@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -40,25 +41,29 @@ class ChatHead extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-              ),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    var dummyData = controller.getDummyChats[index];
-                    return ChatHeadTiles(
-                      profileImage: dummyData.profileImage,
-                      name: dummyData.name,
-                      msg: dummyData.msg,
-                      time: dummyData.time,
-                      online: dummyData.online,
-                      unreadMsg: dummyData.unreadMsg,
-                    );
-                  },
-                  childCount: controller.getDummyChats.length,
-                ),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              sliver: Obx(() {
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      print("AA");
+                      var data = controller.getChatHeads[index];
+                      print(data);
+                      return ChatHeadTiles(
+                        // profileImage: data.profileImage,
+                        name: data.name,
+                        lastName: data.lastName,
+                        userID: data.userID,
+                        // msg: data.msg,
+                        // time: data.time,
+                      );
+                    },
+                    childCount: controller.getChatHeads.length > 10
+                        ? 10
+                        : controller.getChatHeads.length,
+                  ),
+                );
+              }),
             ),
             const SliverToBoxAdapter(
               child: SizedBox(
@@ -140,27 +145,30 @@ class ChatHead extends StatelessWidget {
   }
 }
 
-// ignore: must_be_immutable
+// ignore: must_be_immutable// ignore: must_be_immutable
 class ChatHeadTiles extends StatelessWidget {
-  ChatHeadTiles({
-    Key? key,
-    this.profileImage,
-    this.name,
-    this.msg,
-    this.time,
-    this.unreadMsg,
-    this.online,
-  }) : super(key: key);
+  final ChatHeadController chatHeadController = Get.put(ChatHeadController());
 
-  var profileImage, name, msg, time;
-  bool? online, unreadMsg;
+  ChatHeadTiles(
+      {Key? key,
+      this.profileImage,
+      this.name,
+      this.lastName,
+      this.msg,
+      this.time,
+      this.unreadMsg,
+      this.online,
+      this.userID})
+      : super(key: key);
+
+  final String? profileImage, name, lastName, msg, time;
+  final int? userID;
+  final bool? online, unreadMsg;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(
-        bottom: 10,
-      ),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: kPrimaryColor,
         boxShadow: [
@@ -180,21 +188,18 @@ class ChatHeadTiles extends StatelessWidget {
         child: ListTile(
           shape: RadiusHandler.roundedRadius10,
           tileColor: kPrimaryColor,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: 6,
-          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           leading: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               personProfileImage(
-                profileImage,
-                online!,
-              ),
+                  profileImage ?? 'assets/images/dummy_chat/amer.jpg',
+                  online ?? false),
             ],
           ),
           title: MyText(
-            text: '$name',
+            text: '${name ?? ''} ${lastName ?? ''}',
             weight: FontWeight.w500,
             color: kBlackColor2,
             paddingBottom: 5,
@@ -202,7 +207,7 @@ class ChatHeadTiles extends StatelessWidget {
             overFlow: TextOverflow.ellipsis,
           ),
           subtitle: MyText(
-            text: '$msg',
+            text: msg ?? '',
             size: 12,
             maxLines: 1,
             overFlow: TextOverflow.ellipsis,
@@ -212,8 +217,15 @@ class ChatHeadTiles extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ElevatedButton(
-                onPressed: () {
-                  // Dodaj logiku za "connect" i "unconnect"
+                onPressed: () async {
+                  // Add logic for "connect" and "unconnect"
+                  SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                  String? currentUserIDString =
+                      await prefs.getString('user_id');
+                  int currentUserID = int.parse(currentUserIDString!);
+
+                  chatHeadController.sendConnection(currentUserID, userID!);
                 },
                 child: Text('Connect'),
               ),

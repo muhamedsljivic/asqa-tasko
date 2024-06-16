@@ -1,12 +1,12 @@
 name: task_management_app
 description: "A new Flutter project."
 
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.2.3 <4.0.0'
+  sdk: ">=3.2.3 <4.0.0"
 
 dependencies:
   flutter:
@@ -24,6 +24,7 @@ dependencies:
   sliver_tools: ^0.2.12
   shared_preferences: ^2.2.3
   http: ^1.2.1
+  # flutter_quill: 8.4.3
 
 dev_dependencies:
   flutter_test:
@@ -32,7 +33,6 @@ dev_dependencies:
   flutter_lints: ^2.0.0
 
 flutter:
-
   uses-material-design: true
   assets:
     - assets/images/

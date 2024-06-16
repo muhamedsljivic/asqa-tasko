@@ -107,6 +107,8 @@ class SignUp extends StatelessWidget {
                     ),
                     MyButton(
                       onPressed: () {
+                        print("A");
+                        print(signUpController.emailController.text);
                         signUpController.register();
                       },
                       text: 'Sign Up',

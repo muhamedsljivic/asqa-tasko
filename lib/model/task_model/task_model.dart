@@ -3,6 +3,7 @@ class TaskModel {
     required this.name,
     required this.description,
     required this.projectsId,
+    required this.taskID,
     this.dueDate,
     this.status,
     this.priority,
@@ -18,6 +19,7 @@ class TaskModel {
   String name;
   String description;
   int projectsId;
+  int taskID;
   DateTime? dueDate;
   String? status;
   String? priority;
@@ -47,6 +49,7 @@ class TaskModel {
       indicatorProgress: (json['indicator_progress'] ?? 0.0).toDouble(),
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
+      taskID: json["id"],
     );
   }
 }

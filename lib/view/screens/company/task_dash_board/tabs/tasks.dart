@@ -78,7 +78,7 @@ class _TasksState extends State<Tasks> {
                         return tasksTiles(
                           data.name,
                           data.isSelected,
-                          index,
+                          data.taskID,
                         );
                       },
                       childCount: controller.getTasks.length,
@@ -157,7 +157,7 @@ class _TasksState extends State<Tasks> {
   //   );
   // }
 
-  Widget tasksTiles(String taskName, bool isSelected, int index) {
+  Widget tasksTiles(String taskName, bool isSelected, int taskID) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -165,7 +165,7 @@ class _TasksState extends State<Tasks> {
           onTap: () {
             Get.to(() => DetailedTask(
                   taskTitle: taskName,
-                  id: index,
+                  id: taskID,
                   assignees: [],
                   taskDesc: "Desc",
                   urgentTask: true,

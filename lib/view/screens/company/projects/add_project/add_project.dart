@@ -40,6 +40,7 @@ class AddProject extends StatelessWidget {
   };
   String statusMapKey = "";
   String bucketMapKey = "";
+  // final quill.QuillController _controller = quill.QuillController.basic();
 
   static const Map<String, String> bucketMap = {
     'in_progress': 'In Progress',
@@ -69,12 +70,44 @@ class AddProject extends StatelessWidget {
                   hintText: 'Type here...',
                   controller: projectNameController,
                 ),
-                AddProjectInputField(
-                  labelText: 'Project description (1000)',
-                  hintText: 'Type here...',
-                  controller: projectDescriptionController,
-                  maxLines: 4,
+                // AddProjectInputField(
+                //   labelText: 'Project description (1000)',
+                //   hintText: 'Type here...',
+                //   controller: projectDescriptionController,
+                //   maxLines: 4,
+                // ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      // quill.QuillToolbar.simple(
+                      //   // controller: _controller,
+                      //   configurations: quill.QuillSimpleToolbarConfigurations(
+                      //     controller: _controller,
+                      //     sharedConfigurations:
+                      //         const quill.QuillSharedConfigurations(
+                      //       locale: Locale('en'),
+                      //     ),
+                      //   ),
+                      // ),
+                      // Container(
+                      //   color: Colors.grey[300],
+                      //   padding: const EdgeInsets.all(10),
+                      //   child: quill.QuillEditor.basic(
+                      //     configurations: quill.QuillEditorConfigurations(
+                      //       controller: _controller,
+                      //       // readOnly: false,
+                      //       sharedConfigurations:
+                      //           const quill.QuillSharedConfigurations(
+                      //         locale: Locale('en'),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
+                    ],
+                  ),
                 ),
+
                 // AddProjectDropdownField(
                 //   labelText: 'Statuses',
                 //   items: statusMap.values.toList(),
@@ -203,19 +236,19 @@ class AddProject extends StatelessWidget {
                   String projectName = projectNameController.text.trim();
                   String projectDescription =
                       projectDescriptionController.text.trim();
-
                   if (projectName.isEmpty) {
                     Get.snackbar('Error', 'Name is required');
                     return;
-                  } else if (projectDescription.isEmpty) {
-                    Get.snackbar('Error', 'Description is required');
-                    return;
                   }
+                  // else if (_controller.document.toPlainText().isEmpty) {
+                  //   Get.snackbar('Error', 'Description is required');
+                  //   return;
+                  // }
 
                   Get.snackbar('Success', 'Project is created');
 
-                  await projectController.addProject(
-                      projectName, projectDescription);
+                  // await projectController.addProject(
+                  //     projectName, _controller.document.toPlainText());
 
                   // Get.back();
                   // Navigator.pushReplacementNamed(context, AppLinks.eHome);

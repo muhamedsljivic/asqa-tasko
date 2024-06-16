@@ -28,7 +28,7 @@ class SignUpController extends GetxController {
     isLoading.value = true;
 
     final response = await http.post(
-      Uri.parse('http://49.13.219.119/api/register'),
+      Uri.parse('https://app.asqa-tasko.com/api/register'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
