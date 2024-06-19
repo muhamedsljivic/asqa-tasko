@@ -38,6 +38,7 @@ class ENotifications extends StatelessWidget {
                             msg: data.data['message'] ?? 'Nema poruke',
                             time: data.createdAt.toString(),
                             requestToJoin: data.data['requestToJoin'] ?? false,
+                            user: data.user,
                           );
                         },
                       );

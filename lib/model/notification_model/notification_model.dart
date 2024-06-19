@@ -1,4 +1,24 @@
-import 'dart:convert'; // Dodano za korištenje jsonDecode
+import 'dart:convert';
+
+class PublicProfileModel {
+  final String? profileImage;
+  final String? name;
+  final String? status;
+
+  PublicProfileModel({
+    this.profileImage,
+    this.name,
+    this.status,
+  });
+
+  factory PublicProfileModel.fromJson(Map<String, dynamic> json) {
+    return PublicProfileModel(
+      profileImage: json['profile_image'],
+      name: json['name'],
+      status: json['status'],
+    );
+  }
+}
 
 class NotificationModel {
   final int id;
@@ -7,6 +27,7 @@ class NotificationModel {
   final bool read;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final PublicProfileModel? user;
 
   NotificationModel({
     required this.id,
@@ -15,31 +36,18 @@ class NotificationModel {
     required this.read,
     required this.createdAt,
     required this.updatedAt,
+    this.user,
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
-    // Dekodiranje data polja iz stringa u Map
-    Map<String, dynamic> dataMap = {};
-    if (json['data'] is String) {
-      try {
-        dataMap = jsonDecode(json['data']);
-      } catch (e) {
-        print('Greška pri dekodiranju data polja: $e');
-      }
-    } else {
-      dataMap = json['data'];
-    }
-
-    // Konverzija int u bool za polje read
-    bool readStatus = json['read'] == 1;
-
     return NotificationModel(
       id: json['id'],
       type: json['type'],
-      data: dataMap,
-      read: readStatus,
+      data: jsonDecode(json['data']),
+      read: json['read'] == 1,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
+      user: json['user'] != null ? PublicProfileModel.fromJson(json['user']) : null,
     );
   }
 }

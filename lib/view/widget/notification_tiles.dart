@@ -4,17 +4,18 @@ import 'package:task_management_app/controller/notification_controller/notificat
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/model/notification_model/notification_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/task_dash_board.dart';
 
 import 'my_button.dart';
 import 'my_text.dart';
 
-// ignore: must_be_immutable
 class NotificationTiles extends StatelessWidget {
   final int id;
   final String? msg;
   final String? time;
   final bool? requestToJoin;
+  final PublicProfileModel? user;
 
   NotificationTiles({
     Key? key,
@@ -22,6 +23,7 @@ class NotificationTiles extends StatelessWidget {
     this.msg,
     this.time,
     this.requestToJoin,
+    this.user,
   }) : super(key: key);
 
   @override
@@ -37,7 +39,11 @@ class NotificationTiles extends StatelessWidget {
             children: [
               Expanded(
                 child: MyText(
-                  text: msg ?? '',
+                  text: msg != null
+                      ? msg!.replaceFirst(
+                          'user ID $id',
+                          user != null ? 'user ${user!.name}' : 'user ID $id')
+                      : '',
                   weight: FontWeight.w500,
                   paddingRight: 10,
                 ),
@@ -109,7 +115,6 @@ class NotificationTiles extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Get.to(
                       () => TaskDashBoard(
-                        // just for dummy data
                         projectTitle: 'Create a App Design',
                         urgentProject: true,
                         projectProgress: 10,
