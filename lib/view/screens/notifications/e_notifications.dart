@@ -13,27 +13,35 @@ class ENotifications extends StatelessWidget {
       init: NotificationController(),
       builder: (controller) {
         return Scaffold(
-          appBar:  const CustomAppBarWithLogo(
-          ),
-          body: ListView.builder(
-            shrinkWrap: true,
-            padding: const EdgeInsets.only(
-              left: 15,
-              right: 15,
-              bottom: 60,
-              top: 20,
-            ),
-            physics: const BouncingScrollPhysics(),
-            itemCount: controller.getDummyEmployeeNotifications.length,
-            itemBuilder: (context, index) {
-              var data = controller.getDummyEmployeeNotifications[index];
-              return NotificationTiles(
-                msg: data.msg,
-                time: data.time,
-                requestToJoin: data.requestToJoin,
-              );
-            },
-          ),
+          appBar: const CustomAppBarWithLogo(),
+          body: Obx(() {
+            print('isLoading: ${controller.isLoading.value}');
+            print('notifications length: ${controller.notifications.length}');
+            return controller.isLoading.value
+                ? Center(child: CircularProgressIndicator())
+                : controller.notifications.isEmpty
+                    ? Center(child: Text('Nema notifikacija'))
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(
+                          left: 15,
+                          right: 15,
+                          bottom: 60,
+                          top: 20,
+                        ),
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: controller.notifications.length,
+                        itemBuilder: (context, index) {
+                          var data = controller.notifications[index];
+                          return NotificationTiles(
+                            id: data.id,
+                            msg: data.data['message'] ?? 'Nema poruke',
+                            time: data.createdAt.toString(),
+                            requestToJoin: data.data['requestToJoin'] ?? false,
+                          );
+                        },
+                      );
+          }),
         );
       },
     );

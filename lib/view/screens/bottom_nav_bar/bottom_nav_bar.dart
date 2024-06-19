@@ -29,7 +29,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   var currentIndex = 0;
   final List<Widget> employeeScreens = const [
     EHome(),
-    ENotifications(),
+      ENotifications(),
     Tasks(),
     ChatHead(),
     EProfile(),

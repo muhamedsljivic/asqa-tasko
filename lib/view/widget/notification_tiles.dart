@@ -1,27 +1,32 @@
-import 'package:task_management_app/view/screens/company/task_dash_board/task_dash_board.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:task_management_app/view/screens/company/task_dash_board/task_dash_board.dart';
 
 import 'my_button.dart';
 import 'my_text.dart';
 
 // ignore: must_be_immutable
 class NotificationTiles extends StatelessWidget {
+  final int id;
+  final String? msg;
+  final String? time;
+  final bool? requestToJoin;
+
   NotificationTiles({
     Key? key,
+    required this.id,
     this.msg,
     this.time,
     this.requestToJoin,
   }) : super(key: key);
 
-  String? msg, time;
-  bool? requestToJoin;
-
   @override
   Widget build(BuildContext context) {
+    final NotificationController controller = Get.find();
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -32,89 +37,92 @@ class NotificationTiles extends StatelessWidget {
             children: [
               Expanded(
                 child: MyText(
-                  text: '$msg',
+                  text: msg ?? '',
                   weight: FontWeight.w500,
                   paddingRight: 10,
                 ),
               ),
-              Image.asset(
-                kCloseIcon,
-                height: 22,
+              GestureDetector(
+                onTap: () {
+                  controller.markAsRead(id);
+                },
+                child: Image.asset(
+                  kCloseIcon,
+                  height: 22,
+                ),
               ),
             ],
           ),
-          requestToJoin!
-              ? Column(
+          if (requestToJoin == true)
+            Column(
+              children: [
+                const SizedBox(
+                  height: 10,
+                ),
+                Row(
                   children: [
-                    const SizedBox(
-                      height: 10,
+                    Expanded(
+                      child: MyButton(
+                        onPressed: () {},
+                        height: 42,
+                        text: 'Accept',
+                        textSize: 14,
+                        weight: FontWeight.w400,
+                      ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: MyButton(
-                            onPressed: () {},
-                            height: 42,
-                            text: 'Accept',
-                            textSize: 14,
-                            weight: FontWeight.w400,
+                    const SizedBox(
+                      width: 15,
+                    ),
+                    Expanded(
+                      child: Container(
+                        height: 42,
+                        decoration: BoxDecoration(
+                          borderRadius: RadiusHandler.radius10,
+                          border: Border.all(
+                            color: kBorderColor,
+                            width: 1.0,
                           ),
                         ),
-                        const SizedBox(
-                          width: 15,
-                        ),
-                        Expanded(
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                              borderRadius: RadiusHandler.radius10,
-                              border: Border.all(
-                                color: kBorderColor,
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Center(
-                              child: MyText(
-                                text: 'Cancel',
-                                color: kSecondaryColor,
-                              ),
-                            ),
+                        child: Center(
+                          child: MyText(
+                            text: 'Cancel',
+                            color: kSecondaryColor,
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ],
-                )
-              : const SizedBox(),
+                ),
+              ],
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 MyText(
-                  text: '$time',
+                  text: time ?? '',
                   size: 12,
                   color: kDarkPurpleColor,
                 ),
-                requestToJoin!
-                    ? GestureDetector(
-                        onTap: () => Get.to(
-                          () => TaskDashBoard(
-                            // just for dummy data
-                            projectTitle: 'Create a App Design',
-                            urgentProject: true,
-                            projectProgress: 10,
-                            indicatorProgress: 0.1,
-                            haveRequestToJoin: true,
-                          ),
-                        ),
-                        child: MyText(
-                          text: 'View Details',
-                          size: 12,
-                          color: kDarkPurpleColor,
-                        ),
-                      )
-                    : const SizedBox(),
+                if (requestToJoin == true)
+                  GestureDetector(
+                    onTap: () => Get.to(
+                      () => TaskDashBoard(
+                        // just for dummy data
+                        projectTitle: 'Create a App Design',
+                        urgentProject: true,
+                        projectProgress: 10,
+                        indicatorProgress: 0.1,
+                        haveRequestToJoin: true,
+                      ),
+                    ),
+                    child: MyText(
+                      text: 'View Details',
+                      size: 12,
+                      color: kDarkPurpleColor,
+                    ),
+                  ),
               ],
             ),
           ),

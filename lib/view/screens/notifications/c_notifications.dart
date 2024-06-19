@@ -13,27 +13,35 @@ class CNotifications extends StatelessWidget {
       init: NotificationController(),
       builder: (controller) {
         return Scaffold(
-          appBar:  const CustomAppBarWithLogo(
-          ),
-          body: ListView.builder(
-            shrinkWrap: true,
-            padding: const EdgeInsets.only(
-              left: 15,
-              right: 15,
-              bottom: 60,
-              top: 20,
-            ),
-            physics: const BouncingScrollPhysics(),
-            itemCount: controller.getDummyCompanyNotifications.length,
-            itemBuilder: (context, index) {
-              var data = controller.getDummyCompanyNotifications[index];
-              return NotificationTiles(
-                msg: data.msg,
-                time: data.time,
-                requestToJoin: data.requestToJoin,
-              );
-            },
-          ),
+          appBar: const CustomAppBarWithLogo(),
+          body: Obx(() {
+            print('isLoading: ${controller.isLoading.value}');
+            print('notifications length: ${controller.notifications.length}');
+            return controller.isLoading.value
+                ? Center(child: CircularProgressIndicator()) // Prikazuje kružni indikator učitavanja
+                : controller.notifications.isEmpty
+                    ? Center(child: Text('Nema notifikacija'))
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(
+                          left: 15,
+                          right: 15,
+                          bottom: 60,
+                          top: 20,
+                        ),
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: controller.notifications.length,
+                        itemBuilder: (context, index) {
+                          var data = controller.notifications[index];
+                          return NotificationTiles(
+                            id: data.id, // Dodano za pozivanje markAsRead metode
+                            msg: data.data['message'] ?? 'Nema poruke', // Prikazivanje poruke iz data polja
+                            time: data.createdAt.toString(), // Prikazivanje vremena kreiranja
+                            requestToJoin: data.data['requestToJoin'] ?? false,
+                          );
+                        },
+                      );
+          }),
         );
       },
     );
