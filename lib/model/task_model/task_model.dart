@@ -14,6 +14,7 @@ class TaskModel {
     this.personsWorking,
     this.indicatorProgress = 0.0,
     this.isSelected = false,
+    this.comments = const [],
   });
 
   String name;
@@ -30,18 +31,16 @@ class TaskModel {
   bool urgentProject;
   double indicatorProgress;
   bool isSelected;
+  List<CommentModel> comments;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
       name: json['name'],
       description: json['description'],
-      dueDate:
-          json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
+      dueDate: json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
       status: json['status'],
       priority: json['priority'],
-      assigneeName: json['assignee_to'] != null
-          ? json['assignee_to']['name']
-          : 'Unassigned',
+      assigneeName: json['assignee_to'] != null ? json['assignee_to']['name'] : 'Unassigned',
       projectTitle: json['project_title'] ?? '',
       urgentProject: json['urgent_project'] ?? false,
       timeLeft: json['time_left'] ?? '',
@@ -50,6 +49,50 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
+      comments: (json['comments'] as List).map((commentJson) => CommentModel.fromJson(commentJson)).toList(),
+    );
+  }
+}
+
+class CommentModel {
+  CommentModel({
+    required this.id,
+    required this.content,
+    required this.user,
+    required this.createdAt,
+  });
+
+  int id;
+  String content;
+  UserModel user;
+  DateTime createdAt;
+
+  factory CommentModel.fromJson(Map<String, dynamic> json) {
+    return CommentModel(
+      id: json['id'],
+      content: json['content'],
+      user: UserModel.fromJson(json['user']),
+      createdAt: DateTime.parse(json['created_at']),
+    );
+  }
+}
+
+class UserModel {
+  UserModel({
+    required this.id,
+    required this.name,
+    required this.email,
+  });
+
+  int id;
+  String name;
+  String email;
+
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    return UserModel(
+      id: json['id'],
+      name: json['name'],
+      email: json['email'],
     );
   }
 }
