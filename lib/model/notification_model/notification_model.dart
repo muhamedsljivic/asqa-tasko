@@ -13,7 +13,7 @@ class PublicProfileModel {
 
   factory PublicProfileModel.fromJson(Map<String, dynamic> json) {
     return PublicProfileModel(
-      profileImage: json['profile_image'],
+      profileImage: json['profile_picture'],
       name: json['name'],
       status: json['status'],
     );

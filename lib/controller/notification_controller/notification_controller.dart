@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/notification_model/notification_model.dart';
 
-
 class NotificationController extends GetxController {
   var notifications = <NotificationModel>[].obs;
   var isLoading = false.obs;
@@ -80,6 +79,65 @@ class NotificationController extends GetxController {
       Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
-}
+  }
 
+  Future<void> acceptRequest(int notificationId) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    String url = 'https://app.asqa-tasko.com/api/connections/accept/$notificationId';
+
+    print('URL: $url');
+    if (token != null) {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('Status kod: ${response.statusCode}');
+      if (response.statusCode == 200) {
+        notifications.removeWhere((notification) => notification.id == notificationId);
+        print('Zahtjev za konekciju prihvaćen: $notificationId');
+      } else {
+        Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
+        print('Neuspješno prihvatanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
+        print('Tijelo odgovora: ${response.body}');
+      }
+    } else {
+      Get.snackbar('Greška', 'Token nedostaje');
+      print('Token nedostaje');
+    }
+  }
+
+  Future<void> declineRequest(int notificationId) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    String url = 'https://app.asqa-tasko.com/api/connections/decline/$notificationId';
+
+    print('URL: $url');
+    if (token != null) {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('Status kod: ${response.statusCode}');
+      if (response.statusCode == 200) {
+        notifications.removeWhere((notification) => notification.id == notificationId);
+        print('Zahtjev za konekciju odbijen: $notificationId');
+      } else {
+        Get.snackbar('Greška', 'Neuspješno odbijanje zahtjeva za konekciju');
+        print('Neuspješno odbijanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
+        print('Tijelo odgovora: ${response.body}');
+      }
+    } else {
+      Get.snackbar('Greška', 'Token nedostaje');
+      print('Token nedostaje');
+    }
+  }
 }
