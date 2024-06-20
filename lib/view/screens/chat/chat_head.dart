@@ -46,14 +46,14 @@ class ChatHead extends StatelessWidget {
                 return SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      print("AA");
+                      // print(controller.checkConnectionStatus(6, 5));
                       var data = controller.getChatHeads[index];
-                      print(data);
                       return ChatHeadTiles(
                         // profileImage: data.profileImage,
                         name: data.name,
                         lastName: data.lastName,
                         userID: data.userID,
+                        connectionStatus: data.connectionStatus,
                         // msg: data.msg,
                         // time: data.time,
                       );
@@ -149,21 +149,23 @@ class ChatHead extends StatelessWidget {
 class ChatHeadTiles extends StatelessWidget {
   final ChatHeadController chatHeadController = Get.put(ChatHeadController());
 
-  ChatHeadTiles(
-      {Key? key,
-      this.profileImage,
-      this.name,
-      this.lastName,
-      this.msg,
-      this.time,
-      this.unreadMsg,
-      this.online,
-      this.userID})
-      : super(key: key);
+  ChatHeadTiles({
+    Key? key,
+    this.profileImage,
+    this.name,
+    this.lastName,
+    this.msg,
+    this.time,
+    this.unreadMsg,
+    this.online,
+    this.userID,
+    this.connectionStatus,
+  }) : super(key: key);
 
   final String? profileImage, name, lastName, msg, time;
   final int? userID;
   final bool? online, unreadMsg;
+  final String? connectionStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -185,55 +187,101 @@ class ChatHeadTiles extends StatelessWidget {
           splashColor: kBlackColor.withOpacity(0.02),
           highlightColor: kBlackColor.withOpacity(0.02),
         ),
-        child: ListTile(
-          shape: RadiusHandler.roundedRadius10,
-          tileColor: kPrimaryColor,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          leading: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              personProfileImage(
-                  profileImage ?? 'assets/images/dummy_chat/amer.jpg',
-                  online ?? false),
-            ],
-          ),
-          title: MyText(
-            text: '${name ?? ''} ${lastName ?? ''}',
-            weight: FontWeight.w500,
-            color: kBlackColor2,
-            paddingBottom: 5,
-            maxLines: 1,
-            overFlow: TextOverflow.ellipsis,
-          ),
-          subtitle: MyText(
-            text: msg ?? '',
-            size: 12,
-            maxLines: 1,
-            overFlow: TextOverflow.ellipsis,
-            color: unreadMsg == true ? kBlackColor2 : kDarkPurpleColor,
-          ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ElevatedButton(
-                onPressed: () async {
-                  // Add logic for "connect" and "unconnect"
-                  SharedPreferences prefs =
-                      await SharedPreferences.getInstance();
-                  String? currentUserIDString =
-                      await prefs.getString('user_id');
-                  int currentUserID = int.parse(currentUserIDString!);
+        child: Builder(
+          builder: (context) {
+            return FutureBuilder<SharedPreferences>(
+              future: SharedPreferences.getInstance(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return CircularProgressIndicator();
+                }
 
-                  chatHeadController.sendConnection(currentUserID, userID!);
-                },
-                child: Text('Connect'),
-              ),
-            ],
-          ),
+                SharedPreferences prefs = snapshot.data!;
+
+                String? currentUserIDString = prefs.getString('user_id');
+                int currentUserID = int.parse(currentUserIDString ?? '');
+
+                // Check if the current user ID matches the userID of this chat head
+                if (userID == currentUserID) {
+                  return SizedBox
+                      .shrink(); // Skip rendering if it's the current user's chat head
+                }
+
+                return ListTile(
+                  shape: RadiusHandler.roundedRadius10,
+                  tileColor: kPrimaryColor,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  leading: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      personProfileImage(
+                          profileImage ?? 'assets/images/dummy_chat/amer.jpg',
+                          online ?? false),
+                    ],
+                  ),
+                  title: MyText(
+                    text: '${name ?? ''} ${lastName ?? ''}',
+                    weight: FontWeight.w500,
+                    color: kBlackColor2,
+                    paddingBottom: 5,
+                    maxLines: 1,
+                    overFlow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: MyText(
+                    text: msg ?? '',
+                    size: 12,
+                    maxLines: 1,
+                    overFlow: TextOverflow.ellipsis,
+                    color: unreadMsg == true ? kBlackColor2 : kDarkPurpleColor,
+                  ),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FutureBuilder<String?>(
+                        future: _checkConnectionStatus(userID),
+                        builder: (context, snapshot) {
+                          print(snapshot.data);
+                          String buttonText = '';
+
+                          if (snapshot.data == "pending") {
+                            buttonText = "Pending";
+                          } else if (snapshot.data == "accepted") {
+                            buttonText = "Accepted";
+                          } else {
+                            buttonText = "Connect";
+                          }
+                          return ElevatedButton(
+                            onPressed: () async {
+                              if (snapshot.data == 'pending') {
+                                // Handle pending state if needed
+                              } else {
+                                chatHeadController.sendConnection(
+                                    currentUserID, userID!);
+                              }
+                            },
+                            child: Text(buttonText),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );
+  }
+
+  Future<String?> _checkConnectionStatus(int? listedUserID) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? currentUserIDString = prefs.getString('user_id');
+    int currentUserID = int.parse(currentUserIDString!);
+
+    return chatHeadController.checkConnectionStatus(
+        currentUserID, listedUserID!);
   }
 }
 

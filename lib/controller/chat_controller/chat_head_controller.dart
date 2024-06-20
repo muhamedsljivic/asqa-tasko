@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/chat_model/chat_head_model.dart';
 import 'package:get/get.dart';
@@ -7,49 +6,17 @@ import 'package:http/http.dart' as http;
 
 class ChatHeadController extends GetxController {
   var chatHeads = <ChatHeadModel>[].obs;
+
   @override
   void onInit() {
     super.onInit();
     fetchUsers();
   }
 
-  List<ChatHeadModel> dummyChats = [
-    ChatHeadModel(
-      userID: 1,
-      profileImage: 'assets/images/dummy_chat/halil.jpg',
-      name: 'Halil',
-      lastName: "Hodzic",
-      msg: 'Hi !!!',
-      time: '1 minute ago',
-      online: true,
-      unreadMsg: true,
-    ),
-    ChatHeadModel(
-      userID: 2,
-      profileImage: 'assets/images/dummy_chat/ademir.jpg',
-      name: 'Ademir',
-      lastName: "Avdic",
-      msg: 'Nice to meet you!!!',
-      time: '1 minute ago',
-      online: true,
-      unreadMsg: false,
-    ),
-    ChatHeadModel(
-      userID: 3,
-      profileImage: 'assets/images/dummy_chat/amer.jpg',
-      name: 'Amer',
-      lastName: "Stovrag",
-      msg: 'I am from USA, What about ?',
-      time: '3 minutes ago',
-      online: false,
-      unreadMsg: false,
-    ),
-  ];
-  void fetchUsers() async {
+  Future<void> fetchUsers() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/v1/users'),
         headers: {
@@ -57,29 +24,72 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
-      print(response.statusCode);
+      // print(response.statusCode);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
-        print(responseData);
+        // print(responseData);
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
+          // print(user['connections']);
           return ChatHeadModel(
             profileImage:
                 user['profile_picture'] ?? 'assets/images/default_profile.png',
             name: user['name'] ?? '',
             lastName: user['last_name'] ?? '',
             userID: user['id'],
-            msg: 'Hi !!!', // Placeholder for message
-            time: 'Just now', // Placeholder for time
-            online: true, // Placeholder for online status
-            unreadMsg: false, // Placeholder for unread message status
+            msg: 'Hi !!!',
+            time: 'Just now',
+            unreadMsg: false,
+            connectionStatus: user['connection_status'] ?? 'connect',
           );
         })));
       } else {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      print(error);
+      Get.snackbar('Error', 'An error occurred while fetching users');
+    }
+  }
+
+  Future<List?> fetchSingleUsersConnections(int id) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/users/$id'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body)['data'];
+        var connections = responseData['connections'];
+        print(connections);
+        return connections;
+      } else {
+        Get.snackbar('Error', 'Failed to load user');
+        return null;
+      }
+    } catch (error) {
+      Get.snackbar('Error', 'An error occurred while fetching user');
+      return null;
+    }
+  }
+
+  Future<String?> checkConnectionStatus(int userId, int connectionId) async {
+    List? connections = await fetchSingleUsersConnections(userId);
+
+    if (connections != null) {
+      for (var connection in connections) {
+        if (connection['connection_id'] == connectionId) {
+          return connection['status'];
+        }
+      }
+      return 'connect';
+    } else {
+      return null;
     }
   }
 
@@ -105,6 +115,11 @@ class ChatHeadController extends GetxController {
     print(token);
 
     if (response.statusCode == 201) {
+      // Update the local state to reflect the pending connection
+      var chatHead =
+          chatHeads.firstWhere((element) => element.userID == connectionID);
+      chatHead.connectionStatus = 'pending';
+      update();
       Get.snackbar('Success', 'Connection sent successfully');
     } else {
       Get.snackbar('Error', 'Failed to send connection');
@@ -112,6 +127,4 @@ class ChatHeadController extends GetxController {
   }
 
   List<ChatHeadModel> get getChatHeads => chatHeads;
-
-  List<ChatHeadModel> get getDummyChats => dummyChats;
 }
