@@ -327,7 +327,7 @@ class TaskDetails extends StatelessWidget {
                         height: 15,
                       ),
                       MyText(
-                        text: 'EST. Time',
+                        text: 'EST. Times',
                         size: 12,
                         paddingLeft: 10,
                       )

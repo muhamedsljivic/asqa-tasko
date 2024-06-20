@@ -69,42 +69,40 @@ class TaskController extends GetxController {
     });
   }
 
-  void fetchTasks(int? projectID) async {
-    isLoading.value = true;
+ void fetchTasks(int? projectID) async {
+  isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    // String? userId = prefs.getString('user_id');
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
 
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
+  final response = await http.get(
+    Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+    headers: {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+  );
 
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
-      if (responseData['data'] is List) {
-        var data = responseData['data'] as List;
+  if (response.statusCode == 200) {
+    var responseData = json.decode(response.body);
+    if (responseData['data'] is List) {
+      var data = responseData['data'] as List;
 
-        tasks.value = data
-            .map((json) => TaskModel.fromJson(json))
-            .where((task) => task.projectsId == projectID)
-            .toList();
-        print('Number of tasks: ${tasks.length}');
-      } else {
-        print(
-            'Error: Expected a list, but got ${responseData['data'].runtimeType}');
-        tasks.value = [];
-      }
+      tasks.value = data
+          .map((json) => TaskModel.fromJson(json))
+          .where((task) => task.projectsId == projectID)
+          .toList();
+      print('Number of tasks: ${tasks.length}');
     } else {
-      Get.snackbar('Error', 'Failed to load tasks');
+      print('Error: Expected a list, but got ${responseData['data'].runtimeType}');
+      tasks.value = [];
     }
-
-    isLoading.value = false;
+  } else {
+    Get.snackbar('Error', 'Failed to load tasks');
   }
+
+  isLoading.value = false;
+}
 
   Future<void> addTask(String title, String description, int projectId) async {
     isLoading.value = true;
