@@ -74,6 +74,7 @@ class TaskController extends GetxController {
 
   SharedPreferences prefs = await SharedPreferences.getInstance();
   String? token = prefs.getString('token');
+  print('Token: $token');
 
   final response = await http.get(
     Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
@@ -83,8 +84,13 @@ class TaskController extends GetxController {
     },
   );
 
+  print('Response status code: ${response.statusCode}');
+  print('Response body: ${response.body}');
+
   if (response.statusCode == 200) {
     var responseData = json.decode(response.body);
+    print('Response data: $responseData');
+
     if (responseData['data'] is List) {
       var data = responseData['data'] as List;
 
@@ -103,6 +109,7 @@ class TaskController extends GetxController {
 
   isLoading.value = false;
 }
+
 
   Future<void> addTask(String title, String description, int projectId) async {
     isLoading.value = true;
