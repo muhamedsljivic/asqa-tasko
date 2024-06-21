@@ -6,9 +6,9 @@ import 'package:get/get.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+  //  MobileAds.instance.initialize();
   Get.put(ProjectController());
   Get.put(LoginController());
   runApp(const MyApp());

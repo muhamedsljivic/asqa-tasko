@@ -58,7 +58,7 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
   @override
   void initState() {
     super.initState();
-    _createRewardedAd();
+    // _createRewardedAd();
   }
 
   void _createRewardedAd() {
@@ -144,7 +144,7 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
                 overflow: TextOverflow.ellipsis,
               )),
           ElevatedButton(
-            onPressed: _showRewardedAd,
+            onPressed: () {},
             child: Text("Watch video"),
           ),
         ],
