@@ -55,38 +55,38 @@ class TaskModel {
 }
 
 class CommentModel {
+  int id;
+  String content;
+  UserModel? user; // Definira da user može biti null
+  DateTime createdAt;
+
   CommentModel({
     required this.id,
     required this.content,
-    required this.user,
+    this.user, // Polje može biti null
     required this.createdAt,
   });
-
-  int id;
-  String content;
-  UserModel user;
-  DateTime createdAt;
 
   factory CommentModel.fromJson(Map<String, dynamic> json) {
     return CommentModel(
       id: json['id'],
       content: json['content'],
-      user: UserModel.fromJson(json['user']),
+      user: json['user'] != null ? UserModel.fromJson(json['user']) : null,
       createdAt: DateTime.parse(json['created_at']),
     );
   }
 }
 
 class UserModel {
+  int id;
+  String name;
+  String email;
+
   UserModel({
     required this.id,
     required this.name,
     required this.email,
   });
-
-  int id;
-  String name;
-  String email;
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -96,3 +96,4 @@ class UserModel {
     );
   }
 }
+
