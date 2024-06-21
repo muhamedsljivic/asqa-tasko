@@ -24,6 +24,7 @@ dependencies:
   sliver_tools: ^0.2.12
   shared_preferences: ^2.2.3
   http: ^1.2.1
+  google_mobile_ads: ^5.1.0
   # flutter_quill: 8.4.3
 
 dev_dependencies:

@@ -53,7 +53,7 @@ class ChatHead extends StatelessWidget {
                         name: data.name,
                         lastName: data.lastName,
                         userID: data.userID,
-                        connectionStatus: data.connectionStatus,
+                        // connectionStatus: data.connectionStatus,
                         // msg: data.msg,
                         // time: data.time,
                       );
@@ -241,7 +241,9 @@ class ChatHeadTiles extends StatelessWidget {
                       FutureBuilder<String?>(
                         future: _checkConnectionStatus(userID),
                         builder: (context, snapshot) {
+                          print(userID);
                           print(snapshot.data);
+                          print("AAA");
                           String buttonText = '';
 
                           if (snapshot.data == "pending") {
