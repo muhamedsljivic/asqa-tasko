@@ -66,7 +66,7 @@ class ChatHeadController extends GetxController {
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
         var connections = responseData['connections'];
-        print(connections);
+        // print(connections);
         return connections;
       } else {
         Get.snackbar('Error', 'Failed to load user');
@@ -80,7 +80,7 @@ class ChatHeadController extends GetxController {
 
   Future<String?> checkConnectionStatus(int userId, int connectionId) async {
     List? connections = await fetchSingleUsersConnections(userId);
-    print(connections);
+    // print(connections);
     if (connections != null) {
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
@@ -124,9 +124,9 @@ class ChatHeadController extends GetxController {
       }),
     );
 
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
-    print(token);
+    // print('Status Code: ${response.statusCode}');
+    // print('Response Body: ${response.body}');
+    // print(token);
 
     if (response.statusCode == 201) {
       // Update the local state to reflect the pending connection

@@ -8,7 +8,7 @@ import 'package:task_management_app/controller/project_controller/project_contro
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  //  MobileAds.instance.initialize();
+  MobileAds.instance.initialize();
   Get.put(ProjectController());
   Get.put(LoginController());
   runApp(const MyApp());
