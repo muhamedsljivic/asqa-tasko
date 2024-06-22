@@ -250,14 +250,12 @@ class ChatHeadTiles extends StatelessWidget {
                             buttonText = "Pending";
                           } else if (snapshot.data == "accepted") {
                             buttonText = "Accepted";
-                          } else {
+                          } else if (snapshot.data == "connect") {
                             buttonText = "Connect";
                           }
                           return ElevatedButton(
                             onPressed: () async {
-                              if (snapshot.data == 'pending') {
-                                // Handle pending state if needed
-                              } else {
+                              if (snapshot.data == 'connect') {
                                 chatHeadController.sendConnection(
                                     currentUserID, userID!);
                               }

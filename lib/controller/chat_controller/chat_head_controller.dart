@@ -80,7 +80,7 @@ class ChatHeadController extends GetxController {
 
   Future<String?> checkConnectionStatus(int userId, int connectionId) async {
     List? connections = await fetchSingleUsersConnections(userId);
-    // print(connections);
+    print(connections);
     if (connections != null) {
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
