@@ -3,7 +3,6 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
-import 'package:task_management_app/view/widget/send_fields.dart';
 
 class Comments extends StatelessWidget {
   final List<CommentModel> comments;
@@ -12,34 +11,27 @@ class Comments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            const SliverToBoxAdapter(
-              child: SizedBox(
-                height: 40,
-              ),
-            ),
-            SliverList(
-              delegate: SliverChildListDelegate(
-                comments.map((comment) => CommentsCards(
-                  profileImage: 'assets/images/dummy_chat/halil.jpg', 
-                  name: comment.user?.name ?? 'Unknown',
-                  status: comment.user != null ? 'User' : 'Unassigned', 
-                  time: comment.createdAt.toString(),
-                  haveMedia: false,
-                  comment: comment.content,
-                  haveReplies: false,
-                )).toList(),
-              ),
-            )
-          ],
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        const SliverToBoxAdapter(
+          child: SizedBox(
+            height: 40,
+          ),
         ),
-        // SendField(
-        //   hintText: 'type here...',
-        // ),
+        SliverList(
+          delegate: SliverChildListDelegate(
+            comments.map((comment) => CommentsCards(
+              profileImage: 'assets/images/dummy_chat/halil.jpg', 
+              name: comment.user?.name ?? 'Unknown',
+              status: comment.user != null ? 'User' : 'Unassigned', 
+              time: comment.createdAt.toString(),
+              haveMedia: false,
+              comment: comment.content,
+              haveReplies: false,
+            )).toList(),
+          ),
+        )
       ],
     );
   }
@@ -137,58 +129,7 @@ class CommentsCards extends StatelessWidget {
                       text: '$comment',
                       size: 12,
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        haveReplies!
-                            ? Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      replyingPersons(
-                                        peopleWhoReply![0],
-                                      ),
-                                      Positioned(
-                                        left: 15,
-                                        child: replyingPersons(
-                                          peopleWhoReply![1],
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: 30,
-                                        child: replyingPersons(
-                                          peopleWhoReply![2],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  MyText(
-                                    text: '$totalReplies replies',
-                                    paddingLeft: 35,
-                                    size: 10,
-                                    color: kDarkPurpleColor,
-                                  ),
-                                ],
-                              )
-                            : MyText(
-                                text: 'No replies',
-                                size: 10,
-                                color: kDarkPurpleColor,
-                              ),
-                        GestureDetector(
-                          onTap: () {},
-                          child: MyText(
-                            text: 'Reply',
-                            paddingRight: 15,
-                            size: 12,
-                            weight: FontWeight.w500,
-                            color: kSecondaryColor,
-                          ),
-                        )
-                      ],
-                    ),
+                    // Uklonjeno područje za odgovore
                   ],
                 ),
               ),
