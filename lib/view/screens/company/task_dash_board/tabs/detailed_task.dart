@@ -7,8 +7,8 @@ import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:get/get.dart';
-
-import '../../../../../controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 
 // ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
@@ -19,6 +19,7 @@ class DetailedTask extends StatefulWidget {
     this.taskDesc,
     this.urgentTask = false,
     this.assignees,
+    required this.comments, // Dodajemo komentare kao parametar
   }) : super(key: key);
 
   int? id;
@@ -26,6 +27,7 @@ class DetailedTask extends StatefulWidget {
   String? taskDesc;
   bool? urgentTask;
   List<String>? assignees;
+  List<CommentModel> comments; // Lista komentara
 
   @override
   State<DetailedTask> createState() => _DetailedTaskState();
@@ -34,19 +36,18 @@ class DetailedTask extends StatefulWidget {
 class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
-
-  int? currentIndex = 0;
   final TaskController _taskController = Get.put(TaskController());
+  final TextEditingController _commentController = TextEditingController(); // Kontroler za unos komentara
 
   @override
   void initState() {
     super.initState();
     taskId = widget.id!;
-    print('Assignees u DetailedTask: ${widget.assignees}');
   }
 
   @override
   void dispose() {
+    _commentController.dispose();
     super.dispose();
   }
 
@@ -103,8 +104,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                            print(taskId);
                                             _taskController.deleteTask(taskId);
+                                            Navigator.of(context).pop();
                                           },
                                           child: Text('Yes'),
                                         ),
@@ -184,7 +185,9 @@ class _DetailedTaskState extends State<DetailedTask>
                               child: Center(
                                 child: MyText(
                                   color: kPrimaryColor,
-                                  text: Comments(),
+                                  text: Comments(
+                                    comments: widget.comments, // Prosljeđivanje komentara
+                                  ),
                                 ),
                               ),
                             ),
@@ -196,7 +199,38 @@ class _DetailedTaskState extends State<DetailedTask>
                 ),
               ];
             },
-            body: Comments(),
+            body: Column(
+              children: [
+                Expanded(
+                  child: Comments(comments: widget.comments), // Prikaz komentara
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _commentController,
+                          decoration: InputDecoration(
+                            hintText: 'Type your comment...',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.send, color: kSecondaryColor),
+                        onPressed: () {
+                          _taskController.addComment(taskId, _commentController.text);
+                          _commentController.clear();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

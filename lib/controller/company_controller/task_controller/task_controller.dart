@@ -184,4 +184,42 @@ class TaskController extends GetxController {
 
     isLoading.value = false;
   }
+
+  // Dodajemo metodu za dodavanje komentara
+Future<void> addComment(int taskId, String content) async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
+  String? userId = prefs.getString('user_id'); // Dohvatamo user_id iz SharedPreferences
+
+  if (userId == null) {
+    Get.snackbar('Error', 'User not logged in');
+    return;
+  }
+
+  final response = await http.post(
+    Uri.parse('https://app.asqa-tasko.com/api/v1/comments'),
+    headers: {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: json.encode({
+      'content': content,
+      'taskid_id': taskId,
+      'userid_id': int.parse(userId),
+    }),
+  );
+
+  if (response.statusCode == 201) {
+    var responseData = json.decode(response.body);
+    var newComment = CommentModel.fromJson(responseData['data']);
+    tasks.firstWhere((task) => task.taskID == taskId).comments.add(newComment);
+    update();
+    Get.snackbar('Success', 'Comment added successfully');
+  } else {
+    Get.snackbar('Error', 'Failed to add comment');
+  }
+}
+
+
+
 }

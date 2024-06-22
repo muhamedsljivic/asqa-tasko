@@ -1,11 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/send_fields.dart';
-import 'package:flutter/material.dart';
 
 class Comments extends StatelessWidget {
-  const Comments({Key? key}) : super(key: key);
+  final List<CommentModel> comments;
+
+  const Comments({Key? key, required this.comments}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -21,49 +24,22 @@ class Comments extends StatelessWidget {
             ),
             SliverList(
               delegate: SliverChildListDelegate(
-                [
-                  CommentsCards(
-                    profileImage: 'assets/images/dummy_chat/halil.jpg',
-                    name: 'Halil Hodzic',
-                    status: 'Developer',
-                    time: '1 min ago',
-                    haveMedia: true,
-                    mediaImages: const [
-                      'assets/images/dummy_files/f3.png',
-                      'assets/images/dummy_files/f4.png',
-                      'assets/images/dummy_files/f5.png',
-                      'assets/images/dummy_files/f3.png',
-                      'assets/images/dummy_files/f4.png',
-                      'assets/images/dummy_files/f5.png',
-                    ],
-                    comment:
-                        'Lorem Ipsum is simply dummy text of the printing industry\'s standard dummy text',
-                    haveReplies: true,
-                    peopleWhoReply: const [
-                      'assets/images/dummy_chat/ademir.jpg',
-                      'assets/images/dummy_chat/amer.jpg',
-                      'assets/images/dummy_chat/halil.jpg',
-                    ],
-                    totalReplies: 3,
-                  ),
-                  CommentsCards(
-                    profileImage: 'assets/images/dummy_chat/amer.jpg',
-                    name: 'Amer Stovrag',
-                    status: 'UI UX Designer',
-                    time: 'Now',
-                    haveMedia: false,
-                    comment:
-                    'Lorem Ipsum is simply dummy text of the printing industry\'s standard dummy text',
-                    haveReplies: false,
-                  ),
-                ],
+                comments.map((comment) => CommentsCards(
+                  profileImage: 'assets/images/dummy_chat/halil.jpg', 
+                  name: comment.user?.name ?? 'Unknown',
+                  status: comment.user != null ? 'User' : 'Unassigned', 
+                  time: comment.createdAt.toString(),
+                  haveMedia: false,
+                  comment: comment.content,
+                  haveReplies: false,
+                )).toList(),
               ),
             )
           ],
         ),
-        SendField(
-          hintText: 'type here...',
-        ),
+        // SendField(
+        //   hintText: 'type here...',
+        // ),
       ],
     );
   }

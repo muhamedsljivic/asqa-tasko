@@ -1,4 +1,5 @@
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/detailed_task.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ class Tasks extends StatefulWidget {
 
 class _TasksState extends State<Tasks> {
   late TaskController taskController;
+  
   @override
   void initState() {
     super.initState();
@@ -45,12 +47,6 @@ class _TasksState extends State<Tasks> {
                       weight: FontWeight.w500,
                       text: 'Tasks',
                     ),
-                    // InkWell(
-                    //   onTap: () async {
-                    //     await _showAddTaskDialog(context, controller);
-                    //   },
-                    //   child: Text("Add new task"),
-                    // ),
                   ],
                 ),
               ),
@@ -79,6 +75,7 @@ class _TasksState extends State<Tasks> {
                           data.name,
                           data.isSelected,
                           data.taskID,
+                          data.comments, // Prosljeđivanje komentara
                         );
                       },
                       childCount: controller.getTasks.length,
@@ -93,71 +90,7 @@ class _TasksState extends State<Tasks> {
     );
   }
 
-  // Future<void> _showAddTaskDialog(
-  //     BuildContext context, TaskController controller) async {
-  //   TextEditingController taskNameController = TextEditingController();
-  //   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  //   return showDialog<void>(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       content: Stack(
-  //         clipBehavior: Clip.none,
-  //         children: <Widget>[
-  //           Positioned(
-  //             right: -40,
-  //             top: -40,
-  //             child: InkResponse(
-  //               onTap: () {
-  //                 Navigator.of(context).pop();
-  //               },
-  //               child: const CircleAvatar(
-  //                 backgroundColor: Colors.red,
-  //                 child: Icon(Icons.close),
-  //               ),
-  //             ),
-  //           ),
-  //           Form(
-  //             key: _formKey,
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: <Widget>[
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(8),
-  //                   child: TextFormField(
-  //                     controller: taskNameController,
-  //                     decoration: const InputDecoration(labelText: 'Task Name'),
-  //                     validator: (value) {
-  //                       if (value == null || value.isEmpty) {
-  //                         return 'Please enter a task name';
-  //                       }
-  //                       return null;
-  //                     },
-  //                   ),
-  //                 ),
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(8),
-  //                   child: ElevatedButton(
-  //                     child: const Text('Add Task'),
-  //                     onPressed: () {
-  //                       if (taskNameController.text.isNotEmpty) {
-  //                         controller.addTask(taskNameController.text,
-  //                             "Description", widget.projectId!);
-  //                         Navigator.of(context).pop();
-  //                       }
-  //                     },
-  //                   ),
-  //                 )
-  //               ],
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  Widget tasksTiles(String taskName, bool isSelected, int taskID) {
+  Widget tasksTiles(String taskName, bool isSelected, int taskID, List<CommentModel> comments) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -169,6 +102,7 @@ class _TasksState extends State<Tasks> {
                   assignees: [],
                   taskDesc: "Desc",
                   urgentTask: true,
+                  comments: comments, // Prosljeđivanje komentara
                 ));
           },
           child: Container(

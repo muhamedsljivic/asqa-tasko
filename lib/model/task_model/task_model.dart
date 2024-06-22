@@ -57,13 +57,13 @@ class TaskModel {
 class CommentModel {
   int id;
   String content;
-  UserModel? user; // Definira da user može biti null
+  UserModel? user; 
   DateTime createdAt;
 
   CommentModel({
     required this.id,
     required this.content,
-    this.user, // Polje može biti null
+    this.user, 
     required this.createdAt,
   });
 
@@ -71,7 +71,7 @@ class CommentModel {
     return CommentModel(
       id: json['id'],
       content: json['content'],
-      user: json['user'] != null ? UserModel.fromJson(json['user']) : null,
+      user: json['userid'] != null ? UserModel.fromJson(json['userid']) : null,
       createdAt: DateTime.parse(json['created_at']),
     );
   }
@@ -96,4 +96,3 @@ class UserModel {
     );
   }
 }
-
