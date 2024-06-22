@@ -155,45 +155,28 @@ class _DetailedTaskState extends State<DetailedTask>
                   ),
                   bottom: PreferredSize(
                     preferredSize: const Size(0, 55),
-                    child: Column(
-                      children: [
-                        Theme(
-                          data: Theme.of(context).copyWith(
-                            highlightColor: Colors.transparent,
-                            splashColor: Colors.transparent,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 15),
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      decoration: BoxDecoration(
+                        color: kPrimaryColor,
+                        borderRadius: RadiusHandler.radius10,
+                        boxShadow: [
+                          BoxShadow(
+                            color: kBlackColor.withOpacity(0.04),
+                            offset: const Offset(2, 4),
+                            blurRadius: 6,
                           ),
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 15),
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            decoration: BoxDecoration(
-                              color: kPrimaryColor,
-                              borderRadius: RadiusHandler.radius10,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kBlackColor.withOpacity(0.04),
-                                  offset: const Offset(2, 4),
-                                  blurRadius: 6,
-                                ),
-                              ],
-                            ),
-                            child: Container(
-                              height: 40,
-                              width: Get.width,
-                              decoration: BoxDecoration(
-                                  borderRadius: RadiusHandler.radius10,
-                                  color: kSecondaryColor),
-                              child: Center(
-                                child: MyText(
-                                  color: kPrimaryColor,
-                                  text: Comments(
-                                    comments: widget.comments, // Prosljeđivanje komentara
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: MyText(
+                          color: kSecondaryColor,
+                          text: 'Comments',
+                          weight: FontWeight.w500,
+                          size: 16,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
