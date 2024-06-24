@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -8,7 +9,6 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
-import 'package:task_management_app/model/task_model/task_model.dart';
 
 // ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
@@ -37,7 +37,8 @@ class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
   final TaskController _taskController = Get.put(TaskController());
-  final TextEditingController _commentController = TextEditingController(); // Kontroler za unos komentara
+  final TextEditingController _commentController =
+      TextEditingController(); // Kontroler za unos komentara
 
   @override
   void initState() {
@@ -185,7 +186,8 @@ class _DetailedTaskState extends State<DetailedTask>
             body: Column(
               children: [
                 Expanded(
-                  child: Comments(comments: widget.comments), // Prikaz komentara
+                  child:
+                      Comments(comments: widget.comments), // Prikaz komentara
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -205,7 +207,8 @@ class _DetailedTaskState extends State<DetailedTask>
                       IconButton(
                         icon: Icon(Icons.send, color: kSecondaryColor),
                         onPressed: () {
-                          _taskController.addComment(taskId, _commentController.text);
+                          _taskController.addComment(
+                              taskId, _commentController.text);
                           _commentController.clear();
                         },
                       ),

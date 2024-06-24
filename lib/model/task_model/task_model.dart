@@ -37,10 +37,13 @@ class TaskModel {
     return TaskModel(
       name: json['name'],
       description: json['description'],
-      dueDate: json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
+      dueDate:
+          json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
       status: json['status'],
       priority: json['priority'],
-      assigneeName: json['assignee_to'] != null ? json['assignee_to']['name'] : 'Unassigned',
+      assigneeName: json['assignee_to'] != null
+          ? json['assignee_to']['name']
+          : 'Unassigned',
       projectTitle: json['project_title'] ?? '',
       urgentProject: json['urgent_project'] ?? false,
       timeLeft: json['time_left'] ?? '',
@@ -49,7 +52,9 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
-      comments: (json['comments'] as List).map((commentJson) => CommentModel.fromJson(commentJson)).toList(),
+      comments: (json['comments'] as List)
+          .map((commentJson) => CommentModel.fromJson(commentJson))
+          .toList(),
     );
   }
 }
@@ -74,6 +79,10 @@ class CommentModel {
       user: json['userid'] != null ? UserModel.fromJson(json['userid']) : null,
       createdAt: DateTime.parse(json['created_at']),
     );
+  }
+  @override
+  String toString() {
+    return 'Comment(id: $id, content: $content, user: ${user?.toString() ?? 'null'}, createdAt: $createdAt)';
   }
 }
 

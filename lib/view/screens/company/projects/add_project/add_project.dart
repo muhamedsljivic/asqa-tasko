@@ -80,6 +80,12 @@ class AddProject extends StatelessWidget {
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
                     children: [
+                      TextField(
+                        controller: projectDescriptionController,
+                        decoration:
+                            InputDecoration(labelText: 'Task description'),
+                        maxLines: 4,
+                      ),
                       // quill.QuillToolbar.simple(
                       //   // controller: _controller,
                       //   configurations: quill.QuillSimpleToolbarConfigurations(
@@ -247,8 +253,8 @@ class AddProject extends StatelessWidget {
 
                   Get.snackbar('Success', 'Project is created');
 
-                  // await projectController.addProject(
-                  //     projectName, _controller.document.toPlainText());
+                  await projectController.addProject(
+                      projectName, projectDescription);
 
                   // Get.back();
                   // Navigator.pushReplacementNamed(context, AppLinks.eHome);

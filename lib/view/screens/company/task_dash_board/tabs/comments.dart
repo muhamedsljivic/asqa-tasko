@@ -21,15 +21,17 @@ class Comments extends StatelessWidget {
         ),
         SliverList(
           delegate: SliverChildListDelegate(
-            comments.map((comment) => CommentsCards(
-              profileImage: 'assets/images/dummy_chat/halil.jpg', 
-              name: comment.user?.name ?? 'Unknown',
-              status: comment.user != null ? 'User' : 'Unassigned', 
-              time: comment.createdAt.toString(),
-              haveMedia: false,
-              comment: comment.content,
-              haveReplies: false,
-            )).toList(),
+            comments
+                .map((comment) => CommentsCards(
+                      profileImage: 'assets/images/dummy_chat/halil.jpg',
+                      name: comment.user?.name ?? 'Unknown',
+                      status: comment.user != null ? 'User' : 'Unassigned',
+                      time: comment.createdAt.toString(),
+                      haveMedia: false,
+                      comment: comment.content,
+                      haveReplies: false,
+                    ))
+                .toList(),
           ),
         )
       ],

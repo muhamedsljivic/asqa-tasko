@@ -47,7 +47,9 @@ class NotificationModel {
       read: json['read'] == 1,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
-      user: json['user'] != null ? PublicProfileModel.fromJson(json['user']) : null,
+      user: json['user'] != null
+          ? PublicProfileModel.fromJson(json['user'])
+          : null,
     );
   }
 }

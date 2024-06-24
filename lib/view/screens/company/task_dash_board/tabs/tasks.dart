@@ -16,7 +16,7 @@ class Tasks extends StatefulWidget {
 
 class _TasksState extends State<Tasks> {
   late TaskController taskController;
-  
+
   @override
   void initState() {
     super.initState();
@@ -71,12 +71,8 @@ class _TasksState extends State<Tasks> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         var data = controller.getTasks[index];
-                        return tasksTiles(
-                          data.name,
-                          data.isSelected,
-                          data.taskID,
-                          data.comments, // Prosljeđivanje komentara
-                        );
+                        return tasksTiles(data.name, data.isSelected,
+                            data.taskID, data.comments, data.description);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -90,7 +86,8 @@ class _TasksState extends State<Tasks> {
     );
   }
 
-  Widget tasksTiles(String taskName, bool isSelected, int taskID, List<CommentModel> comments) {
+  Widget tasksTiles(String taskName, bool isSelected, int taskID,
+      List<CommentModel> comments, String taskDesc) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -99,8 +96,7 @@ class _TasksState extends State<Tasks> {
             Get.to(() => DetailedTask(
                   taskTitle: taskName,
                   id: taskID,
-                  assignees: [],
-                  taskDesc: "Desc",
+                  taskDesc: taskDesc,
                   urgentTask: true,
                   comments: comments, // Prosljeđivanje komentara
                 ));
