@@ -16,6 +16,7 @@ class Tasks extends StatefulWidget {
 
 class _TasksState extends State<Tasks> {
   late TaskController taskController;
+
   @override
   void initState() {
     super.initState();
@@ -46,12 +47,6 @@ class _TasksState extends State<Tasks> {
                       weight: FontWeight.w500,
                       text: 'Tasks',
                     ),
-                    // InkWell(
-                    //   onTap: () async {
-                    //     await _showAddTaskDialog(context, controller);
-                    //   },
-                    //   child: Text("Add new task"),
-                    // ),
                   ],
                 ),
               ),
@@ -76,13 +71,8 @@ class _TasksState extends State<Tasks> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         var data = controller.getTasks[index];
-                        return tasksTiles(
-                            data.name,
-                            data.description,
-                            data.isSelected,
-                            data.taskID,
-                            data.comments,
-                            data.name);
+                        return tasksTiles(data.name, data.isSelected,
+                            data.taskID, data.comments, data.description);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -96,72 +86,8 @@ class _TasksState extends State<Tasks> {
     );
   }
 
-  // Future<void> _showAddTaskDialog(
-  //     BuildContext context, TaskController controller) async {
-  //   TextEditingController taskNameController = TextEditingController();
-  //   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  //   return showDialog<void>(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       content: Stack(
-  //         clipBehavior: Clip.none,
-  //         children: <Widget>[
-  //           Positioned(
-  //             right: -40,
-  //             top: -40,
-  //             child: InkResponse(
-  //               onTap: () {
-  //                 Navigator.of(context).pop();
-  //               },
-  //               child: const CircleAvatar(
-  //                 backgroundColor: Colors.red,
-  //                 child: Icon(Icons.close),
-  //               ),
-  //             ),
-  //           ),
-  //           Form(
-  //             key: _formKey,
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: <Widget>[
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(8),
-  //                   child: TextFormField(
-  //                     controller: taskNameController,
-  //                     decoration: const InputDecoration(labelText: 'Task Name'),
-  //                     validator: (value) {
-  //                       if (value == null || value.isEmpty) {
-  //                         return 'Please enter a task name';
-  //                       }
-  //                       return null;
-  //                     },
-  //                   ),
-  //                 ),
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(8),
-  //                   child: ElevatedButton(
-  //                     child: const Text('Add Task'),
-  //                     onPressed: () {
-  //                       if (taskNameController.text.isNotEmpty) {
-  //                         controller.addTask(taskNameController.text,
-  //                             "Description", widget.projectId!);
-  //                         Navigator.of(context).pop();
-  //                       }
-  //                     },
-  //                   ),
-  //                 )
-  //               ],
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  Widget tasksTiles(String taskName, String taskDesc, bool isSelected,
-      int taskID, List<CommentModel> comments, String name) {
+  Widget tasksTiles(String taskName, bool isSelected, int taskID,
+      List<CommentModel> comments, String taskDesc) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -172,8 +98,7 @@ class _TasksState extends State<Tasks> {
                   id: taskID,
                   taskDesc: taskDesc,
                   urgentTask: true,
-                  comments: comments,
-                  name: name,
+                  comments: comments, // Prosljeđivanje komentara
                 ));
           },
           child: Container(

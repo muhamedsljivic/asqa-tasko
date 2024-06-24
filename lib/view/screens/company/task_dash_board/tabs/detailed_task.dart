@@ -8,8 +8,7 @@ import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:get/get.dart';
-
-import '../../../../../controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 
 // ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
@@ -20,8 +19,7 @@ class DetailedTask extends StatefulWidget {
     this.taskDesc,
     this.urgentTask = false,
     this.assignees,
-    this.comments,
-    this.name,
+    required this.comments, // Dodajemo komentare kao parametar
   }) : super(key: key);
 
   int? id;
@@ -29,8 +27,7 @@ class DetailedTask extends StatefulWidget {
   String? taskDesc;
   bool? urgentTask;
   List<String>? assignees;
-  List<CommentModel>? comments;
-  String? name;
+  List<CommentModel> comments; // Lista komentara
 
   @override
   State<DetailedTask> createState() => _DetailedTaskState();
@@ -39,22 +36,19 @@ class DetailedTask extends StatefulWidget {
 class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
-  late List<CommentModel>? comments;
-  late String name;
-
-  int? currentIndex = 0;
   final TaskController _taskController = Get.put(TaskController());
+  final TextEditingController _commentController =
+      TextEditingController(); // Kontroler za unos komentara
 
   @override
   void initState() {
     super.initState();
     taskId = widget.id!;
-    comments = widget.comments;
-    name = widget.name!;
   }
 
   @override
   void dispose() {
+    _commentController.dispose();
     super.dispose();
   }
 
@@ -111,8 +105,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                            print(taskId);
                                             _taskController.deleteTask(taskId);
+                                            Navigator.of(context).pop();
                                           },
                                           child: Text('Yes'),
                                         ),
@@ -162,50 +156,66 @@ class _DetailedTaskState extends State<DetailedTask>
                   ),
                   bottom: PreferredSize(
                     preferredSize: const Size(0, 55),
-                    child: Column(
-                      children: [
-                        Theme(
-                          data: Theme.of(context).copyWith(
-                            highlightColor: Colors.transparent,
-                            splashColor: Colors.transparent,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 15),
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      decoration: BoxDecoration(
+                        color: kPrimaryColor,
+                        borderRadius: RadiusHandler.radius10,
+                        boxShadow: [
+                          BoxShadow(
+                            color: kBlackColor.withOpacity(0.04),
+                            offset: const Offset(2, 4),
+                            blurRadius: 6,
                           ),
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 15),
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            decoration: BoxDecoration(
-                              color: kPrimaryColor,
-                              borderRadius: RadiusHandler.radius10,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kBlackColor.withOpacity(0.04),
-                                  offset: const Offset(2, 4),
-                                  blurRadius: 6,
-                                ),
-                              ],
-                            ),
-                            child: Container(
-                              height: 40,
-                              width: Get.width,
-                              decoration: BoxDecoration(
-                                  borderRadius: RadiusHandler.radius10,
-                                  color: kSecondaryColor),
-                              child: Center(
-                                child: MyText(
-                                  color: kPrimaryColor,
-                                  text: Comments(comments: comments!),
-                                ),
-                              ),
-                            ),
-                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: MyText(
+                          color: kSecondaryColor,
+                          text: 'Comments',
+                          weight: FontWeight.w500,
+                          size: 16,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ];
             },
-            body: Comments(
-              comments: comments!,
+            body: Column(
+              children: [
+                Expanded(
+                  child:
+                      Comments(comments: widget.comments), // Prikaz komentara
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _commentController,
+                          decoration: InputDecoration(
+                            hintText: 'Type your comment...',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.send, color: kSecondaryColor),
+                        onPressed: () {
+                          _taskController.addComment(
+                              taskId, _commentController.text);
+                          _commentController.clear();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
