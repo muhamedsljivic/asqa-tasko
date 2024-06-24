@@ -1,4 +1,3 @@
-
 const kLogo = 'assets/images/logo.png';
 const kLogoSmall = 'assets/images/logo_small.png';
 const kGetStartedImage = 'assets/images/getStarted.png';
@@ -47,3 +46,4 @@ const kDeleteIcon = 'assets/images/delete.png';
 const kSelectIcon = 'assets/images/select.png';
 const kNextMonth = 'assets/images/forwar_calendar.png';
 const kPreviousMonth = 'assets/images/back_calendar.png';
+const rewardImg = 'assets/images/reward.png';

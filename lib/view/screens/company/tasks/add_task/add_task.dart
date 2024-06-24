@@ -4,8 +4,10 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/custom_project_dropdown.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
@@ -25,6 +27,7 @@ class AddTask extends StatelessWidget {
         TextEditingController();
     final RxString selectedProjectName = ''.obs;
     final RxInt selectedProjectId = 0.obs;
+    final LoginController loginController = Get.find<LoginController>();
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -184,10 +187,16 @@ class AddTask extends StatelessWidget {
                     Get.snackbar('Error', 'Task description is required');
                     return;
                   }
-                  taskController.addTask(taskNameController.text,
-                      taskDescriptionController.text, selectedProjectId.value);
+                  if (loginController.userCredits.value < 4000) {
+                    showClaimReward(context);
+                  } else {
+                    taskController.addTask(
+                        taskNameController.text,
+                        taskDescriptionController.text,
+                        selectedProjectId.value);
 
-                  Get.snackbar('Success', 'Task is created');
+                    Get.snackbar('Success', 'Task is created');
+                  }
                 },
                 text: 'Create Task',
               ),

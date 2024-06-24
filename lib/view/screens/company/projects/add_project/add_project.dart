@@ -1,7 +1,9 @@
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -47,6 +49,8 @@ class AddProject extends StatelessWidget {
     'new': 'New',
     'completed': 'Completed',
   };
+  final LoginController loginController = Get.find<LoginController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -251,10 +255,13 @@ class AddProject extends StatelessWidget {
                   //   return;
                   // }
 
-                  Get.snackbar('Success', 'Project is created');
-
-                  await projectController.addProject(
-                      projectName, projectDescription);
+                  if (loginController.userCredits.value < 4000) {
+                    showClaimReward(context);
+                  } else {
+                    await projectController.addProject(
+                        projectName, projectDescription);
+                    Get.snackbar('Success', 'Project is created');
+                  }
 
                   // Get.back();
                   // Navigator.pushReplacementNamed(context, AppLinks.eHome);

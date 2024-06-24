@@ -116,10 +116,10 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
                 ),
                 overflow: TextOverflow.ellipsis,
               )),
-          ElevatedButton(
-            onPressed: _showRewardedAd,
-            child: Text("Watch video"),
-          ),
+          // ElevatedButton(
+          //   onPressed: _showRewardedAd,
+          //   child: Text("Watch video"),
+          // ),
         ],
       ),
     );
