@@ -1,4 +1,5 @@
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/detailed_task.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
@@ -76,10 +77,12 @@ class _TasksState extends State<Tasks> {
                       (context, index) {
                         var data = controller.getTasks[index];
                         return tasksTiles(
-                          data.name,
-                          data.isSelected,
-                          data.taskID,
-                        );
+                            data.name,
+                            data.description,
+                            data.isSelected,
+                            data.taskID,
+                            data.comments,
+                            data.name);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -157,7 +160,8 @@ class _TasksState extends State<Tasks> {
   //   );
   // }
 
-  Widget tasksTiles(String taskName, bool isSelected, int taskID) {
+  Widget tasksTiles(String taskName, String taskDesc, bool isSelected,
+      int taskID, List<CommentModel> comments, String name) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -166,9 +170,10 @@ class _TasksState extends State<Tasks> {
             Get.to(() => DetailedTask(
                   taskTitle: taskName,
                   id: taskID,
-                  assignees: [],
-                  taskDesc: "Desc",
+                  taskDesc: taskDesc,
                   urgentTask: true,
+                  comments: comments,
+                  name: name,
                 ));
           },
           child: Container(

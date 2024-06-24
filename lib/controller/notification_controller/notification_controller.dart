@@ -21,7 +21,6 @@ class NotificationController extends GetxController {
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-    print('Token: $token');
 
     if (token != null) {
       final response = await http.get(
@@ -35,6 +34,7 @@ class NotificationController extends GetxController {
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
         final List<dynamic> responseData = json.decode(response.body);
+        print(notifications);
         notifications.value = responseData
             .map((json) => NotificationModel.fromJson(json))
             .toList();

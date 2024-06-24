@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -19,6 +20,8 @@ class DetailedTask extends StatefulWidget {
     this.taskDesc,
     this.urgentTask = false,
     this.assignees,
+    this.comments,
+    this.name,
   }) : super(key: key);
 
   int? id;
@@ -26,6 +29,8 @@ class DetailedTask extends StatefulWidget {
   String? taskDesc;
   bool? urgentTask;
   List<String>? assignees;
+  List<CommentModel>? comments;
+  String? name;
 
   @override
   State<DetailedTask> createState() => _DetailedTaskState();
@@ -34,6 +39,8 @@ class DetailedTask extends StatefulWidget {
 class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
+  late List<CommentModel>? comments;
+  late String name;
 
   int? currentIndex = 0;
   final TaskController _taskController = Get.put(TaskController());
@@ -42,7 +49,8 @@ class _DetailedTaskState extends State<DetailedTask>
   void initState() {
     super.initState();
     taskId = widget.id!;
-    print('Assignees u DetailedTask: ${widget.assignees}');
+    comments = widget.comments;
+    name = widget.name!;
   }
 
   @override
@@ -184,7 +192,7 @@ class _DetailedTaskState extends State<DetailedTask>
                               child: Center(
                                 child: MyText(
                                   color: kPrimaryColor,
-                                  text: Comments(),
+                                  text: Comments(comments: comments!),
                                 ),
                               ),
                             ),
@@ -196,7 +204,9 @@ class _DetailedTaskState extends State<DetailedTask>
                 ),
               ];
             },
-            body: Comments(),
+            body: Comments(
+              comments: comments!,
+            ),
           ),
         ],
       ),
