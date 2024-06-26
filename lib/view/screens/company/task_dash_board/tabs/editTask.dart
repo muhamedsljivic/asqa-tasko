@@ -83,12 +83,11 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
             Spacer(),
             ElevatedButton(
               onPressed: () {
-                // _taskController.updateTask(
-                //   widget.taskId,
-                //   _taskTitleController.text,
-                //   _taskDescController.text,
-                //   _selectedAssignees,
-                // );
+                _taskController.updateTask(
+                  widget.taskId,
+                  _taskTitleController.text,
+                  _taskDescController.text,
+                );
                 Navigator.of(context).pop();
               },
               child: Text('Save'),
