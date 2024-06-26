@@ -4,6 +4,7 @@ import 'package:task_management_app/view/screens/company/task_dash_board/tabs/co
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/screens/company/task_dash_board/tabs/editTask.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
@@ -43,7 +44,11 @@ class _DetailedTaskState extends State<DetailedTask>
   @override
   void initState() {
     super.initState();
-    taskId = widget.id!;
+    if (widget.id != null) {
+      taskId = widget.id!;
+    } else {
+      taskId = 0;
+    }
   }
 
   @override
@@ -80,7 +85,15 @@ class _DetailedTaskState extends State<DetailedTask>
                           return [
                             PopupMenuItem(
                               onTap: () {
-                                editTask(context);
+                                Future.delayed(
+                                  const Duration(),
+                                  () => Get.to(() => EditTaskScreen(
+                                        taskId: taskId,
+                                        taskTitle: widget.taskTitle,
+                                        taskDesc: widget.taskDesc,
+                                        assignees: widget.assignees,
+                                      )),
+                                );
                               },
                               child: MyText(
                                 text: 'Edit Task',
@@ -224,11 +237,11 @@ class _DetailedTaskState extends State<DetailedTask>
   }
 
   void editTask(BuildContext context) {
-    final TextEditingController taskNameController =
-        TextEditingController(text: widget.taskTitle);
-    final TextEditingController taskDescriptionController =
-        TextEditingController(text: widget.taskDesc);
-    final RxList<String> selectedUsers = widget.assignees!.obs;
+    // final TextEditingController taskNameController =
+    //     TextEditingController(text: widget.taskTitle);
+    // final TextEditingController taskDescriptionController =
+    //     TextEditingController(text: widget.taskDesc);
+    // final RxList<String> selectedUsers = widget.assignees!.obs;
 
     showDialog(
       context: context,
@@ -240,11 +253,11 @@ class _DetailedTaskState extends State<DetailedTask>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
-                  controller: taskNameController,
+                  // controller: taskNameController,
                   decoration: InputDecoration(labelText: 'Task name'),
                 ),
                 TextField(
-                  controller: taskDescriptionController,
+                  // controller: taskDescriptionController,
                   decoration: InputDecoration(labelText: 'Task description'),
                   maxLines: 4,
                 ),
@@ -253,18 +266,18 @@ class _DetailedTaskState extends State<DetailedTask>
                 Wrap(
                   spacing: 10,
                   children: [
-                    for (var user in _taskController.allEmployees)
-                      ChoiceChip(
-                        label: Text(user.name),
-                        selected: selectedUsers.contains(user.name),
-                        onSelected: (selected) {
-                          if (selected) {
-                            selectedUsers.add(user.name);
-                          } else {
-                            selectedUsers.remove(user.name);
-                          }
-                        },
-                      ),
+                    // for (var user in _taskController.allEmployees)
+                    //   ChoiceChip(
+                    //     label: Text(user.name),
+                    //     selected: selectedUsers.contains(user.name),
+                    //     onSelected: (selected) {
+                    //       if (selected) {
+                    //         selectedUsers.add(user.name);
+                    //       } else {
+                    //         selectedUsers.remove(user.name);
+                    //       }
+                    //     },
+                    //   ),
                   ],
                 ),
               ],

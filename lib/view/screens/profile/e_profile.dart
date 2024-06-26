@@ -49,14 +49,14 @@ class EProfile extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 ),
-                Positioned(
-                  bottom: 0,
-                  right: 10,
-                  child: Image.asset(
-                    kAddButtonIcon,
-                    height: 18,
-                  ),
-                ),
+                // Positioned(
+                //   bottom: 0,
+                //   right: 10,
+                //   child: Image.asset(
+                //     kAddButtonIcon,
+                //     height: 18,
+                //   ),
+                // ),
               ],
             ),
           ),

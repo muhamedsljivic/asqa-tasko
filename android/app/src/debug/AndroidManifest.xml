@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The INTERNET permission is required for development. Specifically,
          the Flutter tool needs it to communicate with the running application
          to allow setting breakpoints, to provide hot reload, etc.
@@ -9,12 +10,12 @@
     <!-- Sample AdMob app ID: ca-app-pub-3940256099942544~3347511713 -->
     <meta-data
         android:name="com.google.android.gms.ads.APPLICATION_ID"
-        android:value="ca-app-pub-3940256099942544~3347511713"/>
+        android:value="ca-app-pub-3940256099942544~3347511713"
+        tools:replace="android:value"/>
 
     <!-- Test ad unit ID for rewarded ads -->
     <meta-data
         android:name="com.google.android.gms.ads.AD_UNIT_ID"
         android:value="ca-app-pub-3940256099942544/5224354917"/>
-</application>
-
+    </application>
 </manifest>

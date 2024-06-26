@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 
 class ChatHeadController extends GetxController {
   var chatHeads = <ChatHeadModel>[].obs;
+  var searchResults = <ChatHeadModel>[].obs;
+  var isSearching = false.obs;
 
   @override
   void onInit() {
@@ -24,13 +26,10 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
-      // print(response.statusCode);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
-        // print(responseData);
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
-          // print(user['connections']);
           return ChatHeadModel(
             profileImage:
                 user['profile_picture'] ?? 'assets/images/default_profile.png',
@@ -43,6 +42,7 @@ class ChatHeadController extends GetxController {
             connectionStatus: user['connection_status'] ?? 'connect',
           );
         })));
+        searchResults.assignAll(chatHeads); // Initially, show all users
       } else {
         Get.snackbar('Error', 'Failed to load users');
       }
@@ -104,6 +104,19 @@ class ChatHeadController extends GetxController {
       return 'connect';
     } else {
       return null;
+    }
+  }
+
+  void searchChatHeads(String query) {
+    if (query.isEmpty) {
+      isSearching.value = false;
+      searchResults.assignAll(chatHeads);
+    } else {
+      isSearching.value = true;
+      searchResults.assignAll(chatHeads.where((chatHead) {
+        return chatHead.name.toLowerCase().contains(query.toLowerCase()) ||
+            chatHead.lastName!.toLowerCase().contains(query.toLowerCase());
+      }).toList());
     }
   }
 

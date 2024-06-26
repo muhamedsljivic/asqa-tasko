@@ -24,7 +24,6 @@ class ChatHead extends StatelessWidget {
               toolbarHeight: 80,
               leadingWidth: 75,
               pinned: true,
-              // leading: currentUser(),
               title: MyText(
                 size: 14,
                 text: 'Connections',
@@ -46,21 +45,14 @@ class ChatHead extends StatelessWidget {
                 return SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      // print(controller.checkConnectionStatus(6, 5));
-                      var data = controller.getChatHeads[index];
+                      var data = controller.searchResults[index];
                       return ChatHeadTiles(
-                        // profileImage: data.profileImage,
                         name: data.name,
                         lastName: data.lastName,
                         userID: data.userID,
-                        // connectionStatus: data.connectionStatus,
-                        // msg: data.msg,
-                        // time: data.time,
                       );
                     },
-                    childCount: controller.getChatHeads.length > 10
-                        ? 10
-                        : controller.getChatHeads.length,
+                    childCount: controller.searchResults.length,
                   ),
                 );
               }),
@@ -75,77 +67,81 @@ class ChatHead extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget search() {
-    return Padding(
-      padding: const EdgeInsets.only(left: 30, right: 30, bottom: 15),
-      child: TextFormField(
-        decoration: InputDecoration(
-          hintText: 'Search Connections...',
-          hintStyle: const TextStyle(
-            color: kLightPurpleColor2,
-          ),
-          prefixIcon: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                kSearchIcon,
-                height: 18,
-                color: kPurpleColor,
-              ),
-            ],
-          ),
-          enabledBorder: TextFieldStyling.noBorder,
-          focusedBorder: TextFieldStyling.noBorder,
+Widget search() {
+  final controller = Get.find<ChatHeadController>();
+  return Padding(
+    padding: const EdgeInsets.only(left: 30, right: 30, bottom: 15),
+    child: TextFormField(
+      decoration: InputDecoration(
+        hintText: 'Search Connections...',
+        hintStyle: const TextStyle(
+          color: kLightPurpleColor2,
         ),
+        prefixIcon: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              kSearchIcon,
+              height: 18,
+              color: kPurpleColor,
+            ),
+          ],
+        ),
+        enabledBorder: TextFieldStyling.noBorder,
+        focusedBorder: TextFieldStyling.noBorder,
       ),
-    );
-  }
+      onChanged: (value) {
+        controller.searchChatHeads(value);
+      },
+    ),
+  );
+}
 
-  Widget currentUser() {
-    return Padding(
-      padding: const EdgeInsets.only(left: 25),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: RadiusHandler.radius100,
-                child: Image.asset(
-                  'assets/images/dummy_chat/amer.jpg',
-                  height: 40,
-                  width: 40,
-                  fit: BoxFit.cover,
-                ),
+Widget currentUser() {
+  return Padding(
+    padding: const EdgeInsets.only(left: 25),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Stack(
+          children: [
+            ClipRRect(
+              borderRadius: RadiusHandler.radius100,
+              child: Image.asset(
+                'assets/images/dummy_chat/amer.jpg',
+                height: 40,
+                width: 40,
+                fit: BoxFit.cover,
               ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Align(
-                  child: Container(
-                    height: 12,
-                    width: 12,
-                    decoration: BoxDecoration(
-                      borderRadius: RadiusHandler.radius100,
-                      border: Border.all(
-                        color: kPrimaryColor,
-                        width: 2.0,
-                      ),
-                      color: kOnlineGreenColor,
+            ),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Align(
+                child: Container(
+                  height: 12,
+                  width: 12,
+                  decoration: BoxDecoration(
+                    borderRadius: RadiusHandler.radius100,
+                    border: Border.all(
+                      color: kPrimaryColor,
+                      width: 2.0,
                     ),
+                    color: kOnlineGreenColor,
                   ),
                 ),
               ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
-// ignore: must_be_immutable// ignore: must_be_immutable
+// ignore: must_be_immutable
 class ChatHeadTiles extends StatelessWidget {
   final ChatHeadController chatHeadController = Get.put(ChatHeadController());
 
@@ -241,17 +237,18 @@ class ChatHeadTiles extends StatelessWidget {
                       FutureBuilder<String?>(
                         future: _checkConnectionStatus(userID),
                         builder: (context, snapshot) {
-                          print(userID);
-                          print(snapshot.data);
-                          print("AAA");
                           String buttonText = '';
+                          Color buttonColor = kPrimaryColor;
 
                           if (snapshot.data == "pending") {
                             buttonText = "Pending";
+                            buttonColor = Colors.orange;
                           } else if (snapshot.data == "accepted") {
                             buttonText = "Accepted";
+                            buttonColor = Colors.blue;
                           } else if (snapshot.data == "connect") {
                             buttonText = "Connect";
+                            buttonColor = Colors.blue;
                           }
                           return ElevatedButton(
                             onPressed: () async {
@@ -260,6 +257,9 @@ class ChatHeadTiles extends StatelessWidget {
                                     currentUserID, userID!);
                               }
                             },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: buttonColor,
+                            ),
                             child: Text(buttonText),
                           );
                         },

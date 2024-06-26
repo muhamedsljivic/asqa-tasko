@@ -19,21 +19,32 @@ class Comments extends StatelessWidget {
             height: 40,
           ),
         ),
-        SliverList(
-          delegate: SliverChildListDelegate(
-            comments
-                .map((comment) => CommentsCards(
-                      profileImage: 'assets/images/dummy_chat/halil.jpg',
-                      name: comment.user?.name ?? 'Unknown',
-                      status: comment.user != null ? 'User' : 'Unassigned',
-                      time: comment.createdAt.toString(),
-                      haveMedia: false,
-                      comment: comment.content,
-                      haveReplies: false,
-                    ))
-                .toList(),
-          ),
-        )
+        comments.isEmpty
+            ? SliverToBoxAdapter(
+                child: Center(
+                  child: MyText(
+                    text: 'No comments',
+                    weight: FontWeight.w500,
+                    size: 16,
+                  ),
+                ),
+              )
+            : SliverList(
+                delegate: SliverChildListDelegate(
+                  comments
+                      .map((comment) => CommentsCards(
+                            profileImage: 'assets/images/dummy_chat/halil.jpg',
+                            name: comment.user?.name ?? 'Unknown',
+                            status:
+                                comment.user != null ? 'User' : 'Unassigned',
+                            time: comment.createdAt.toString(),
+                            haveMedia: false,
+                            comment: comment.content,
+                            haveReplies: false,
+                          ))
+                      .toList(),
+                ),
+              ),
       ],
     );
   }
