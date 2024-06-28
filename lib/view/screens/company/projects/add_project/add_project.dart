@@ -3,6 +3,7 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
@@ -127,7 +128,9 @@ class AddProject extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-
+                SizedBox(
+                  height: 10,
+                ),
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
@@ -140,7 +143,9 @@ class AddProject extends StatelessWidget {
                         right: 3,
                       ),
                       child: GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          Get.to(() => ConnectedUsersScreen());
+                        },
                         child: DottedBorder(
                           borderType: BorderType.RRect,
                           radius: const Radius.circular(100),
@@ -162,69 +167,69 @@ class AddProject extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: SizedBox(
-                        height: 55,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                          ),
-                          itemCount: 3,
-                          shrinkWrap: true,
-                          physics: const BouncingScrollPhysics(),
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, index) {
-                            return Container(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 7,
-                              ),
-                              width: 120,
-                              decoration: BoxDecoration(
-                                color: kPrimaryColor,
-                                borderRadius: BorderRadius.circular(50),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: kBlackColor.withOpacity(0.04),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: RadiusHandler.radius100,
-                                    child: Image.asset(
-                                      'assets/images/dummy_chat/user.png',
-                                      height: 30,
-                                      width: 30,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: MyText(
-                                      align: TextAlign.center,
-                                      text: 'User ${index + 1}',
-                                      size: 12,
-                                      maxLines: 1,
-                                      overFlow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  Image.asset(
-                                    kCloseIcon,
-                                    color: kPurpleColor,
-                                    height: 16,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                    // Expanded(
+                    //   child: SizedBox(
+                    //     height: 55,
+                    //     child: ListView.builder(
+                    //       padding: const EdgeInsets.symmetric(
+                    //         horizontal: 7,
+                    //       ),
+                    //       itemCount: 3,
+                    //       shrinkWrap: true,
+                    //       physics: const BouncingScrollPhysics(),
+                    //       scrollDirection: Axis.horizontal,
+                    //       itemBuilder: (context, index) {
+                    //         return Container(
+                    //           padding:
+                    //               const EdgeInsets.symmetric(horizontal: 10),
+                    //           margin: const EdgeInsets.symmetric(
+                    //             horizontal: 7,
+                    //             vertical: 7,
+                    //           ),
+                    //           width: 120,
+                    //           decoration: BoxDecoration(
+                    //             color: kPrimaryColor,
+                    //             borderRadius: BorderRadius.circular(50),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: kBlackColor.withOpacity(0.04),
+                    //                 blurRadius: 6,
+                    //                 offset: const Offset(0, 1),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Row(
+                    //             children: [
+                    //               ClipRRect(
+                    //                 borderRadius: RadiusHandler.radius100,
+                    //                 child: Image.asset(
+                    //                   'assets/images/dummy_chat/user.png',
+                    //                   height: 30,
+                    //                   width: 30,
+                    //                   fit: BoxFit.cover,
+                    //                 ),
+                    //               ),
+                    //               Expanded(
+                    //                 child: MyText(
+                    //                   align: TextAlign.center,
+                    //                   text: 'User ${index + 1}',
+                    //                   size: 12,
+                    //                   maxLines: 1,
+                    //                   overFlow: TextOverflow.ellipsis,
+                    //                 ),
+                    //               ),
+                    //               Image.asset(
+                    //                 kCloseIcon,
+                    //                 color: kPurpleColor,
+                    //                 height: 16,
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         );
+                    //       },
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ],

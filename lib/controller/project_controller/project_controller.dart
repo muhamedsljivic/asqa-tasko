@@ -10,6 +10,7 @@ import 'package:task_management_app/model/project_model/project_model.dart';
 class ProjectController extends GetxController {
   var projectNameController = TextEditingController();
   var projectDescriptionController = TextEditingController();
+  var projectStatusController = TextEditingController();
   var projects = <ProjectModel>[].obs;
   var isLoading = false.obs;
   Timer? _timer;
@@ -53,9 +54,15 @@ class ProjectController extends GetxController {
 
       if (response.statusCode == 200) {
         Map<String, dynamic> responseData = json.decode(response.body);
-        projectNameController.text = responseData['data']['project_name'];
-        projectDescriptionController.text =
-            responseData['data']['project_desc'];
+        var projectData = responseData['data'];
+
+        if (projectData.containsKey('projects')) {
+          var project = projectData['projects'];
+          projectNameController.text = project['project_name'];
+          projectDescriptionController.text = project['project_desc'];
+          projectStatusController.text = project['statuses'];
+          print(projectStatusController.text);
+        }
       } else {
         print(
             'Error: Failed to fetch project with status code ${response.statusCode}');

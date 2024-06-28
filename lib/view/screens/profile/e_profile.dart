@@ -2,7 +2,6 @@ import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/view/screens/user/login/login.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/profile_resuable_widgets.dart';
 import 'package:flutter/material.dart';
@@ -103,13 +102,12 @@ class EProfile extends StatelessWidget {
           //   bgColor: kYellowColor,
           //   onTap: () {},
           // ),
-
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,
             title: 'Log out',
             bgColor: kSecondaryColor,
-            onTap: () => Get.offAll(() => const Login()),
+            onTap: () => loginController.logout(), // Call logout method here
           ),
           const SizedBox(
             height: 80,

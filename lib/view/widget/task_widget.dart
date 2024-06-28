@@ -54,6 +54,7 @@ class TasKWidget extends StatelessWidget {
                 id: project.id,
                 projectTitle: project.projectName,
                 projectDesc: project.projectDesc,
+                projectStatus: project.statuses,
                 urgentProject: project.statuses == 'urgent',
                 indicatorProgress: project.indicatorProgress,
                 assignees: project.assignees,

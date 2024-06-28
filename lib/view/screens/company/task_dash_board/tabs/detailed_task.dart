@@ -18,6 +18,7 @@ class DetailedTask extends StatefulWidget {
     this.id,
     this.taskTitle,
     this.taskDesc,
+    this.taskStatus,
     this.urgentTask = false,
     this.assignees,
     required this.comments, // Dodajemo komentare kao parametar
@@ -26,6 +27,7 @@ class DetailedTask extends StatefulWidget {
   int? id;
   String? taskTitle;
   String? taskDesc;
+  String? taskStatus;
   bool? urgentTask;
   List<String>? assignees;
   List<CommentModel> comments; // Lista komentara
@@ -90,6 +92,7 @@ class _DetailedTaskState extends State<DetailedTask>
                                   () => Get.to(() => EditTaskScreen(
                                         taskId: taskId,
                                         taskTitle: widget.taskTitle,
+                                        taskStatus: widget.taskStatus,
                                         taskDesc: widget.taskDesc,
                                         assignees: widget.assignees,
                                       )),
@@ -156,6 +159,7 @@ class _DetailedTaskState extends State<DetailedTask>
                           taskTitle: widget.taskTitle,
                           taskDesc: widget.taskDesc,
                           urgentTask: widget.urgentTask,
+                          taskStatus: widget.taskStatus,
                           persons: const [
                             'assets/images/dummy_chat/ademir.jpg',
                             'assets/images/dummy_chat/halil.jpg',
@@ -315,13 +319,14 @@ class TaskDetails extends StatelessWidget {
     this.taskTitle,
     this.description,
     this.urgentTask = false,
+    this.taskStatus,
     this.timeLeft,
     this.taskProgress,
     this.persons,
     this.indicatorProgress,
     String? taskDesc,
   }) : super(key: key);
-  String? taskTitle, description, timeLeft;
+  String? taskTitle, description, timeLeft, taskStatus;
   int? taskProgress;
   bool? urgentTask;
   double? indicatorProgress = 0.0;
@@ -348,16 +353,14 @@ class TaskDetails extends StatelessWidget {
               height: 22,
               width: 65,
               decoration: BoxDecoration(
-                color: urgentTask!
-                    ? kRedColor.withOpacity(0.1)
-                    : kSecondaryColor.withOpacity(0.1),
+                color: kSecondaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(50),
               ),
               child: Center(
                 child: MyText(
-                  text: urgentTask! ? 'Urgent' : 'Ongoing',
+                  text: taskStatus,
                   size: 10,
-                  color: urgentTask! ? kRedColor : kSecondaryColor,
+                  color: kSecondaryColor,
                 ),
               ),
             ),

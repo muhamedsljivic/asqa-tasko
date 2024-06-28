@@ -107,6 +107,48 @@ class ChatHeadController extends GetxController {
     }
   }
 
+  Future<void> fetchAcceptedConnections() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/users'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body)['data'];
+        chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
+          return ChatHeadModel(
+            profileImage:
+                user['profile_picture'] ?? 'assets/images/dummy_chat/amer.jpg',
+            name: user['name'] ?? '',
+            lastName: user['last_name'] ?? '',
+            userID: user['id'],
+            msg: 'Hi !!!',
+            time: 'Just now',
+            unreadMsg: false,
+            connectionStatus: user['connection_status'] ?? 'connect',
+          );
+        })));
+
+        // Filter only accepted connections
+        chatHeads.assignAll(chatHeads
+            .where((chatHead) => chatHead.connectionStatus == 'accepted')
+            .toList());
+        searchResults
+            .assignAll(chatHeads); // Initially, show all accepted connections
+      } else {
+        Get.snackbar('Error', 'Failed to load users');
+      }
+    } catch (error) {
+      Get.snackbar('Error', 'An error occurred while fetching users');
+    }
+  }
+
   void searchChatHeads(String query) {
     if (query.isEmpty) {
       isSearching.value = false;

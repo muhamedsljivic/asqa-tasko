@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
+import 'package:task_management_app/view/screens/user/login/login.dart';
 
 class LoginController extends GetxController {
   final ProjectController projectController = Get.find<ProjectController>();
@@ -17,6 +18,25 @@ class LoginController extends GetxController {
   var userCredits = 0.0.obs;
   var lastName = ''.obs;
   var email = ''.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Check if token exists on startup
+    checkLoginStatus();
+  }
+
+  void checkLoginStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    if (token != null) {
+      String userId = prefs.getString('user_id') ?? '';
+      await getUserInfo(token, int.parse(userId));
+      await projectController.fetchProjects();
+      // Navigate to main application screen
+      Get.off(() => BottomNavBar());
+    }
+  }
 
   Future<void> login() async {
     isLoading.value = true;
@@ -56,6 +76,19 @@ class LoginController extends GetxController {
     }
 
     isLoading.value = false;
+  }
+
+  Future<void> logout() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+    await prefs.remove('user_id');
+    userName.value = '';
+    lastName.value = '';
+    email.value = '';
+    userCredits.value = 0.0;
+
+    // Navigate back to the login screen
+    Get.offAll(() => Login());
   }
 
   Future<void> getUserInfo(String token, int userId) async {

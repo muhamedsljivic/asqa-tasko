@@ -71,8 +71,14 @@ class _TasksState extends State<Tasks> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         var data = controller.getTasks[index];
-                        return tasksTiles(data.name, data.isSelected,
-                            data.taskID, data.comments, data.description);
+                        print("Data: ${data.status}");
+                        return tasksTiles(
+                            data.name,
+                            data.isSelected,
+                            data.taskID,
+                            data.comments,
+                            data.description,
+                            data.status);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -87,7 +93,7 @@ class _TasksState extends State<Tasks> {
   }
 
   Widget tasksTiles(String taskName, bool isSelected, int taskID,
-      List<CommentModel> comments, String taskDesc) {
+      List<CommentModel> comments, String taskDesc, String taskStatus) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -98,7 +104,8 @@ class _TasksState extends State<Tasks> {
                   id: taskID,
                   taskDesc: taskDesc,
                   urgentTask: true,
-                  comments: comments, // Prosljeđivanje komentara
+                  comments: comments,
+                  taskStatus: taskStatus,
                 ));
           },
           child: Container(

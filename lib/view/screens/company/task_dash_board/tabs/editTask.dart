@@ -14,6 +14,7 @@ class EditTaskScreen extends StatefulWidget {
     this.taskTitle,
     this.taskDesc,
     this.assignees,
+    required taskStatus,
   }) : super(key: key);
 
   @override

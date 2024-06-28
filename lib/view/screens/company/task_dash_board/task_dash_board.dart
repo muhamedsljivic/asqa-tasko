@@ -12,15 +12,15 @@ import 'package:get/get.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
 // ignore: must_be_immutable
-
 class TaskDashBoard extends StatefulWidget {
   TaskDashBoard({
     Key? key,
     this.id,
     this.projectTitle,
     this.projectDesc,
-    this.urgentProject = false,
+    this.urgentProject,
     this.projectProgress,
+    this.projectStatus,
     this.indicatorProgress,
     this.haveRequestToJoin = false,
     this.assignees,
@@ -29,11 +29,12 @@ class TaskDashBoard extends StatefulWidget {
   final int? id;
   final String? projectTitle;
   final String? projectDesc;
-  final int? projectProgress;
   final bool? urgentProject;
+  final int? projectProgress;
   final double? indicatorProgress;
   final bool? haveRequestToJoin;
   final List<String>? assignees;
+  String? projectStatus; // Ensure projectStatus is declared here
 
   @override
   State<TaskDashBoard> createState() => _TaskDashBoardState();
@@ -46,7 +47,7 @@ class _TaskDashBoardState extends State<TaskDashBoard>
   @override
   void initState() {
     super.initState();
-    _projectController.fetchProject(widget.id!);
+    // _projectController.fetchProject(widget.id!);
   }
 
   @override
@@ -148,6 +149,8 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                             urgentProject: widget.urgentProject,
                             projectProgress: widget.projectProgress,
                             indicatorProgress: widget.indicatorProgress,
+                            projectStatus:
+                                widget.projectStatus, // Pass projectStatus here
                             persons: const [
                               'assets/images/dummy_chat/ademir.jpg',
                               'assets/images/dummy_chat/halil.jpg',
@@ -204,14 +207,15 @@ class TaskDetails extends StatelessWidget {
     Key? key,
     this.projectTitle,
     this.description,
-    this.urgentProject = false,
+    this.projectStatus,
+    this.urgentProject,
     this.timeLeft,
     this.projectProgress,
     this.persons,
     this.indicatorProgress,
     String? projectDesc,
   }) : super(key: key);
-  String? projectTitle, description, timeLeft;
+  String? projectTitle, description, timeLeft, projectStatus;
   int? projectProgress;
   bool? urgentProject;
   double? indicatorProgress = 0.0;
@@ -238,16 +242,14 @@ class TaskDetails extends StatelessWidget {
               height: 22,
               width: 65,
               decoration: BoxDecoration(
-                color: urgentProject!
-                    ? kRedColor.withOpacity(0.1)
-                    : kSecondaryColor.withOpacity(0.1),
+                color: kSecondaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(50),
               ),
               child: Center(
                 child: MyText(
-                  text: urgentProject! ? 'Urgent' : 'Ongoing',
+                  text: projectStatus,
                   size: 10,
-                  color: urgentProject! ? kRedColor : kSecondaryColor,
+                  color: kSecondaryColor,
                 ),
               ),
             ),

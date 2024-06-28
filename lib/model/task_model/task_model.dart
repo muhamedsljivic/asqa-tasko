@@ -4,8 +4,8 @@ class TaskModel {
     required this.description,
     required this.projectsId,
     required this.taskID,
+    required this.status,
     this.dueDate,
-    this.status,
     this.priority,
     this.assigneeName,
     this.projectTitle,
@@ -22,7 +22,7 @@ class TaskModel {
   int projectsId;
   int taskID;
   DateTime? dueDate;
-  String? status;
+  String status;
   String? priority;
   String? assigneeName;
   String? projectTitle;
@@ -39,7 +39,7 @@ class TaskModel {
       description: json['description'],
       dueDate:
           json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
-      status: json['status'],
+      status: json['status'] == null ? "No status" : json['status'],
       priority: json['priority'],
       assigneeName: json['assignee_to'] != null
           ? json['assignee_to']['name']
@@ -62,13 +62,13 @@ class TaskModel {
 class CommentModel {
   int id;
   String content;
-  UserModel? user; 
+  UserModel? user;
   DateTime createdAt;
 
   CommentModel({
     required this.id,
     required this.content,
-    this.user, 
+    this.user,
     required this.createdAt,
   });
 
