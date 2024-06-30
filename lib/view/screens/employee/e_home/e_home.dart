@@ -27,6 +27,16 @@ class _EHomeState extends State<EHome> {
     return GetBuilder<ProjectController>(
       init: ProjectController(),
       builder: (controller) {
+        final int startingTasksCount = controller.projects
+            .where((project) => project.statuses == 'starting')
+            .length;
+        final int runningTasksCount = controller.projects
+            .where((project) => project.statuses == 'running')
+            .length;
+        final int completedTasksCount = controller.projects
+            .where((project) => project.statuses == 'completed')
+            .length;
+
         return Scaffold(
           appBar: const CustomAppBarWithLogo(),
           body: ListView(
@@ -47,7 +57,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Starting',
-                      '12 projects',
+                      '$startingTasksCount projects',
                       kBlueColor,
                       () => Get.to(() => const StartingTasks()),
                     ),
@@ -58,7 +68,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Running',
-                      '18 projects',
+                      '$runningTasksCount projects',
                       kYellowColor,
                       () => Get.to(() => const RunningTasks()),
                     ),
@@ -73,7 +83,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Completed',
-                      '26 projects',
+                      '$completedTasksCount projects',
                       kGreenColor,
                       () => Get.to(() => const CompletedTasks()),
                     ),

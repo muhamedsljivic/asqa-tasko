@@ -9,7 +9,7 @@ import 'package:task_management_app/controller/login_controller/login_controller
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 void main() async {
-  Get.lazyPut<ChatHeadController>(() => ChatHeadController());
+  Get.put(ChatHeadController());
   WidgetsFlutterBinding.ensureInitialized();
   MobileAds.instance.initialize();
   Get.put(ProjectController());

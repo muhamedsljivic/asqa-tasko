@@ -1,4 +1,4 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
@@ -17,7 +17,7 @@ class RunningTasks extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: CustomAppBar(
-            title: 'Running Task',
+            title: 'Starting Task',
           ),
           body: Obx(() {
             if (controller.isLoading.value) {
@@ -35,15 +35,17 @@ class RunningTasks extends StatelessWidget {
               );
             }
 
-            var runningTasks = controller.projects.where((project) => project.statuses == 'running').toList();
+            var startingTasks = controller.projects
+                .where((project) => project.statuses == 'running')
+                .toList();
 
             return ListView.builder(
               padding: DEFAULT_PADDING,
               shrinkWrap: true,
-              itemCount: runningTasks.length,
+              itemCount: startingTasks.length,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                var project = runningTasks[index];
+                var project = startingTasks[index];
                 return TasKWidget(
                   project: project,
                 );

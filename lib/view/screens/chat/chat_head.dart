@@ -12,8 +12,10 @@ class ChatHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Initialize the controller if it's not already
+    Get.put(ChatHeadController());
+
     return GetBuilder<ChatHeadController>(
-      init: ChatHeadController(),
       builder: (controller) {
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -143,8 +145,6 @@ Widget currentUser() {
 
 // ignore: must_be_immutable
 class ChatHeadTiles extends StatelessWidget {
-  final ChatHeadController chatHeadController = Get.put(ChatHeadController());
-
   ChatHeadTiles({
     Key? key,
     this.profileImage,
@@ -185,6 +185,9 @@ class ChatHeadTiles extends StatelessWidget {
         ),
         child: Builder(
           builder: (context) {
+            final ChatHeadController chatHeadController =
+                Get.put(ChatHeadController());
+
             return FutureBuilder<SharedPreferences>(
               future: SharedPreferences.getInstance(),
               builder: (context, snapshot) {
@@ -235,7 +238,8 @@ class ChatHeadTiles extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FutureBuilder<String?>(
-                        future: _checkConnectionStatus(userID),
+                        future:
+                            _checkConnectionStatus(userID, chatHeadController),
                         builder: (context, snapshot) {
                           String buttonText = '';
                           Color buttonColor = kPrimaryColor;
@@ -275,7 +279,8 @@ class ChatHeadTiles extends StatelessWidget {
     );
   }
 
-  Future<String?> _checkConnectionStatus(int? listedUserID) async {
+  Future<String?> _checkConnectionStatus(
+      int? listedUserID, chatHeadController) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? currentUserIDString = prefs.getString('user_id');
     int currentUserID = int.parse(currentUserIDString!);

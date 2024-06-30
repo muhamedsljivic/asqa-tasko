@@ -176,30 +176,41 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> updateProject(int id, String name, String desc) async {
-    isLoading.value = true;
+  Future<void> updateProject(
+      int projectID, String name, String description) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      if (token == null) {
+        print('Error: No token found');
+        throw Exception('No token found');
+      }
 
-    final response = await http.put(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$id'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({'project_name': name, 'project_desc': desc}),
-    );
-    print(response.body);
+      final response = await http.put(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          'project_name': name,
+          'project_desc': description,
+        }),
+      );
 
-    if (response.statusCode == 202) {
-      fetchProjects(); // Refresh projects list after updating project
-    } else {
-      Get.snackbar('Error', 'Failed to update project');
+      if (response.statusCode == 200) {
+        print('Project updated successfully');
+        fetchProjects(); // Refresh the project list after updating
+      } else {
+        print(
+            'Error: Failed to update project with status code ${response.statusCode}');
+        throw Exception('Failed to update project');
+      }
+    } catch (e) {
+      print('Error: $e');
+      throw e;
     }
-
-    isLoading.value = false;
   }
 
   Future<void> deleteProject(int id) async {

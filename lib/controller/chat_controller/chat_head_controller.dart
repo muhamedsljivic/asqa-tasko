@@ -66,7 +66,6 @@ class ChatHeadController extends GetxController {
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
         var connections = responseData['connections'];
-        // print(connections);
         return connections;
       } else {
         Get.snackbar('Error', 'Failed to load user');
@@ -80,7 +79,6 @@ class ChatHeadController extends GetxController {
 
   Future<String?> checkConnectionStatus(int userId, int connectionId) async {
     List? connections = await fetchSingleUsersConnections(userId);
-    // print(connections);
     if (connections != null) {
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
@@ -92,7 +90,6 @@ class ChatHeadController extends GetxController {
           }
         }
       }
-      // Check again for any other status if accepted is not found
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
                 connection['connection_id'] == connectionId) ||
@@ -107,10 +104,11 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  Future<void> fetchAcceptedConnections() async {
+  Future<void> fetchAcceptedConnectionsExcludingCurrentUser() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
+      int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/v1/users'),
         headers: {
@@ -135,9 +133,11 @@ class ChatHeadController extends GetxController {
           );
         })));
 
-        // Filter only accepted connections
+        // Filter only accepted connections excluding the current user
         chatHeads.assignAll(chatHeads
-            .where((chatHead) => chatHead.connectionStatus == 'accepted')
+            .where((chatHead) =>
+                chatHead.connectionStatus == 'accepted' &&
+                chatHead.userID != currentUserId)
             .toList());
         searchResults
             .assignAll(chatHeads); // Initially, show all accepted connections
@@ -179,12 +179,7 @@ class ChatHeadController extends GetxController {
       }),
     );
 
-    // print('Status Code: ${response.statusCode}');
-    // print('Response Body: ${response.body}');
-    // print(token);
-
     if (response.statusCode == 201) {
-      // Update the local state to reflect the pending connection
       var chatHead =
           chatHeads.firstWhere((element) => element.userID == connectionID);
       chatHead.connectionStatus = 'pending';

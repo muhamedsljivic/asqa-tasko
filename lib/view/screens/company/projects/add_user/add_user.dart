@@ -43,12 +43,16 @@ class ConnectedUsersScreen extends StatelessWidget {
                     itemCount: controller.searchResults.length,
                     itemBuilder: (context, index) {
                       var data = controller.searchResults[index];
-                      print(data.userID);
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundImage: AssetImage(data.profileImage!),
+                      return GestureDetector(
+                        onTap: () {
+                          print(data.userID);
+                        },
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage: AssetImage(data.profileImage!),
+                          ),
+                          title: Text('${data.name} ${data.lastName}'),
                         ),
-                        title: Text('${data.name} ${data.lastName}'),
                       );
                     },
                   );
