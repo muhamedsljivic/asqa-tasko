@@ -1,4 +1,5 @@
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/projects/update_project/update_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
@@ -33,7 +34,7 @@ class TaskDashBoard extends StatefulWidget {
   final int? projectProgress;
   final double? indicatorProgress;
   final bool? haveRequestToJoin;
-  final List<String>? assignees;
+  final List<UserModel>? assignees;
   String? projectStatus; // Ensure projectStatus is declared here
 
   @override

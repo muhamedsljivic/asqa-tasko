@@ -13,6 +13,7 @@ class ProjectController extends GetxController {
   var projectStatusController = TextEditingController();
   var projects = <ProjectModel>[].obs;
   var isLoading = false.obs;
+  var assignees = <User>[].obs; // Add this line to store assignees
   Timer? _timer;
 
   @override
@@ -62,6 +63,13 @@ class ProjectController extends GetxController {
           projectDescriptionController.text = project['project_desc'];
           projectStatusController.text = project['statuses'];
           print(projectStatusController.text);
+
+          // Handle assignees
+          if (projectData['assignee_to'] != null) {
+            assignees.assignAll((projectData['assignee_to'] as List)
+                .map((assignee) => User.fromJson(assignee))
+                .toList());
+          }
         }
       } else {
         print(
@@ -120,7 +128,8 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> addProject(String name, String description) async {
+  Future<void> addProject(
+      String name, String description, List<int> assignee_to) async {
     try {
       isLoading.value = true;
 
@@ -137,6 +146,7 @@ class ProjectController extends GetxController {
         body: json.encode({
           "project_name": name,
           "project_desc": description,
+          "assignee_to": assignee_to,
         }),
       );
 
@@ -237,4 +247,27 @@ class ProjectController extends GetxController {
   }
 
   List<ProjectModel> get getProjects => projects.toList();
+}
+
+class User {
+  final int id;
+  final String name;
+  final String? lastName;
+  final String email;
+
+  User({
+    required this.id,
+    required this.name,
+    this.lastName,
+    required this.email,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'],
+      name: json['name'],
+      lastName: json['last_name'],
+      email: json['email'],
+    );
+  }
 }

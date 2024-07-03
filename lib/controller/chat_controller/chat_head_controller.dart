@@ -8,11 +8,28 @@ class ChatHeadController extends GetxController {
   var chatHeads = <ChatHeadModel>[].obs;
   var searchResults = <ChatHeadModel>[].obs;
   var isSearching = false.obs;
+  var selectedUserIds = <int>[].obs;
 
   @override
   void onInit() {
     super.onInit();
     fetchUsers();
+  }
+
+  void fetchAllUsers() {
+    // Fetch all users logic
+  }
+
+  void fetchProjectUsers() {
+    // Fetch only users assigned to projects logic
+  }
+
+  void toggleUserSelection(int userId) {
+    if (selectedUserIds.contains(userId)) {
+      selectedUserIds.remove(userId);
+    } else {
+      selectedUserIds.add(userId);
+    }
   }
 
   Future<void> fetchUsers() async {

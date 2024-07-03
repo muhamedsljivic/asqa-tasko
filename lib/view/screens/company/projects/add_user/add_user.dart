@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
 
 class ConnectedUsersScreen extends StatelessWidget {
-  const ConnectedUsersScreen({Key? key}) : super(key: key);
+  final bool fromAddTask;
+  final List<UserModel> assignedUsers;
+
+  const ConnectedUsersScreen(
+      {Key? key, this.fromAddTask = false, required this.assignedUsers})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -39,23 +45,47 @@ class ConnectedUsersScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Obx(() {
-                  return ListView.builder(
-                    itemCount: controller.searchResults.length,
-                    itemBuilder: (context, index) {
-                      var data = controller.searchResults[index];
-                      return GestureDetector(
-                        onTap: () {
-                          print(data.userID);
-                        },
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundImage: AssetImage(data.profileImage!),
+                  if (!fromAddTask) {
+                    return ListView.builder(
+                      itemCount: controller.searchResults.length,
+                      itemBuilder: (context, index) {
+                        var data = controller.searchResults[index];
+
+                        return GestureDetector(
+                          onTap: () {
+                            controller.toggleUserSelection(data.userID);
+                          },
+                          child: ListTile(
+                            leading: CircleAvatar(
+                                // backgroundImage: AssetImage(data.profileImage!),
+                                ),
+                            title: Text('${data.name} ${data.lastName}'),
+                            trailing: Obx(() => Icon(
+                                  controller.selectedUserIds
+                                          .contains(data.userID)
+                                      ? Icons.check_box
+                                      : Icons.check_box_outline_blank,
+                                  color: controller.selectedUserIds
+                                          .contains(data.userID)
+                                      ? Colors.blue
+                                      : null,
+                                )),
                           ),
-                          title: Text('${data.name} ${data.lastName}'),
-                        ),
-                      );
-                    },
-                  );
+                        );
+                      },
+                    );
+                  } else {
+                    return ListView.builder(
+                      itemCount: assignedUsers.length,
+                      itemBuilder: (context, index) {
+                        final user = assignedUsers[index];
+                        return ListTile(
+                          title: Text(user.name),
+                          subtitle: Text(user.email),
+                        );
+                      },
+                    );
+                  }
                 }),
               ),
             ],

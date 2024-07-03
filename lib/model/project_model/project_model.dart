@@ -5,14 +5,14 @@ class ProjectModel {
   final String projectName;
   final String projectDesc;
   final String? statuses;
-  final List<String> assignees;
+  final List<UserModel> assignees;
   final double indicatorProgress;
   final bool? isPublic;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
   final String? bucketStatus;
-  final List<TaskModel> tasks; // Dodano za zadatke
+  final List<TaskModel> tasks;
 
   ProjectModel({
     this.id,
@@ -26,13 +26,14 @@ class ProjectModel {
     this.updatedAt,
     this.deletedAt,
     this.bucketStatus,
-    this.tasks = const [], // Inicijalizacija praznom listom
+    this.tasks = const [],
   });
+
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
-    List<String> assignees = [];
+    List<UserModel> assignees = [];
     if (json['assignee_to'] != null && json['assignee_to'] is List) {
       for (var assignee in json['assignee_to']) {
-        assignees.add(assignee['name'] + ' ' + (assignee['last_name'] ?? ''));
+        assignees.add(UserModel.fromJson(assignee));
       }
     }
 
@@ -47,7 +48,7 @@ class ProjectModel {
       id: json['id'] ?? 0,
       projectName: json['project_name'],
       projectDesc: json['project_desc'],
-      statuses: json['statuses'], // change
+      statuses: json['statuses'],
       assignees: assignees,
       indicatorProgress: json['indicator_progress'] ?? 0.0,
       isPublic: json['is_public'] == 'yes',
@@ -60,7 +61,7 @@ class ProjectModel {
       deletedAt: json['deleted_at'] != null
           ? DateTime.parse(json['deleted_at'])
           : null,
-      bucketStatus: json['bucket_status'], // change
+      bucketStatus: json['bucket_status'],
       tasks: tasks,
     );
   }

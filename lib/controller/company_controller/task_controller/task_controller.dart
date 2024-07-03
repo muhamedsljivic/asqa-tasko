@@ -112,7 +112,8 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
-  Future<void> addTask(String title, String description, int projectId) async {
+  Future<void> addTask(
+      String title, String description, int projectId, int asigneeID) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -130,6 +131,7 @@ class TaskController extends GetxController {
         'description': description,
         // 'due_data': due_data,
         'projects_id': projectId,
+        "assignee_to_id": asigneeID,
       }),
     );
 
