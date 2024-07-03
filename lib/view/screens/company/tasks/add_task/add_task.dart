@@ -80,41 +80,6 @@ class AddTask extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    // Padding(
-                    //   padding: const EdgeInsets.only(right: 3),
-                    //   child: GestureDetector(
-                    //     onTap: () async {
-                    //       final result =
-                    //           await Get.to(() => ConnectedUsersScreen(
-                    //                 fromAddTask: true,
-                    //                 assignedUsers: assignedUsers
-                    //                     .toList(), // Pass assignedUsers to screen
-                    //               ));
-                    //       if (result != null && result.isNotEmpty) {
-                    //         selectedUser.value = result.first;
-                    //       }
-                    //     },
-                    //     child: DottedBorder(
-                    //       borderType: BorderType.RRect,
-                    //       radius: const Radius.circular(100),
-                    //       color: kSecondaryColor,
-                    //       child: const ClipRRect(
-                    //         borderRadius: BorderRadius.all(
-                    //           Radius.circular(100),
-                    //         ),
-                    //         child: SizedBox(
-                    //           height: 38,
-                    //           width: 38,
-                    //           child: Icon(
-                    //             Icons.add,
-                    //             size: 30,
-                    //             color: kSecondaryColor,
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
                     Expanded(
                       child: Obx(() => Wrap(
                             spacing: 8.0,
@@ -164,14 +129,16 @@ class AddTask extends StatelessWidget {
                   if (loginController.userCredits.value < 50) {
                     showClaimReward(context);
                   } else {
-                    taskController.addTask(
+                    bool success = await taskController.addTask(
                       taskNameController.text,
                       taskDescriptionController.text,
                       selectedProjectId.value,
-                      selectedUser.value!.id, // Pass selected user ID
+                      selectedUser.value?.id ?? 0, // Pass selected user ID or 0 if null
                     );
 
-                    Get.snackbar('Success', 'Task is created');
+                    if (success) {
+                      Get.back(); // Return to the previous screen
+                    }
                   }
                 },
                 text: 'Create Task',

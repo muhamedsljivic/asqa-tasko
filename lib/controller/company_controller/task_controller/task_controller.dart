@@ -112,44 +112,46 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
-  Future<void> addTask(
-      String title, String description, int projectId, int asigneeID) async {
-    isLoading.value = true;
+  Future<bool> addTask(
+    String title, String description, int projectId, int asigneeID) async {
+  isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
 
-    final response = await http.post(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({
-        'name': title,
-        'description': description,
-        // 'due_data': due_data,
-        'projects_id': projectId,
-        "assignee_to_id": asigneeID,
-      }),
-    );
+  final response = await http.post(
+    Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+    headers: {
+      "Accept": "application/json",
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: json.encode({
+      'name': title,
+      'description': description,
+      'projects_id': projectId,
+      "assignee_to_id": asigneeID,
+    }),
+  );
 
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
-    print(token);
+  print('Status Code: ${response.statusCode}');
+  print('Response Body: ${response.body}');
+  print(token);
 
-    if (response.statusCode == 201) {
-      var responseData = json.decode(response.body);
-      var newTask = TaskModel.fromJson(responseData['data']);
-      tasks.add(newTask);
-      Get.snackbar('Success', 'Task added successfully');
-    } else {
-      Get.snackbar('Error', 'Failed to add task');
-    }
+  isLoading.value = false;
 
-    isLoading.value = false;
+  if (response.statusCode == 201) {
+    var responseData = json.decode(response.body);
+    var newTask = TaskModel.fromJson(responseData['data']);
+    tasks.add(newTask);
+    Get.snackbar('Success', 'Task added successfully');
+    return true;
+  } else {
+    Get.snackbar('Error', 'Failed to add task');
+    return false;
   }
+}
+
 
   List<TaskModel> get getTasks => tasks.toList();
 
