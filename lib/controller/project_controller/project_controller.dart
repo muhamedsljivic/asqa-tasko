@@ -57,19 +57,15 @@ class ProjectController extends GetxController {
         Map<String, dynamic> responseData = json.decode(response.body);
         var projectData = responseData['data'];
 
-        if (projectData.containsKey('projects')) {
-          var project = projectData['projects'];
-          projectNameController.text = project['project_name'];
-          projectDescriptionController.text = project['project_desc'];
-          projectStatusController.text = project['statuses'];
-          print(projectStatusController.text);
+        projectNameController.text = projectData['project_name'];
+        projectDescriptionController.text = projectData['project_desc'];
+        projectStatusController.text = projectData['statuses'];
 
-          // Handle assignees
-          if (projectData['assignee_to'] != null) {
-            assignees.assignAll((projectData['assignee_to'] as List)
-                .map((assignee) => User.fromJson(assignee))
-                .toList());
-          }
+        // Handle assignees
+        if (projectData['assignee_to'] != null) {
+          assignees.assignAll((projectData['assignee_to'] as List)
+              .map((assignee) => User.fromJson(assignee))
+              .toList());
         }
       } else {
         print(

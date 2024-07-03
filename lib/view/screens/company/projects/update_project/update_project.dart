@@ -25,6 +25,7 @@ class _UpdateProjectState extends State<UpdateProject> {
   @override
   void initState() {
     super.initState();
+    projectController.fetchProject(widget.projectID);
   }
 
   @override
