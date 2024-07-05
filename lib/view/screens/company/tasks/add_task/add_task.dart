@@ -80,22 +80,6 @@ class AddTask extends StatelessWidget {
                   weight: FontWeight.w500,
                   paddingBottom: 8.0,
                 ),
-<<<<<<< HEAD
-                // Obx(() => DropdownButton<UserModel>(
-                //       isExpanded: true,
-                //       hint: Text("Select User"),
-                //       value: selectedUser.value,
-                //       onChanged: (UserModel? newUser) {
-                //         selectedUser.value = newUser;
-                //       },
-                //       items: assignedUsers.map((UserModel user) {
-                //         return DropdownMenuItem<UserModel>(
-                //           value: user,
-                //           child: Text(user.name),
-                //         );
-                //       }).toList(),
-                //     )),
-=======
                 Row(
                   children: [
                     Expanded(
@@ -118,7 +102,6 @@ class AddTask extends StatelessWidget {
                     ),
                   ],
                 ),
->>>>>>> 87eaf6fec1009da9e58394700711425f7fc66a36
               ],
             ),
           ),
@@ -131,49 +114,6 @@ class AddTask extends StatelessWidget {
           child: Center(
             child: SizedBox(
               width: Get.width * 0.8,
-<<<<<<< HEAD
-              child: Obx(() {
-                return taskController.isLoading.value
-                    ? const Center(child: CircularProgressIndicator())
-                    : MyButton(
-                        haveRoundedEdges: true,
-                        haveCustomElevation: true,
-                        onPressed: () async {
-                          if (selectedProjectName.isEmpty) {
-                            Get.snackbar(
-                                'Error', 'Selecting project is required');
-                            return;
-                          } else if (taskNameController.text.isEmpty) {
-                            Get.snackbar('Error', 'Task name is required');
-                            return;
-                          } else if (taskDescriptionController.text.isEmpty) {
-                            Get.snackbar(
-                                'Error', 'Task description is required');
-                            return;
-                          } else if (selectedUser.value == null) {
-                            Get.snackbar('Error', 'Selecting user is required');
-                            return;
-                          }
-                          if (loginController.userCredits.value < 50) {
-                            showClaimReward(context);
-                          } else {
-                            await taskController.addTask(
-                              taskNameController.text,
-                              taskDescriptionController.text,
-                              selectedProjectId.value,
-                              selectedUser.value!.id,
-                            );
-
-                            if (!taskController.isLoading.value) {
-                              Get.snackbar('Success', 'Task is created');
-                              Get.to(() => BottomNavBar());
-                            }
-                          }
-                        },
-                        text: 'Create Task',
-                      );
-              }),
-=======
               child: MyButton(
                 haveRoundedEdges: true,
                 haveCustomElevation: true,
@@ -195,7 +135,8 @@ class AddTask extends StatelessWidget {
                       taskNameController.text,
                       taskDescriptionController.text,
                       selectedProjectId.value,
-                      selectedUser.value?.id ?? 0, // Pass selected user ID or 0 if null
+                      selectedUser.value?.id ??
+                          0, // Pass selected user ID or 0 if null
                     );
 
                     if (success) {
@@ -205,7 +146,6 @@ class AddTask extends StatelessWidget {
                 },
                 text: 'Create Task',
               ),
->>>>>>> 87eaf6fec1009da9e58394700711425f7fc66a36
             ),
           ),
         ),
