@@ -11,11 +11,10 @@ import 'package:task_management_app/model/task_model/task_model.dart';
 class TaskController extends GetxController {
   var tasks = <TaskModel>[].obs;
   var isLoading = false.obs;
-  var taskType = 0.obs; // Dodajemo varijablu taskType
+  var taskType = 0.obs;
   Timer? _timer;
   int? projectsId;
 
-  // Lista zaposlenika
   final List<InviteEmployeesModel> allEmployees = [
     InviteEmployeesModel(
       profileImage: 'assets/images/dummy_public_accounts/d1.png',
@@ -29,7 +28,6 @@ class TaskController extends GetxController {
       status: 'UI UX Designer',
       isSelected: false,
     ),
-    // Dodajte ostale zaposlenike
   ];
 
   List<InviteEmployeesModel> get getAllEmployees => allEmployees;
@@ -54,8 +52,6 @@ class TaskController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // fetchTasks();
-    // startAutoRefresh();
   }
 
   @override
@@ -73,82 +69,83 @@ class TaskController extends GetxController {
   void fetchTasks(int? projectID) async {
     isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    print('Token: $token');
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+      print('Token: $token');
 
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
 
-    print('Response status code: ${response.statusCode}');
-    print('Response body: ${response.body}');
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
 
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
-      print('Response data: $responseData');
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+        print('Response data: $responseData');
 
-      if (responseData['data'] is List) {
-        var data = responseData['data'] as List;
+        if (responseData['data'] is List) {
+          var data = responseData['data'] as List;
 
-        tasks.value = data
-            .map((json) => TaskModel.fromJson(json))
-            .where((task) => task.projectsId == projectID)
-            .toList();
-        print('Number of tasks: ${tasks.length}');
-      } else {
-        print(
-            'Error: Expected a list, but got ${responseData['data'].runtimeType}');
-        tasks.value = [];
+          tasks.value = data
+              .map((json) => TaskModel.fromJson(json))
+              .where((task) => task.projectsId == projectID)
+              .toList();
+          print('Number of tasks: ${tasks.length}');
+        } else {
+          print(
+              'Error: Expected a list, but got ${responseData['data'].runtimeType}');
+          tasks.value = [];
+        }
       }
-    } else {
+    } catch (e) {
       Get.snackbar('Error', 'Failed to load tasks');
+    } finally {
+      isLoading.value = false;
     }
-
-    isLoading.value = false;
   }
 
   Future<void> addTask(
       String title, String description, int projectId, int asigneeID) async {
     isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    final response = await http.post(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({
-        'name': title,
-        'description': description,
-        // 'due_data': due_data,
-        'projects_id': projectId,
-        "assignee_to_id": asigneeID,
-      }),
-    );
+      final response = await http.post(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          'name': title,
+          'description': description,
+          'projects_id': projectId,
+          "assignee_to_id": asigneeID,
+        }),
+      );
 
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
-    print(token);
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+      print(token);
 
-    if (response.statusCode == 201) {
       var responseData = json.decode(response.body);
       var newTask = TaskModel.fromJson(responseData['data']);
       tasks.add(newTask);
       Get.snackbar('Success', 'Task added successfully');
-    } else {
-      Get.snackbar('Error', 'Failed to add task');
+    } catch (e) {
+      print("error ${e}");
+    } finally {
+      isLoading.value = false;
     }
-
-    isLoading.value = false;
   }
 
   List<TaskModel> get getTasks => tasks.toList();
@@ -188,7 +185,6 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
-  // Dodajemo metodu za dodavanje komentara
   Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -227,13 +223,37 @@ class TaskController extends GetxController {
     }
   }
 
+  Future<void> fetchTaskDetails(int taskId) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      var responseData = json.decode(response.body);
+      var updatedTask = TaskModel.fromJson(responseData['data']);
+      int index = tasks.indexWhere((task) => task.taskID == taskId);
+      if (index != -1) {
+        tasks[index] = updatedTask;
+        update();
+      }
+    } else {
+      Get.snackbar('Error', 'Failed to fetch task details');
+    }
+  }
+
   Future<void> updateTask(int taskId, String title, String description) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
 
-    // Use current date and time
     String dueDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     final response = await http.put(
@@ -253,7 +273,7 @@ class TaskController extends GetxController {
     print('Status Code: ${response.statusCode}');
     print('Response Body: ${response.body}');
 
-    if (response.statusCode == 202) {
+    if (response.statusCode == 201) {
       var responseData = json.decode(response.body);
       var updatedTask = TaskModel.fromJson(responseData['data']);
       int index = tasks.indexWhere((task) => task.taskID == taskId);

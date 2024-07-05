@@ -16,14 +16,6 @@ class ChatHeadController extends GetxController {
     fetchUsers();
   }
 
-  void fetchAllUsers() {
-    // Fetch all users logic
-  }
-
-  void fetchProjectUsers() {
-    // Fetch only users assigned to projects logic
-  }
-
   void toggleUserSelection(int userId) {
     if (selectedUserIds.contains(userId)) {
       selectedUserIds.remove(userId);
@@ -43,6 +35,8 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
+
+      print(response.statusCode);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];

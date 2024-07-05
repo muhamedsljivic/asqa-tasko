@@ -10,7 +10,7 @@ import 'package:task_management_app/model/project_model/project_model.dart';
 class ProjectController extends GetxController {
   var projectNameController = TextEditingController();
   var projectDescriptionController = TextEditingController();
-  var projectStatusController = TextEditingController();
+  var selectedStatus = RxString(''); // Using RxString for reactive updates
   var projects = <ProjectModel>[].obs;
   var isLoading = false.obs;
   var assignees = <User>[].obs; // Add this line to store assignees
@@ -59,7 +59,7 @@ class ProjectController extends GetxController {
 
         projectNameController.text = projectData['project_name'];
         projectDescriptionController.text = projectData['project_desc'];
-        projectStatusController.text = projectData['statuses'];
+        selectedStatus.value = projectData['statuses'];
 
         // Handle assignees
         if (projectData['assignee_to'] != null) {
@@ -142,6 +142,7 @@ class ProjectController extends GetxController {
         body: json.encode({
           "project_name": name,
           "project_desc": description,
+          'statuses': "starting",
           "assignee_to": assignee_to,
         }),
       );
@@ -182,8 +183,8 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> updateProject(
-      int projectID, String name, String description) async {
+  Future<void> updateProject(int projectID, String name, String description,
+      String status, List<int> assignee_to) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
@@ -202,10 +203,12 @@ class ProjectController extends GetxController {
         body: json.encode({
           'project_name': name,
           'project_desc': description,
+          'statuses': status,
+          "assignee_to": assignee_to,
         }),
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 202) {
         print('Project updated successfully');
         fetchProjects(); // Refresh the project list after updating
       } else {
@@ -240,6 +243,20 @@ class ProjectController extends GetxController {
     }
 
     isLoading.value = false;
+  }
+
+  String getReadableStatus(String status) {
+    switch (status) {
+      case 'new':
+      case 'starting':
+        return 'Starting';
+      case 'in_progress':
+        return 'In Progress';
+      case 'completed':
+        return 'Completed';
+      default:
+        return status;
+    }
   }
 
   List<ProjectModel> get getProjects => projects.toList();

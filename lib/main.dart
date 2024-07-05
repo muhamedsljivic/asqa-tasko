@@ -15,7 +15,6 @@ void main() async {
   Get.put(ProjectController());
   Get.put(LoginController());
 
-  // Check if token exists in SharedPreferences
   SharedPreferences prefs = await SharedPreferences.getInstance();
   String? token = prefs.getString('token');
 

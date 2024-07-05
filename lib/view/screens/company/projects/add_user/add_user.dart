@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
-import 'package:task_management_app/view/widget/back_button.dart';
 
 class ConnectedUsersScreen extends StatelessWidget {
   final bool fromAddTask;
@@ -17,7 +16,7 @@ class ConnectedUsersScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: backButton(),
+        // leading: backButton(),
         title: Text(
           'Connected Users',
           style: TextStyle(color: Colors.blue),
@@ -91,6 +90,14 @@ class ConnectedUsersScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+      bottomNavigationBar: BottomAppBar(
+        child: ElevatedButton(
+          onPressed: () {
+            Get.back();
+          },
+          child: Text('Confirm'),
+        ),
       ),
     );
   }

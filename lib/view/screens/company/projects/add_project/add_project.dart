@@ -4,6 +4,7 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
@@ -82,7 +83,7 @@ class AddProject extends StatelessWidget {
                   maxLines: 4,
                 ),
                 MyText(
-                  text: 'User assignments',
+                  text: 'Users',
                   weight: FontWeight.w500,
                   paddingBottom: 8.0,
                 ),
@@ -101,16 +102,20 @@ class AddProject extends StatelessWidget {
                           borderType: BorderType.RRect,
                           radius: const Radius.circular(100),
                           color: kSecondaryColor,
-                          child: const ClipRRect(
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(100)),
-                            child: SizedBox(
-                              height: 38,
-                              width: 38,
-                              child: Icon(
-                                Icons.add,
-                                size: 30,
-                                color: kSecondaryColor,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: const ClipRRect(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(100)),
+                              child: SizedBox(
+                                // height: 38,
+                                // width: 38,
+                                // child: Icon(
+                                //   Icons.add,
+                                //   size: 30,
+                                //   color: kSecondaryColor,
+                                // ),
+                                child: Text("Add Users"),
                               ),
                             ),
                           ),
@@ -153,6 +158,7 @@ class AddProject extends StatelessWidget {
                       chatHeadController.selectedUserIds,
                     );
                     Get.snackbar('Success', 'Project is created');
+                    Get.to(BottomNavBar());
                   }
                 },
                 text: 'Create Project',
