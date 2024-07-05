@@ -80,6 +80,7 @@ class AddTask extends StatelessWidget {
                   weight: FontWeight.w500,
                   paddingBottom: 8.0,
                 ),
+<<<<<<< HEAD
                 // Obx(() => DropdownButton<UserModel>(
                 //       isExpanded: true,
                 //       hint: Text("Select User"),
@@ -94,6 +95,30 @@ class AddTask extends StatelessWidget {
                 //         );
                 //       }).toList(),
                 //     )),
+=======
+                Row(
+                  children: [
+                    Expanded(
+                      child: Obx(() => Wrap(
+                            spacing: 8.0,
+                            children: assignedUsers.map((user) {
+                              return ChoiceChip(
+                                label: Text(user.name),
+                                selected: selectedUser.value?.id == user.id,
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    selectedUser.value = user;
+                                  } else {
+                                    selectedUser.value = null;
+                                  }
+                                },
+                              );
+                            }).toList(),
+                          )),
+                    ),
+                  ],
+                ),
+>>>>>>> 87eaf6fec1009da9e58394700711425f7fc66a36
               ],
             ),
           ),
@@ -106,6 +131,7 @@ class AddTask extends StatelessWidget {
           child: Center(
             child: SizedBox(
               width: Get.width * 0.8,
+<<<<<<< HEAD
               child: Obx(() {
                 return taskController.isLoading.value
                     ? const Center(child: CircularProgressIndicator())
@@ -147,6 +173,39 @@ class AddTask extends StatelessWidget {
                         text: 'Create Task',
                       );
               }),
+=======
+              child: MyButton(
+                haveRoundedEdges: true,
+                haveCustomElevation: true,
+                onPressed: () async {
+                  if (selectedProjectName.isEmpty) {
+                    Get.snackbar('Error', 'Selecting project is required');
+                    return;
+                  } else if (taskNameController.text.isEmpty) {
+                    Get.snackbar('Error', 'Task name is required');
+                    return;
+                  } else if (taskDescriptionController.text.isEmpty) {
+                    Get.snackbar('Error', 'Task description is required');
+                    return;
+                  }
+                  if (loginController.userCredits.value < 50) {
+                    showClaimReward(context);
+                  } else {
+                    bool success = await taskController.addTask(
+                      taskNameController.text,
+                      taskDescriptionController.text,
+                      selectedProjectId.value,
+                      selectedUser.value?.id ?? 0, // Pass selected user ID or 0 if null
+                    );
+
+                    if (success) {
+                      Get.back(); // Return to the previous screen
+                    }
+                  }
+                },
+                text: 'Create Task',
+              ),
+>>>>>>> 87eaf6fec1009da9e58394700711425f7fc66a36
             ),
           ),
         ),

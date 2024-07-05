@@ -110,10 +110,11 @@ class TaskController extends GetxController {
     }
   }
 
-  Future<void> addTask(
-      String title, String description, int projectId, int asigneeID) async {
-    isLoading.value = true;
+  Future<bool> addTask(
+    String title, String description, int projectId, int asigneeID) async {
+  isLoading.value = true;
 
+<<<<<<< HEAD
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
@@ -146,7 +147,44 @@ class TaskController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+=======
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
+
+  final response = await http.post(
+    Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
+    headers: {
+      "Accept": "application/json",
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: json.encode({
+      'name': title,
+      'description': description,
+      'projects_id': projectId,
+      "assignee_to_id": asigneeID,
+    }),
+  );
+
+  print('Status Code: ${response.statusCode}');
+  print('Response Body: ${response.body}');
+  print(token);
+
+  isLoading.value = false;
+
+  if (response.statusCode == 201) {
+    var responseData = json.decode(response.body);
+    var newTask = TaskModel.fromJson(responseData['data']);
+    tasks.add(newTask);
+    Get.snackbar('Success', 'Task added successfully');
+    return true;
+  } else {
+    Get.snackbar('Error', 'Failed to add task');
+    return false;
+>>>>>>> 87eaf6fec1009da9e58394700711425f7fc66a36
   }
+}
+
 
   List<TaskModel> get getTasks => tasks.toList();
 
