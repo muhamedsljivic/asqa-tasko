@@ -124,7 +124,6 @@ class _DetailedTaskState extends State<DetailedTask>
                                           onPressed: () {
                                             _taskController.deleteTask(taskId);
                                             Get.to(() => BottomNavBar());
-                                            _taskController.fetchTasks(taskId);
                                           },
                                           child: Text('Yes'),
                                         ),
