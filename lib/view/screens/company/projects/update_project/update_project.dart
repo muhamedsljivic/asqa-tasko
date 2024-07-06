@@ -1,10 +1,16 @@
+<<<<<<< HEAD
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+=======
+import 'package:task_management_app/constant/app_colors.dart';
+import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
+>>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/view/screens/company/projects/add_user/update_user.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -21,7 +27,7 @@ class UpdateProject extends StatefulWidget {
 
 class _UpdateProjectState extends State<UpdateProject> {
   final ProjectController projectController = Get.put(ProjectController());
-
+  final ChatHeadController chatHeadController = Get.put(ChatHeadController());
   @override
   void initState() {
     super.initState();
@@ -55,6 +61,29 @@ class _UpdateProjectState extends State<UpdateProject> {
                   controller: projectController.projectDescriptionController,
                   maxLines: 4,
                 ),
+                Obx(() {
+                  return DropdownButton<String>(
+                    isExpanded: true,
+                    underline: SizedBox(),
+                    value: projectController.selectedStatus.value ?? 'starting',
+                    items: ['starting', 'in_progress', 'completed']
+                        .map((status) => DropdownMenuItem(
+                              value: status,
+                              child: Text(
+                                  projectController.getReadableStatus(status)),
+                            ))
+                        .toList(),
+                    onChanged: (String? value) {
+                      if (value != null) {
+                        projectController.selectedStatus.value = value;
+                        print(value);
+                      }
+                    },
+                  );
+                }),
+                SizedBox(
+                  height: 20,
+                ),
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
@@ -66,28 +95,37 @@ class _UpdateProjectState extends State<UpdateProject> {
                       padding: const EdgeInsets.only(right: 3),
                       child: GestureDetector(
                         onTap: () {
+<<<<<<< HEAD
                           // Navigate to ConnectedUsersScreen for updating assigned users
+=======
+                          Get.to(() => UpdateUser(assignedUsers: []));
+>>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
                         },
                         child: DottedBorder(
                           borderType: BorderType.RRect,
                           radius: const Radius.circular(100),
                           color: kSecondaryColor,
-                          child: const ClipRRect(
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(100)),
-                            child: SizedBox(
-                              height: 38,
-                              width: 38,
-                              child: Icon(
-                                Icons.add,
-                                size: 30,
-                                color: kSecondaryColor,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: const ClipRRect(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(100)),
+                              child: SizedBox(
+                                // height: 38,
+                                // width: 38,
+                                // child: Icon(
+                                //   Icons.add,
+                                //   size: 30,
+                                //   color: kSecondaryColor,
+                                // ),
+                                child: Text("Add Users"),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
+<<<<<<< HEAD
                     Expanded(
                       child: Obx(() {
                         return SizedBox(
@@ -158,6 +196,8 @@ class _UpdateProjectState extends State<UpdateProject> {
                         );
                       }),
                     ),
+=======
+>>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
                   ],
                 ),
               ],
@@ -188,7 +228,9 @@ class _UpdateProjectState extends State<UpdateProject> {
                   await projectController.updateProject(
                       widget.projectID,
                       projectController.projectNameController.text,
-                      projectController.projectDescriptionController.text);
+                      projectController.projectDescriptionController.text,
+                      projectController.selectedStatus.value,
+                      chatHeadController.selectedUserIds);
 
                   Get.snackbar('Success', 'Project updated successfully');
 
