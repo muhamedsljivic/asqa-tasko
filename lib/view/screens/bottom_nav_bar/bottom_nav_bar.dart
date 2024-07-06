@@ -5,7 +5,6 @@ import 'package:task_management_app/view/screens/company/tasks/tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/view/screens/employee/e_home/e_home.dart';
-import 'package:task_management_app/view/screens/notifications/c_notifications.dart';
 import 'package:task_management_app/view/screens/notifications/e_notifications.dart';
 import 'package:task_management_app/view/screens/profile/e_profile.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -36,7 +35,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   ];
   final List<Widget> companyScreen = const [
     CHome(),
-    CNotifications(),
+ 
     SizedBox(),
     ChatHead(),
     Tasks(),

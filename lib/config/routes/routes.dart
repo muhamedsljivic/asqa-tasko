@@ -91,9 +91,20 @@ class AppRoutes {
       page: () => const Tasks(),
     ),
     GetPage(
-      name: AppLinks.taskDashBoard,
-      page: () => TaskDashBoard(),
+    name: AppLinks.taskDashBoard,
+    page: () => TaskDashBoard(
+      id: Get.arguments['id'],
+      projectTitle: Get.arguments['projectTitle'],
+      projectDesc: Get.arguments['projectDesc'],
+      urgentProject: Get.arguments['urgentProject'],
+      projectProgress: Get.arguments['projectProgress'],
+      indicatorProgress: Get.arguments['indicatorProgress'],
+      haveRequestToJoin: Get.arguments['haveRequestToJoin'],
+   
+      projectStatus: Get.arguments['projectStatus'],
     ),
+  ),
+
     GetPage(
       name: AppLinks.createProject,
       page: () => AddProject(),

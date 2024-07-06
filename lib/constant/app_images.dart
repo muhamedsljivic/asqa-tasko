@@ -1,3 +1,4 @@
+
 const kLogo = 'assets/images/logo.png';
 const kLogoSmall = 'assets/images/logo_small.png';
 const kGetStartedImage = 'assets/images/getStarted.png';

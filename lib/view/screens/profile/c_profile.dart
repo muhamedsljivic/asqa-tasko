@@ -120,6 +120,7 @@ class CProfile extends StatelessWidget {
             bgColor: kYellowColor,
             onTap: () {},
           ),
+          
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,

@@ -139,7 +139,7 @@ class ChatHeadController extends GetxController {
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
           return ChatHeadModel(
             profileImage:
-                user['profile_picture'] ?? 'assets/images/dummy_chat/amer.jpg',
+                user['profile_picture'] ?? 'assets/images/user.png',
             name: user['name'] ?? '',
             lastName: user['last_name'] ?? '',
             userID: user['id'],

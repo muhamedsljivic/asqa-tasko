@@ -33,7 +33,7 @@ class Comments extends StatelessWidget {
                 delegate: SliverChildListDelegate(
                   comments
                       .map((comment) => CommentsCards(
-                            profileImage: 'assets/images/dummy_chat/halil.jpg',
+                            profileImage: 'assets/images/user.png',
                             name: comment.user?.name ?? 'Unknown',
                             status:
                                 comment.user != null ? 'User' : 'Unassigned',

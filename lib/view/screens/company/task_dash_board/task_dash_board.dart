@@ -16,7 +16,7 @@ import 'package:percent_indicator/percent_indicator.dart';
 class TaskDashBoard extends StatefulWidget {
   TaskDashBoard({
     Key? key,
-    this.id,
+    required this.id,
     this.projectTitle,
     this.projectDesc,
     this.urgentProject,
@@ -153,9 +153,9 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                             projectStatus:
                                 widget.projectStatus, // Pass projectStatus here
                             persons: const [
-                              'assets/images/dummy_chat/ademir.jpg',
-                              'assets/images/dummy_chat/halil.jpg',
-                              'assets/images/dummy_chat/amer.jpg',
+                              'assets/images/user.png',
+                              'assets/images/user.png',
+                              'assets/images/user.png',
                             ],
                             description: widget.projectDesc,
                             timeLeft: '4 d, 56 m, 45 s',

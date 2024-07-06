@@ -31,7 +31,7 @@ class _EHomeState extends State<EHome> {
             .where((project) => project.statuses == 'starting')
             .length;
         final int runningTasksCount = controller.projects
-            .where((project) => project.statuses == 'running')
+            .where((project) => project.statuses == 'in_progress')
             .length;
         final int completedTasksCount = controller.projects
             .where((project) => project.statuses == 'completed')
@@ -67,7 +67,7 @@ class _EHomeState extends State<EHome> {
                   ),
                   Expanded(
                     child: dashBoardTiles(
-                      'Running',
+                      'In Progress',
                       '$runningTasksCount projects',
                       kYellowColor,
                       () => Get.to(() => const RunningTasks()),

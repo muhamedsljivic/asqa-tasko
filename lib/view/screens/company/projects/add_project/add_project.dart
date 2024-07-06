@@ -1,3 +1,4 @@
+import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -6,6 +7,7 @@ import 'package:task_management_app/controller/login_controller/login_controller
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
+
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -13,46 +15,23 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-// ignore: must_be_immutable
-class AddProject extends StatelessWidget {
+class AddProject extends StatefulWidget {
   AddProject({Key? key}) : super(key: key);
 
+  @override
+  _AddProjectState createState() => _AddProjectState();
+}
+
+class _AddProjectState extends State<AddProject> {
   final ProjectController projectController = Get.put(ProjectController());
   final ChatHeadController chatHeadController = Get.find<ChatHeadController>();
+  final LoginController loginController = Get.find<LoginController>();
 
   final TextEditingController projectNameController = TextEditingController();
   final TextEditingController projectDescriptionController =
       TextEditingController();
-  final TextEditingController statusesController = TextEditingController();
-  final TextEditingController isPublicController = TextEditingController();
-  final TextEditingController bucketStatusController = TextEditingController();
 
-  static const Map<String, String> statusMap = {
-    'new': 'New',
-    'in_progress': 'In Progress',
-    'completed': 'Completed',
-    'blocked': 'Blocked',
-    'defferred': 'Defferred',
-    'paused': 'Paused',
-    'in_review': 'In Review',
-    'backlog': 'Backlog',
-    're_open': 'Re-Open',
-    'done': 'Done',
-    'failed': 'Failed',
-    'open': 'Open',
-    'closed': 'Closed',
-    'postponed': 'Postponed',
-  };
-  String statusMapKey = "";
-  String bucketMapKey = "";
-  // final quill.QuillController _controller = quill.QuillController.basic();
-
-  static const Map<String, String> bucketMap = {
-    'in_progress': 'In Progress',
-    'new': 'New',
-    'completed': 'Completed',
-  };
-  final LoginController loginController = Get.find<LoginController>();
+  List<int> assignedUserIds = [];
 
   @override
   Widget build(BuildContext context) {
@@ -91,11 +70,17 @@ class AddProject extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(right: 3),
                       child: GestureDetector(
-                        onTap: () {
-                          Get.to(() => ConnectedUsersScreen(
+                        onTap: () async {
+                          var result = await Get.to(() => ConnectedUsersScreen(
                                 fromAddTask: false,
-                                assignedUsers: [],
+                                assignedUserIds: assignedUserIds,
                               ));
+
+                          if (result != null) {
+                            setState(() {
+                              assignedUserIds = result;
+                            });
+                          }
                         },
                         child: DottedBorder(
                           borderType: BorderType.RRect,
@@ -115,6 +100,28 @@ class AddProject extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8.0,
+                        children: assignedUserIds.map((userId) {
+                          final user = chatHeadController.chatHeads
+                              .firstWhere((user) => user.userID == userId);
+                          return Chip(
+                            avatar: CircleAvatar(
+                              backgroundImage: user.profileImage != null
+                                  ? NetworkImage(user.profileImage!)
+                                  : AssetImage('assets/images/default_profile.png') as ImageProvider,
+                            ),
+                            label: Text('${user.name} ${user.lastName}'),
+                            onDeleted: () {
+                              setState(() {
+                                assignedUserIds.remove(userId);
+                              });
+                            },
+                          );
+                        }).toList(),
                       ),
                     ),
                   ],
@@ -147,12 +154,18 @@ class AddProject extends StatelessWidget {
                   if (loginController.userCredits.value < 1000) {
                     showClaimReward(context);
                   } else {
-                    await projectController.addProject(
+                    bool success = await projectController.addProject(
                       projectName,
                       projectDescription,
-                      chatHeadController.selectedUserIds,
+                      assignedUserIds,
                     );
-                    Get.snackbar('Success', 'Project is created');
+
+                    if (success) {
+                      Get.snackbar('Success', 'Project is created');
+                      Get.offAllNamed(AppLinks.bottomNavBar);
+                    } else {
+                      Get.snackbar('Error', 'Failed to create project');
+                    }
                   }
                 },
                 text: 'Create Project',
@@ -165,7 +178,6 @@ class AddProject extends StatelessWidget {
   }
 }
 
-// ignore: must_be_immutable
 class AddProjectInputField extends StatefulWidget {
   var labelText, hintText;
   bool? haveLabel, haveCalendar;

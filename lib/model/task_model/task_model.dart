@@ -7,7 +7,7 @@ class TaskModel {
     required this.status,
     this.dueDate,
     this.priority,
-    this.assigneeName,
+    this.assignee,
     this.projectTitle,
     this.urgentProject = false,
     this.timeLeft,
@@ -15,6 +15,7 @@ class TaskModel {
     this.indicatorProgress = 0.0,
     this.isSelected = false,
     this.comments = const [],
+    this.assignees = const [],
   });
 
   String name;
@@ -24,7 +25,7 @@ class TaskModel {
   DateTime? dueDate;
   String status;
   String? priority;
-  String? assigneeName;
+  UserModel? assignee;
   String? projectTitle;
   String? timeLeft;
   int? personsWorking;
@@ -32,18 +33,17 @@ class TaskModel {
   double indicatorProgress;
   bool isSelected;
   List<CommentModel> comments;
+  List<UserModel> assignees;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
+    print('Parsing TaskModel from JSON: $json');
     return TaskModel(
       name: json['name'],
       description: json['description'],
-      dueDate:
-          json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
-      status: json['status'] == null ? "No status" : json['status'],
+      dueDate: json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
+      status: json['status'] ?? 'No status',
       priority: json['priority'],
-      assigneeName: json['assignee_to'] != null
-          ? json['assignee_to']['name']
-          : 'Unassigned',
+      assignee: json['assignee_to'] != null ? UserModel.fromJson(json['assignee_to']) : null,
       projectTitle: json['project_title'] ?? '',
       urgentProject: json['urgent_project'] ?? false,
       timeLeft: json['time_left'] ?? '',
@@ -52,12 +52,20 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
-      comments: (json['comments'] as List)
-          .map((commentJson) => CommentModel.fromJson(commentJson))
-          .toList(),
+      comments: json['comments'] != null
+          ? (json['comments'] as List)
+              .map((commentJson) => CommentModel.fromJson(commentJson))
+              .toList()
+          : [],
+      assignees: json['assignees'] != null
+          ? (json['assignees'] as List)
+              .map((assigneeJson) => UserModel.fromJson(assigneeJson))
+              .toList()
+          : [],
     );
   }
 }
+
 
 class CommentModel {
   int id;
@@ -80,6 +88,7 @@ class CommentModel {
       createdAt: DateTime.parse(json['created_at']),
     );
   }
+
   @override
   String toString() {
     return 'Comment(id: $id, content: $content, user: ${user?.toString() ?? 'null'}, createdAt: $createdAt)';
@@ -105,3 +114,4 @@ class UserModel {
     );
   }
 }
+

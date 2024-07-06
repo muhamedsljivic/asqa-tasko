@@ -1,4 +1,4 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
@@ -35,17 +35,13 @@ class StartingTasks extends StatelessWidget {
               );
             }
 
-            var startingTasks = controller.projects
-                .where((project) => project.statuses == 'running')
-                .toList();
-
             return ListView.builder(
               padding: DEFAULT_PADDING,
               shrinkWrap: true,
-              itemCount: startingTasks.length,
+              itemCount: controller.projects.length,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                var project = startingTasks[index];
+                var project = controller.projects[index];
                 return TasKWidget(
                   project: project,
                 );

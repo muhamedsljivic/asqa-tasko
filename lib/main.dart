@@ -1,3 +1,4 @@
+import 'dart:io'; // Dodano za prepoznavanje platforme
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/config/routes/routes.dart';
@@ -9,13 +10,17 @@ import 'package:task_management_app/controller/login_controller/login_controller
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 void main() async {
-  Get.put(ChatHeadController());
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+
+  // Inicijalizacija oglasa samo za mobilne platforme
+  if (Platform.isAndroid || Platform.isIOS) {
+    MobileAds.instance.initialize();
+  }
+
+  Get.put(ChatHeadController());
   Get.put(ProjectController());
   Get.put(LoginController());
 
-  // Check if token exists in SharedPreferences
   SharedPreferences prefs = await SharedPreferences.getInstance();
   String? token = prefs.getString('token');
 

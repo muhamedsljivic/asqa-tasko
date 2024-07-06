@@ -1,8 +1,8 @@
 import 'dart:convert';
-
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 
 class CommentsController extends GetxController {
   RxList<CommentModel> comments = RxList<CommentModel>();
@@ -10,7 +10,6 @@ class CommentsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Example: Fetch comments on initialization
     fetchComments();
   }
 
@@ -27,19 +26,15 @@ class CommentsController extends GetxController {
     );
 
     if (response.statusCode == 200) {
-      // Parse JSON response
       final jsonData = jsonDecode(response.body);
       final List<dynamic> data = jsonData['data'];
 
-      // Clear existing comments
       comments.clear();
 
-      // Map response data to CommentModel objects
       data.forEach((item) {
         comments.add(CommentModel.fromJson(item));
       });
 
-      // Print comments for verification
       comments.forEach((comment) {
         print('Comment ID: ${comment.id}, Content: ${comment.content}');
       });
@@ -47,42 +42,35 @@ class CommentsController extends GetxController {
       Get.snackbar('Error', 'Failed to load comments');
     }
   }
-}
-// comment_model.dart
 
-class CommentModel {
-  int id;
-  String content;
-  String createdAt;
-  int taskId;
-  int userId;
-  int ownerId;
-  String userName; // New property for user name
-  String lastName; // New property for user name
+  Future<void> addComment(int taskId, String content) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    String? userId = prefs.getString('user_id');
 
-  CommentModel({
-    required this.id,
-    required this.content,
-    required this.createdAt,
-    required this.taskId,
-    required this.userId,
-    required this.ownerId,
-    required this.userName,
-    required this.lastName,
-  });
+    if (userId == null) {
+      Get.snackbar('Error', 'User not logged in');
+      return;
+    }
 
-  factory CommentModel.fromJson(Map<String, dynamic> json) {
-    return CommentModel(
-      id: json['id'],
-      content: json['content'],
-      createdAt: json['created_at'],
-      taskId: json['taskid_id'],
-      userId: json['userid_id'],
-      ownerId: json['owner_id'],
-      userName: json['owner']
-          ['name'], // Assuming user name is under 'name' in 'userid' object
-      lastName: json['owner'][
-          'last_name'], // Assuming user name is under 'name' in 'userid' object
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/comments'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        'content': content,
+        'taskid_id': taskId,
+        'userid_id': int.parse(userId),
+      }),
     );
+
+    if (response.statusCode == 201) {
+      fetchComments(); // Refresh comments after adding a new comment
+      Get.snackbar('Success', 'Comment added successfully');
+    } else {
+      Get.snackbar('Error', 'Failed to add comment');
+    }
   }
 }

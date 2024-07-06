@@ -42,7 +42,7 @@ class EProfile extends StatelessWidget {
                 ClipRRect(
                   borderRadius: RadiusHandler.radius100,
                   child: Image.asset(
-                    'assets/images/dummy_chat/amer.jpg',
+                    'assets/images/user.png',
                     height: 100,
                     width: 100,
                     fit: BoxFit.cover,
