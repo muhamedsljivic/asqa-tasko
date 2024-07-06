@@ -34,7 +34,7 @@ class TaskDashBoard extends StatefulWidget {
   final int? projectProgress;
   final double? indicatorProgress;
   final bool? haveRequestToJoin;
-  final List<UserModel>? assignees;
+  final List<User>? assignees;
   String? projectStatus; // Ensure projectStatus is declared here
 
   @override

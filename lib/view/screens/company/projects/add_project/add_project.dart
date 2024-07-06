@@ -5,7 +5,6 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
-import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 
@@ -117,7 +116,9 @@ class _AddProjectState extends State<AddProject> {
                             avatar: CircleAvatar(
                               backgroundImage: user.profileImage != null
                                   ? NetworkImage(user.profileImage!)
-                                  : AssetImage('assets/images/default_profile.png') as ImageProvider,
+                                  : AssetImage(
+                                          'assets/images/default_profile.png')
+                                      as ImageProvider,
                             ),
                             label: Text('${user.name} ${user.lastName}'),
                             onDeleted: () {
@@ -164,7 +165,6 @@ class _AddProjectState extends State<AddProject> {
                       projectDescription,
                       assignedUserIds,
                     );
-<<<<<<< HEAD
 
                     if (success) {
                       Get.snackbar('Success', 'Project is created');
@@ -172,10 +172,6 @@ class _AddProjectState extends State<AddProject> {
                     } else {
                       Get.snackbar('Error', 'Failed to create project');
                     }
-=======
-                    Get.snackbar('Success', 'Project is created');
-                    Get.to(BottomNavBar());
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
                   }
                 },
                 text: 'Create Project',
@@ -188,6 +184,7 @@ class _AddProjectState extends State<AddProject> {
   }
 }
 
+// ignore: must_be_immutable
 class AddProjectInputField extends StatefulWidget {
   var labelText, hintText;
   bool? haveLabel, haveCalendar;

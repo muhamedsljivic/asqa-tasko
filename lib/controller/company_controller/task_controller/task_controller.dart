@@ -67,19 +67,12 @@ class TaskController extends GetxController {
   }
 
   void fetchTasks(int? projectID) async {
-  isLoading.value = true;
+    isLoading.value = true;
 
-<<<<<<< HEAD
-  try {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    print('Token: $token');
-=======
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
       print('Token: $token');
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
 
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
@@ -99,25 +92,6 @@ class TaskController extends GetxController {
         if (responseData['data'] is List) {
           var data = responseData['data'] as List;
 
-<<<<<<< HEAD
-        tasks.value = data
-            .map((json) => TaskModel.fromJson(json))
-            .where((task) => task.projectsId == projectID)
-            .toList();
-        print('Number of tasks: ${tasks.length}');
-      } else {
-        print('Error: Expected a list, but got ${responseData['data'].runtimeType}');
-        tasks.value = [];
-      }
-    }
-  } catch (e) {
-    Get.snackbar('Error', 'Failed to load tasks');
-  } finally {
-    isLoading.value = false;
-  }
-}
-
-=======
           tasks.value = data
               .map((json) => TaskModel.fromJson(json))
               .where((task) => task.projectsId == projectID)
@@ -135,47 +109,6 @@ class TaskController extends GetxController {
       isLoading.value = false;
     }
   }
-
-  Future<bool> addTask(
-      String title, String description, int projectId, int asigneeID) async {
-    isLoading.value = true;
-
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-
-    final response = await http.post(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({
-        'name': title,
-        'description': description,
-        'projects_id': projectId,
-        "assignee_to_id": asigneeID,
-      }),
-    );
-
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
-    print(token);
-
-    isLoading.value = false;
-
-    if (response.statusCode == 201) {
-      var responseData = json.decode(response.body);
-      var newTask = TaskModel.fromJson(responseData['data']);
-      tasks.add(newTask);
-      Get.snackbar('Success', 'Task added successfully');
-      return true;
-    } else {
-      Get.snackbar('Error', 'Failed to add task');
-      return false;
-    }
-  }
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
 
   Future<bool> addTask(
       String title, String description, int projectId, int asigneeID) async {
@@ -293,12 +226,8 @@ class TaskController extends GetxController {
     }
   }
 
-<<<<<<< HEAD
- Future<void> fetchTaskDetails(int taskId) async {
-    isLoading.value = true;
-=======
   Future<void> fetchTaskDetails(int taskId) async {
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
+    isLoading.value = true;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
 
@@ -312,16 +241,12 @@ class TaskController extends GetxController {
 
     if (response.statusCode == 200) {
       var responseData = json.decode(response.body);
-<<<<<<< HEAD
       print('Ispis podataka: $responseData'); // Dodavanje ispisa podataka
 
-=======
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
       var updatedTask = TaskModel.fromJson(responseData['data']);
       int index = tasks.indexWhere((task) => task.taskID == taskId);
       if (index != -1) {
         tasks[index] = updatedTask;
-<<<<<<< HEAD
       } else {
         tasks.add(updatedTask);
       }
@@ -330,20 +255,10 @@ class TaskController extends GetxController {
       Get.snackbar('Error', 'Failed to fetch task details');
     }
     isLoading.value = false;
-}
-
-
-  Future<void> updateTask(int taskId, String title, String description, {int? assigneeId}) async {
-=======
-        update();
-      }
-    } else {
-      Get.snackbar('Error', 'Failed to fetch task details');
-    }
   }
 
-  Future<void> updateTask(int taskId, String title, String description) async {
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
+  Future<void> updateTask(int taskId, String title, String description,
+      {int? assigneeId}) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -362,6 +277,7 @@ class TaskController extends GetxController {
         'name': title,
         'description': description,
         'due_date': dueDate,
+        "assignee_to_id": assigneeId,
       }),
     );
 

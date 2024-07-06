@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
-<<<<<<< HEAD
-import 'package:task_management_app/view/widget/back_button.dart';
-=======
-import 'package:task_management_app/model/task_model/task_model.dart';
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
 
 class ConnectedUsersScreen extends StatelessWidget {
   final bool fromAddTask;
@@ -20,7 +15,8 @@ class ConnectedUsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ChatHeadController controller = Get.find<ChatHeadController>();
-    controller.selectedUserIds.assignAll(assignedUserIds); // Set initial selection
+    controller.selectedUserIds
+        .assignAll(assignedUserIds); // Set initial selection
 
     return Scaffold(
       appBar: AppBar(
@@ -70,10 +66,10 @@ class ConnectedUsersScreen extends StatelessWidget {
                             controller.selectedUserIds.contains(data.userID)
                                 ? Icons.check_box
                                 : Icons.check_box_outline_blank,
-                            color: controller.selectedUserIds
-                                    .contains(data.userID)
-                                ? Colors.blue
-                                : null,
+                            color:
+                                controller.selectedUserIds.contains(data.userID)
+                                    ? Colors.blue
+                                    : null,
                           )),
                     ),
                   );

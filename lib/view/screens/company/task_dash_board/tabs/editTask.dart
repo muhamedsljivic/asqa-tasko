@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 
 class EditTaskScreen extends StatefulWidget {
   final int taskId;
+  final int projectId;
 
   EditTaskScreen({
     Key? key,
     required this.taskId,
+    required this.projectId,
   }) : super(key: key);
 
   @override
@@ -17,16 +20,19 @@ class EditTaskScreen extends StatefulWidget {
 
 class _EditTaskScreenState extends State<EditTaskScreen> {
   final TaskController _taskController = Get.put(TaskController());
+  final ProjectController _projectController = Get.put(ProjectController());
   final TextEditingController _taskTitleController = TextEditingController();
   final TextEditingController _taskDescController = TextEditingController();
-  UserModel? _selectedAssignee;
+  int? _selectedAssigneeId;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance?.addPostFrameCallback((_) {
-      _taskController.fetchTaskDetails(widget.taskId);
-    });
+    fetchData();
+  }
+
+  void fetchData() async {
+    await _projectController.fetchProject(widget.projectId);
   }
 
   @override
@@ -48,13 +54,13 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
           if (_taskController.isLoading.value) {
             return Center(child: CircularProgressIndicator());
           } else {
-            TaskModel? task = _taskController.tasks.firstWhereOrNull((task) => task.taskID == widget.taskId);
+            TaskModel? task = _taskController.tasks
+                .firstWhereOrNull((task) => task.taskID == widget.taskId);
             if (task == null) {
               return Center(child: Text('Task not found.'));
             }
             _taskTitleController.text = task.name;
             _taskDescController.text = task.description;
-            _selectedAssignee = task.assignee;
 
             return ListView(
               children: [
@@ -119,18 +125,18 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                           ),
                         ),
                         SizedBox(height: 10),
-                        DropdownButton<UserModel>(
+                        DropdownButton<int>(
                           isExpanded: true,
-                          value: _selectedAssignee,
-                          items: task.assignees.map((user) {
-                            return DropdownMenuItem<UserModel>(
-                              value: user,
+                          value: _selectedAssigneeId,
+                          items: _projectController.assignees.map((user) {
+                            return DropdownMenuItem<int>(
+                              value: user.id,
                               child: Text(user.name),
                             );
                           }).toList(),
-                          onChanged: (UserModel? newValue) {
+                          onChanged: (int? userId) {
                             setState(() {
-                              _selectedAssignee = newValue;
+                              _selectedAssigneeId = userId;
                             });
                           },
                           hint: Text('Select Assignee'),
@@ -142,12 +148,20 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                 SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () {
-                    _taskController.updateTask(
-                      widget.taskId,
-                      _taskTitleController.text,
-                      _taskDescController.text,
-                      assigneeId: _selectedAssignee?.id, // Pass the selected assignee ID
-                    );
+                    // Find the selected user from _projectController.assignees
+                    User? selectedUser = _projectController.assignees
+                        .firstWhereOrNull(
+                            (user) => user.id == _selectedAssigneeId);
+                    print(_selectedAssigneeId);
+
+                    if (selectedUser != null) {
+                      _taskController.updateTask(
+                        widget.taskId,
+                        _taskTitleController.text,
+                        _taskDescController.text,
+                        assigneeId: _selectedAssigneeId,
+                      );
+                    }
                     Navigator.of(context).pop();
                   },
                   child: Text('Save'),

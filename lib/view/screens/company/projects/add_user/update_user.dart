@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
-import 'package:task_management_app/model/task_model/task_model.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 class UpdateUser extends StatelessWidget {
   final bool fromAddTask;
-  final List<UserModel> assignedUsers;
+  final List<User> assignedUsers;
 
   const UpdateUser(
       {Key? key, this.fromAddTask = false, required this.assignedUsers})

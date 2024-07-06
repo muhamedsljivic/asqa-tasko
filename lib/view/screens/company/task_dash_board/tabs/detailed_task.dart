@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
+import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -17,6 +18,7 @@ class DetailedTask extends StatefulWidget {
   DetailedTask({
     Key? key,
     this.id,
+    this.projectID,
     this.taskTitle,
     this.taskDesc,
     this.taskStatus,
@@ -26,6 +28,7 @@ class DetailedTask extends StatefulWidget {
   }) : super(key: key);
 
   int? id;
+  int? projectID;
   String? taskTitle;
   String? taskDesc;
   String? taskStatus;
@@ -92,8 +95,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                 Future.delayed(
                                   const Duration(),
                                   () => Get.to(() => EditTaskScreen(
-                                        taskId: taskId,
-                                      )),
+                                      taskId: taskId,
+                                      projectId: widget.projectID!)),
                                 );
                               },
                               child: MyText(
@@ -120,7 +123,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                         TextButton(
                                           onPressed: () {
                                             _taskController.deleteTask(taskId);
-                                            Navigator.of(context).pop();
+                                            Get.to(() => BottomNavBar());
+                                            _taskController.fetchTasks(taskId);
                                           },
                                           child: Text('Yes'),
                                         ),
@@ -201,7 +205,8 @@ class _DetailedTaskState extends State<DetailedTask>
             body: Column(
               children: [
                 Expanded(
-                  child: Comments(comments: widget.comments), // Prikaz komentara
+                  child:
+                      Comments(comments: widget.comments), // Prikaz komentara
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8.0),

@@ -1,16 +1,11 @@
-<<<<<<< HEAD
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-=======
-import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
-import 'package:task_management_app/view/screens/company/projects/add_user/update_user.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -95,11 +90,7 @@ class _UpdateProjectState extends State<UpdateProject> {
                       padding: const EdgeInsets.only(right: 3),
                       child: GestureDetector(
                         onTap: () {
-<<<<<<< HEAD
                           // Navigate to ConnectedUsersScreen for updating assigned users
-=======
-                          Get.to(() => UpdateUser(assignedUsers: []));
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
                         },
                         child: DottedBorder(
                           borderType: BorderType.RRect,
@@ -125,7 +116,6 @@ class _UpdateProjectState extends State<UpdateProject> {
                         ),
                       ),
                     ),
-<<<<<<< HEAD
                     Expanded(
                       child: Obx(() {
                         return SizedBox(
@@ -196,8 +186,6 @@ class _UpdateProjectState extends State<UpdateProject> {
                         );
                       }),
                     ),
-=======
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
                   ],
                 ),
               ],

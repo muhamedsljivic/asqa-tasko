@@ -67,6 +67,7 @@ class ProjectController extends GetxController {
               .map((assignee) => User.fromJson(assignee))
               .toList());
         }
+        print(assignees);
       } else {
         print(
             'Error: Failed to fetch project with status code ${response.statusCode}');
@@ -141,11 +142,7 @@ class ProjectController extends GetxController {
         body: json.encode({
           "project_name": name,
           "project_desc": description,
-<<<<<<< HEAD
           "statuses": "starting",
-=======
-          'statuses': "starting",
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
           "assignee_to": assignee_to,
         }),
       );
@@ -209,13 +206,9 @@ class ProjectController extends GetxController {
         body: json.encode({
           'project_name': name,
           'project_desc': description,
-<<<<<<< HEAD
           'statuses': "starting",
-          'assignee_to': assignees.map((user) => user.id).toList(), // Update assignees
-=======
-          'statuses': status,
-          "assignee_to": assignee_to,
->>>>>>> ce2729d1f8086347d404c1abccef951c676966c2
+          'assignee_to':
+              assignees.map((user) => user.id).toList(), // Update assignees
         }),
       );
 
