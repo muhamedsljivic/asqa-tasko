@@ -20,7 +20,7 @@ class CNotifications extends StatelessWidget {
             return controller.isLoading.value
                 ? Center(child: CircularProgressIndicator()) // Prikazuje kružni indikator učitavanja
                 : controller.notifications.isEmpty
-                    ? Center(child: Text('Nema notifikacija'))
+                    ? Center(child: Text('There are no new notifications'))
                     : ListView.builder(
                         shrinkWrap: true,
                         padding: const EdgeInsets.only(
