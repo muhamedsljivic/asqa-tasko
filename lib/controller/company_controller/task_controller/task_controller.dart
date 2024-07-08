@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:async';
 
+
 import 'package:task_management_app/model/task_model/invite_employees_model.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 
@@ -220,7 +221,7 @@ class TaskController extends GetxController {
     }
   }
 
-  Future<void> addComment(int taskId, String content) async {
+    Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
     String? userId = prefs.getString('user_id');
@@ -250,14 +251,16 @@ class TaskController extends GetxController {
       // Dodavanje novog komentara u task
       int index = tasks.indexWhere((task) => task.taskID == taskId);
       if (index != -1) {
-        tasks[index].addComment(newComment);  // Pozivanje nove metode
+        tasks[index].addComment(newComment);
         update(); // Ažuriranje stanja
+        fetchComments(taskId); // Ponovno dohvaćanje komentara
         Get.snackbar('Success', 'Comment added successfully');
       }
     } else {
       Get.snackbar('Error', 'Failed to add comment');
     }
   }
+
   Future<void> fetchTaskDetails(int taskId) async {
     isLoading.value = true;
     SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -57,7 +57,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Starting',
-                      '$startingTasksCount',
+                      '$startingTasksCount projects',
                       kBlueColor,
                       () => Get.to(() => const StartingTasks()),
                     ),
@@ -68,7 +68,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'In Progress',
-                      '$runningTasksCount',
+                      '$runningTasksCount projects',
                       kYellowColor,
                       () => Get.to(() => const RunningTasks()),
                     ),
@@ -83,7 +83,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Completed',
-                      '$completedTasksCount',
+                      '$completedTasksCount projects',
                       kGreenColor,
                       () => Get.to(() => const CompletedTasks()),
                     ),
@@ -94,7 +94,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Create',
-                      'New',
+                      'New project',
                       kRedColor,
                       () => Get.to(() => AddProject()),
                     ),
