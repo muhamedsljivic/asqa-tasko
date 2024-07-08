@@ -14,7 +14,6 @@ import 'package:task_management_app/controller/company_controller/task_controlle
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 
-// ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
   DetailedTask({
     Key? key,
@@ -25,7 +24,7 @@ class DetailedTask extends StatefulWidget {
     this.taskStatus,
     this.urgentTask = false,
     this.assignees,
-    required this.comments, // Dodajemo komentare kao parametar
+    required this.comments,
   }) : super(key: key);
 
   int? id;
@@ -35,7 +34,7 @@ class DetailedTask extends StatefulWidget {
   String? taskStatus;
   bool? urgentTask;
   List<String>? assignees;
-  List<CommentModel> comments; // Lista komentara
+  List<CommentModel> comments;
 
   @override
   State<DetailedTask> createState() => _DetailedTaskState();
@@ -45,8 +44,7 @@ class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
   final TaskController _taskController = Get.put(TaskController());
-  final TextEditingController _commentController =
-      TextEditingController(); // Kontroler za unos komentara
+  final TextEditingController _commentController = TextEditingController();
   final LoginController loginController = Get.find<LoginController>();
 
   @override
@@ -57,6 +55,7 @@ class _DetailedTaskState extends State<DetailedTask>
     } else {
       taskId = 0;
     }
+    _taskController.fetchComments(taskId); // Fetch comments on init
   }
 
   @override
@@ -71,8 +70,7 @@ class _DetailedTaskState extends State<DetailedTask>
       body: Stack(
         children: [
           NestedScrollView(
-            headerSliverBuilder:
-                (BuildContext context, bool innerBoxIsScrolled) {
+            headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
               return [
                 SliverAppBar(
                   backgroundColor: kPrimaryColor,
@@ -96,8 +94,7 @@ class _DetailedTaskState extends State<DetailedTask>
                                 Future.delayed(
                                   const Duration(),
                                   () => Get.to(() => EditTaskScreen(
-                                      taskId: taskId,
-                                      projectId: widget.projectID!)),
+                                      taskId: taskId, projectId: widget.projectID!)),
                                 );
                               },
                               child: MyText(
@@ -112,8 +109,7 @@ class _DetailedTaskState extends State<DetailedTask>
                                   builder: (BuildContext context) {
                                     return AlertDialog(
                                       title: Text('Confirm Delete'),
-                                      content: Text(
-                                          'Are you sure you want to delete the task?'),
+                                      content: Text('Are you sure you want to delete the task?'),
                                       actions: <Widget>[
                                         TextButton(
                                           onPressed: () {
@@ -205,8 +201,17 @@ class _DetailedTaskState extends State<DetailedTask>
             body: Column(
               children: [
                 Expanded(
-                  child:
-                      Comments(comments: widget.comments), // Prikaz komentara
+                  child: Obx(() {
+                    var task = _taskController.tasks.firstWhere((t) => t.taskID == taskId, orElse: () => TaskModel(
+                      name: widget.taskTitle!,
+                      description: widget.taskDesc!,
+                      projectsId: widget.projectID!,
+                      taskID: taskId,
+                      status: widget.taskStatus!,
+                      comments: widget.comments,
+                    ));
+                    return Comments(comments: task.comments);
+                  }),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -229,8 +234,7 @@ class _DetailedTaskState extends State<DetailedTask>
                           if (loginController.userCredits.value < 50) {
                             showClaimReward(context);
                           } else {
-                            _taskController.addComment(
-                                taskId, _commentController.text);
+                            _taskController.addComment(taskId, _commentController.text);
                             _commentController.clear();
                           }
                         },
@@ -245,80 +249,9 @@ class _DetailedTaskState extends State<DetailedTask>
       ),
     );
   }
-
-  void editTask(BuildContext context) {
-    // final TextEditingController taskNameController =
-    //     TextEditingController(text: widget.taskTitle);
-    // final TextEditingController taskDescriptionController =
-    //     TextEditingController(text: widget.taskDesc);
-    // final RxList<String> selectedUsers = widget.assignees!.obs;
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Edit Task'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  // controller: taskNameController,
-                  decoration: InputDecoration(labelText: 'Task name'),
-                ),
-                TextField(
-                  // controller: taskDescriptionController,
-                  decoration: InputDecoration(labelText: 'Task description'),
-                  maxLines: 4,
-                ),
-                SizedBox(height: 10),
-                Text('User assignments'),
-                Wrap(
-                  spacing: 10,
-                  children: [
-                    // for (var user in _taskController.allEmployees)
-                    //   ChoiceChip(
-                    //     label: Text(user.name),
-                    //     selected: selectedUsers.contains(user.name),
-                    //     onSelected: (selected) {
-                    //       if (selected) {
-                    //         selectedUsers.add(user.name);
-                    //       } else {
-                    //         selectedUsers.remove(user.name);
-                    //       }
-                    //     },
-                    //   ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                // Perform update operation here
-                // _taskController.updateTask(
-                //   taskId,
-                //   taskNameController.text,
-                //   taskDescriptionController.text,
-                //   selectedUsers.toList(),
-                // );
-                Navigator.of(context).pop();
-              },
-              child: Text('Save'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }
 
-// ignore: must_be_immutable
+// TaskDetails widget
 class TaskDetails extends StatelessWidget {
   TaskDetails({
     Key? key,

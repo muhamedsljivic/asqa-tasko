@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
@@ -50,7 +51,6 @@ class Comments extends StatelessWidget {
   }
 }
 
-// ignore: must_be_immutable
 class CommentsCards extends StatelessWidget {
   CommentsCards({
     Key? key,
@@ -142,7 +142,6 @@ class CommentsCards extends StatelessWidget {
                       text: '$comment',
                       size: 12,
                     ),
-                    // Uklonjeno područje za odgovore
                   ],
                 ),
               ),

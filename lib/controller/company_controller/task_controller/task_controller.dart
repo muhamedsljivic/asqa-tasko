@@ -188,7 +188,7 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
-   Future<void> fetchComments(int taskId) async {
+  Future<void> fetchComments(int taskId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
@@ -250,7 +250,7 @@ class TaskController extends GetxController {
       // Dodavanje novog komentara u task
       int index = tasks.indexWhere((task) => task.taskID == taskId);
       if (index != -1) {
-        tasks[index].addComment(newComment);
+        tasks[index].addComment(newComment);  // Pozivanje nove metode
         update(); // Ažuriranje stanja
         Get.snackbar('Success', 'Comment added successfully');
       }
@@ -258,7 +258,6 @@ class TaskController extends GetxController {
       Get.snackbar('Error', 'Failed to add comment');
     }
   }
-
   Future<void> fetchTaskDetails(int taskId) async {
     isLoading.value = true;
     SharedPreferences prefs = await SharedPreferences.getInstance();
