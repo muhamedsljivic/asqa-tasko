@@ -1,3 +1,4 @@
+import 'dart:io'; // For platform detection
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/config/routes/routes.dart';
@@ -9,22 +10,34 @@ import 'package:task_management_app/controller/login_controller/login_controller
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 void main() async {
-  Get.put(ChatHeadController());
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+
+  if (Platform.isAndroid || Platform.isIOS) {
+    MobileAds.instance.initialize();
+  }
+
+  Get.put(ChatHeadController());
   Get.put(ProjectController());
   Get.put(LoginController());
 
-  // Check if token exists in SharedPreferences
   SharedPreferences prefs = await SharedPreferences.getInstance();
+
+  bool isFirstRun = prefs.getBool('isFirstRun') ?? true;
+
+  if (isFirstRun) {
+    await prefs.remove('token');
+    await prefs.setBool('isFirstRun', false);
+  }
+
   String? token = prefs.getString('token');
+  print("Token $token");
 
   runApp(GetMaterialApp(
     debugShowMaterialGrid: false,
     debugShowCheckedModeBanner: false,
     title: 'Tasko',
     theme: lightTheme,
-    initialRoute: token != null ? AppLinks.bottomNavBar : AppLinks.login,
+    initialRoute: token != null ? AppLinks.bottomNavBar : AppLinks.splashScreen,
     getPages: AppRoutes.pages,
     themeMode: ThemeMode.light,
     defaultTransition: Transition.fadeIn,

@@ -16,14 +16,6 @@ class ChatHeadController extends GetxController {
     fetchUsers();
   }
 
-  void fetchAllUsers() {
-    // Fetch all users logic
-  }
-
-  void fetchProjectUsers() {
-    // Fetch only users assigned to projects logic
-  }
-
   void toggleUserSelection(int userId) {
     if (selectedUserIds.contains(userId)) {
       selectedUserIds.remove(userId);
@@ -43,6 +35,8 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
+
+      print(response.statusCode);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
@@ -64,7 +58,7 @@ class ChatHeadController extends GetxController {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching users');
+      print(error);
     }
   }
 
@@ -138,8 +132,7 @@ class ChatHeadController extends GetxController {
         var responseData = json.decode(response.body)['data'];
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
           return ChatHeadModel(
-            profileImage:
-                user['profile_picture'] ?? 'assets/images/dummy_chat/amer.jpg',
+            profileImage: user['profile_picture'] ?? 'assets/images/user.png',
             name: user['name'] ?? '',
             lastName: user['last_name'] ?? '',
             userID: user['id'],

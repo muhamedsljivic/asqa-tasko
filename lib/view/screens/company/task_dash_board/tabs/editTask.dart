@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/model/task_model/task_model.dart';
 
 class EditTaskScreen extends StatefulWidget {
   final int taskId;
-  final String? taskTitle;
-  final String? taskDesc;
-  final List<String>? assignees;
+  final int projectId;
 
   EditTaskScreen({
     Key? key,
     required this.taskId,
-    this.taskTitle,
-    this.taskDesc,
-    this.assignees,
-    required taskStatus,
+    required this.projectId,
   }) : super(key: key);
 
   @override
@@ -23,16 +20,19 @@ class EditTaskScreen extends StatefulWidget {
 
 class _EditTaskScreenState extends State<EditTaskScreen> {
   final TaskController _taskController = Get.put(TaskController());
+  final ProjectController _projectController = Get.put(ProjectController());
   final TextEditingController _taskTitleController = TextEditingController();
   final TextEditingController _taskDescController = TextEditingController();
-  final List<String> _selectedAssignees = [];
+  int? _selectedAssigneeId;
 
   @override
   void initState() {
     super.initState();
-    _taskTitleController.text = widget.taskTitle ?? '';
-    _taskDescController.text = widget.taskDesc ?? '';
-    _selectedAssignees.addAll(widget.assignees ?? []);
+    fetchData();
+  }
+
+  void fetchData() async {
+    await _projectController.fetchProject(widget.projectId);
   }
 
   @override
@@ -50,51 +50,132 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: _taskTitleController,
-              decoration: InputDecoration(labelText: 'Task Title'),
-            ),
-            TextField(
-              controller: _taskDescController,
-              decoration: InputDecoration(labelText: 'Task Description'),
-              maxLines: 4,
-            ),
-            SizedBox(height: 10),
-            Text('Assignees'),
-            Wrap(
-              spacing: 10,
-              children: _taskController.allEmployees.map((user) {
-                return ChoiceChip(
-                  label: Text(user.name),
-                  selected: _selectedAssignees.contains(user.name),
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        _selectedAssignees.add(user.name);
-                      } else {
-                        _selectedAssignees.remove(user.name);
-                      }
-                    });
+        child: Obx(() {
+          if (_taskController.isLoading.value) {
+            return Center(child: CircularProgressIndicator());
+          } else {
+            TaskModel? task = _taskController.tasks
+                .firstWhereOrNull((task) => task.taskID == widget.taskId);
+            if (task == null) {
+              return Center(child: Text('Task not found.'));
+            }
+            _taskTitleController.text = task.name;
+            _taskDescController.text = task.description;
+
+            return ListView(
+              children: [
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Task Details',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        TextField(
+                          controller: _taskTitleController,
+                          decoration: InputDecoration(
+                            labelText: 'Task Title',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        TextField(
+                          controller: _taskDescController,
+                          decoration: InputDecoration(
+                            labelText: 'Task Description',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          maxLines: 4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16),
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Assignees',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        DropdownButton<int>(
+                          isExpanded: true,
+                          value: _selectedAssigneeId,
+                          items: _projectController.assignees.map((user) {
+                            return DropdownMenuItem<int>(
+                              value: user.id,
+                              child: Text(user.name),
+                            );
+                          }).toList(),
+                          onChanged: (int? userId) {
+                            setState(() {
+                              _selectedAssigneeId = userId;
+                            });
+                          },
+                          hint: Text('Select Assignee'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    // Find the selected user from _projectController.assignees
+                    User? selectedUser = _projectController.assignees
+                        .firstWhereOrNull(
+                            (user) => user.id == _selectedAssigneeId);
+                    print(_selectedAssigneeId);
+
+                    if (selectedUser != null) {
+                      _taskController.updateTask(
+                        widget.taskId,
+                        _taskTitleController.text,
+                        _taskDescController.text,
+                        assigneeId: _selectedAssigneeId,
+                      );
+                    }
+                    Navigator.of(context).pop();
                   },
-                );
-              }).toList(),
-            ),
-            Spacer(),
-            ElevatedButton(
-              onPressed: () {
-                _taskController.updateTask(
-                  widget.taskId,
-                  _taskTitleController.text,
-                  _taskDescController.text,
-                );
-                Navigator.of(context).pop();
-              },
-              child: Text('Save'),
-            ),
-          ],
-        ),
+                  child: Text('Save'),
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+        }),
       ),
     );
   }

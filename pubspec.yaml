@@ -23,9 +23,14 @@ dependencies:
   percent_indicator: ^4.2.3
   sliver_tools: ^0.2.12
   shared_preferences: ^2.2.3
+  google_mobile_ads: ^2.4.0
   http: ^1.2.1
-  google_mobile_ads: ^5.1.0
-  flutter_quill: 8.4.3
+  flutter_launcher_icons: "^0.13.1"
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/tasko_logo.png"
 
 dev_dependencies:
   flutter_test:

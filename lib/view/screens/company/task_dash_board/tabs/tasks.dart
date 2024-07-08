@@ -78,7 +78,8 @@ class _TasksState extends State<Tasks> {
                             data.taskID,
                             data.comments,
                             data.description,
-                            data.status);
+                            data.status,
+                            widget.projectId!);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -92,8 +93,14 @@ class _TasksState extends State<Tasks> {
     );
   }
 
-  Widget tasksTiles(String taskName, bool isSelected, int taskID,
-      List<CommentModel> comments, String taskDesc, String taskStatus) {
+  Widget tasksTiles(
+      String taskName,
+      bool isSelected,
+      int taskID,
+      List<CommentModel> comments,
+      String taskDesc,
+      String taskStatus,
+      int projectID) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -102,6 +109,7 @@ class _TasksState extends State<Tasks> {
             Get.to(() => DetailedTask(
                   taskTitle: taskName,
                   id: taskID,
+                  projectID: projectID,
                   taskDesc: taskDesc,
                   urgentTask: true,
                   comments: comments,

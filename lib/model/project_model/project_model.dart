@@ -1,3 +1,4 @@
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 
 class ProjectModel {
@@ -5,7 +6,7 @@ class ProjectModel {
   final String projectName;
   final String projectDesc;
   final String? statuses;
-  final List<UserModel> assignees;
+  final List<User> assignees;
   final double indicatorProgress;
   final bool? isPublic;
   final DateTime? createdAt;
@@ -30,10 +31,10 @@ class ProjectModel {
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
-    List<UserModel> assignees = [];
+    List<User> assignees = [];
     if (json['assignee_to'] != null && json['assignee_to'] is List) {
       for (var assignee in json['assignee_to']) {
-        assignees.add(UserModel.fromJson(assignee));
+        assignees.add(User.fromJson(assignee));
       }
     }
 

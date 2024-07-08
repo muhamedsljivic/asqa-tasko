@@ -1,3 +1,5 @@
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
+
 class TaskModel {
   TaskModel({
     required this.name,
@@ -7,7 +9,7 @@ class TaskModel {
     required this.status,
     this.dueDate,
     this.priority,
-    this.assigneeName,
+    this.assignee,
     this.projectTitle,
     this.urgentProject = false,
     this.timeLeft,
@@ -24,7 +26,7 @@ class TaskModel {
   DateTime? dueDate;
   String status;
   String? priority;
-  String? assigneeName;
+  User? assignee;
   String? projectTitle;
   String? timeLeft;
   int? personsWorking;
@@ -34,16 +36,17 @@ class TaskModel {
   List<CommentModel> comments;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
+    print('Parsing TaskModel from JSON: $json');
     return TaskModel(
       name: json['name'],
       description: json['description'],
       dueDate:
           json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
-      status: json['status'] == null ? "No status" : json['status'],
+      status: json['status'] ?? 'No status',
       priority: json['priority'],
-      assigneeName: json['assignee_to'] != null
-          ? json['assignee_to']['name']
-          : 'Unassigned',
+      assignee: json['assignee_to'] != null
+          ? User.fromJson(json['assignee_to'])
+          : null,
       projectTitle: json['project_title'] ?? '',
       urgentProject: json['urgent_project'] ?? false,
       timeLeft: json['time_left'] ?? '',
@@ -52,9 +55,11 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
-      comments: (json['comments'] as List)
-          .map((commentJson) => CommentModel.fromJson(commentJson))
-          .toList(),
+      comments: json['comments'] != null
+          ? (json['comments'] as List)
+              .map((commentJson) => CommentModel.fromJson(commentJson))
+              .toList()
+          : [],
     );
   }
 }
@@ -62,7 +67,7 @@ class TaskModel {
 class CommentModel {
   int id;
   String content;
-  UserModel? user;
+  User? user;
   DateTime createdAt;
 
   CommentModel({
@@ -76,32 +81,13 @@ class CommentModel {
     return CommentModel(
       id: json['id'],
       content: json['content'],
-      user: json['userid'] != null ? UserModel.fromJson(json['userid']) : null,
+      user: json['userid'] != null ? User.fromJson(json['userid']) : null,
       createdAt: DateTime.parse(json['created_at']),
     );
   }
+
   @override
   String toString() {
     return 'Comment(id: $id, content: $content, user: ${user?.toString() ?? 'null'}, createdAt: $createdAt)';
-  }
-}
-
-class UserModel {
-  int id;
-  String name;
-  String email;
-
-  UserModel({
-    required this.id,
-    required this.name,
-    required this.email,
-  });
-
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
-      id: json['id'],
-      name: json['name'],
-      email: json['email'],
-    );
   }
 }

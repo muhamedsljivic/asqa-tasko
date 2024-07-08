@@ -8,6 +8,7 @@ class ChatHeadModel {
   final bool? online;
   final bool? unreadMsg;
   String? connectionStatus;
+  final String? email; // Dodano
 
   ChatHeadModel({
     required this.userID,
@@ -19,6 +20,7 @@ class ChatHeadModel {
     this.online,
     this.unreadMsg,
     this.connectionStatus,
+    this.email, // Dodano
   });
 
   ChatHeadModel copyWith({
@@ -31,6 +33,7 @@ class ChatHeadModel {
     bool? online,
     bool? unreadMsg,
     String? connectionStatus,
+    String? email, // Dodano
   }) {
     return ChatHeadModel(
       userID: userID ?? this.userID,
@@ -42,6 +45,7 @@ class ChatHeadModel {
       online: online ?? this.online,
       unreadMsg: unreadMsg ?? this.unreadMsg,
       connectionStatus: connectionStatus ?? this.connectionStatus,
+      email: email ?? this.email, // Dodano
     );
   }
 
@@ -56,6 +60,7 @@ class ChatHeadModel {
       online: json['online'],
       unreadMsg: json['unreadMsg'],
       connectionStatus: json['connectionStatus'],
+      email: json['email'], // Dodano
     );
   }
 }

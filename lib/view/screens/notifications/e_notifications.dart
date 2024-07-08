@@ -20,7 +20,7 @@ class ENotifications extends StatelessWidget {
             return controller.isLoading.value
                 ? Center(child: CircularProgressIndicator())
                 : controller.notifications.isEmpty
-                    ? Center(child: Text('There are no notifications'))
+                    ? Center(child: Text('No notifications'))
                     : ListView.builder(
                         shrinkWrap: true,
                         padding: const EdgeInsets.only(

@@ -5,7 +5,6 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/screens/user/sign_up/sign_up.dart';
 import 'package:task_management_app/view/screens/user/forgot_password/reset.dart';
-import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
@@ -41,7 +40,7 @@ class _LoginState extends State<Login> {
         return Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
-            leading: backButton(),
+            leading: SizedBox(),
             centerTitle: true,
             title: Image.asset(
               'assets/images/tasko_logo.png',
@@ -111,71 +110,65 @@ class _LoginState extends State<Login> {
 
   Widget _login(LoginController controller) {
     return Center(
-      child: Column(
+      child: ListView(
+        shrinkWrap: true,
+        padding: DEFAULT_PADDING,
+        physics: const BouncingScrollPhysics(),
         children: [
-          Expanded(
-            child: ListView(
-              shrinkWrap: true,
-              padding: DEFAULT_PADDING,
-              physics: const BouncingScrollPhysics(),
-              children: [
-                MyTextField(
-                  controller: controller.emailController,
-                  labelText: 'Email',
-                  hintText: 'example@gmail.com',
-                ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: _isPasswordVisible,
-                  builder: (context, isPasswordVisible, child) {
-                    return MyTextField(
-                      controller: controller.passwordController,
-                      labelText: 'Password',
-                      hintText: '**********',
-                      obSecure:
-                          !isPasswordVisible, // Use ValueNotifier value for visibility
-                      bottomPadding: 0.0,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          isPasswordVisible
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                        ),
-                        onPressed: () {
-                          _isPasswordVisible.value = !isPasswordVisible;
-                        },
-                      ),
-                    );
-                  },
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Get.to(() => const ForgotPasswordScreen());
-                  },
-                  child: MyText(
-                    paddingTop: 15.71,
-                    text: 'Forgot password?',
-                    size: 13.03,
-                    color: kSecondaryColor,
-                    paddingBottom: 38.9,
-                    align: TextAlign.end,
+          MyTextField(
+            controller: controller.emailController,
+            labelText: 'Email',
+            hintText: 'example@gmail.com',
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: _isPasswordVisible,
+            builder: (context, isPasswordVisible, child) {
+              return MyTextField(
+                controller: controller.passwordController,
+                labelText: 'Password',
+                hintText: '**********',
+                obSecure:
+                    !isPasswordVisible, // Use ValueNotifier value for visibility
+                bottomPadding: 0.0,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                   ),
+                  onPressed: () {
+                    _isPasswordVisible.value = !isPasswordVisible;
+                  },
                 ),
-                Obx(() {
-                  return controller.isLoading.value
-                      ? const Center(child: CircularProgressIndicator())
-                      : MyButton(
-                          text: 'Sign in',
-                          onPressed: () => {controller.login()},
-                        );
-                }),
-              ],
+              );
+            },
+          ),
+          GestureDetector(
+            onTap: () {
+              Get.to(() =>
+                  const ForgotPasswordScreen()); // Navigation to reset screen
+            },
+            child: MyText(
+              paddingTop: 15.71,
+              text: 'Forgot password?',
+              size: 13.03,
+              color: kSecondaryColor,
+              paddingBottom: 38.9,
+              align: TextAlign.end,
             ),
+          ),
+          Obx(() {
+            return controller.isLoading.value
+                ? const Center(child: CircularProgressIndicator())
+                : MyButton(
+                    text: 'Sign in',
+                    onPressed: () => {controller.login()},
+                  );
+          }),
+          SizedBox(
+            height: 50,
           ),
           Image.asset(
             "assets/images/login_photo.png",
             height: 250,
-            fit: BoxFit.cover, // Adjust fit as needed
-            alignment: Alignment.bottomCenter,
           ),
         ],
       ),

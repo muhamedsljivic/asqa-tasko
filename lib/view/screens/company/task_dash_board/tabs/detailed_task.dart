@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
+import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -10,12 +11,15 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
+import 'package:task_management_app/view/widget/claim_reward.dart';
 
 // ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
   DetailedTask({
     Key? key,
     this.id,
+    this.projectID,
     this.taskTitle,
     this.taskDesc,
     this.taskStatus,
@@ -25,6 +29,7 @@ class DetailedTask extends StatefulWidget {
   }) : super(key: key);
 
   int? id;
+  int? projectID;
   String? taskTitle;
   String? taskDesc;
   String? taskStatus;
@@ -42,6 +47,7 @@ class _DetailedTaskState extends State<DetailedTask>
   final TaskController _taskController = Get.put(TaskController());
   final TextEditingController _commentController =
       TextEditingController(); // Kontroler za unos komentara
+  final LoginController loginController = Get.find<LoginController>();
 
   @override
   void initState() {
@@ -90,12 +96,8 @@ class _DetailedTaskState extends State<DetailedTask>
                                 Future.delayed(
                                   const Duration(),
                                   () => Get.to(() => EditTaskScreen(
-                                        taskId: taskId,
-                                        taskTitle: widget.taskTitle,
-                                        taskStatus: widget.taskStatus,
-                                        taskDesc: widget.taskDesc,
-                                        assignees: widget.assignees,
-                                      )),
+                                      taskId: taskId,
+                                      projectId: widget.projectID!)),
                                 );
                               },
                               child: MyText(
@@ -122,7 +124,7 @@ class _DetailedTaskState extends State<DetailedTask>
                                         TextButton(
                                           onPressed: () {
                                             _taskController.deleteTask(taskId);
-                                            Navigator.of(context).pop();
+                                            Get.to(() => BottomNavBar());
                                           },
                                           child: Text('Yes'),
                                         ),
@@ -161,9 +163,9 @@ class _DetailedTaskState extends State<DetailedTask>
                           urgentTask: widget.urgentTask,
                           taskStatus: widget.taskStatus,
                           persons: const [
-                            'assets/images/dummy_chat/ademir.jpg',
-                            'assets/images/dummy_chat/halil.jpg',
-                            'assets/images/dummy_chat/amer.jpg',
+                            'assets/images/user.png',
+                            'assets/images/user.png',
+                            'assets/images/user.png',
                           ],
                           description: widget.taskDesc,
                           timeLeft: '4 d, 56 m, 45 s',
@@ -224,9 +226,13 @@ class _DetailedTaskState extends State<DetailedTask>
                       IconButton(
                         icon: Icon(Icons.send, color: kSecondaryColor),
                         onPressed: () {
-                          _taskController.addComment(
-                              taskId, _commentController.text);
-                          _commentController.clear();
+                          if (loginController.userCredits.value < 50) {
+                            showClaimReward(context);
+                          } else {
+                            _taskController.addComment(
+                                taskId, _commentController.text);
+                            _commentController.clear();
+                          }
                         },
                       ),
                     ],

@@ -11,6 +11,7 @@ class AddProjectDropdownField extends StatelessWidget {
     required this.labelText,
     required this.items,
     required this.onChanged,
+    ProjectModel? selectedItem,
   });
 
   @override

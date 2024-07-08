@@ -10,10 +10,10 @@ import 'package:task_management_app/model/project_model/project_model.dart';
 class ProjectController extends GetxController {
   var projectNameController = TextEditingController();
   var projectDescriptionController = TextEditingController();
-  var projectStatusController = TextEditingController();
+  var selectedStatus = RxString(''); // Using RxString for reactive updates
   var projects = <ProjectModel>[].obs;
   var isLoading = false.obs;
-  var assignees = <User>[].obs; // Add this line to store assignees
+  var assignees = <User>[].obs; // Store assignees
   Timer? _timer;
 
   @override
@@ -59,7 +59,7 @@ class ProjectController extends GetxController {
 
         projectNameController.text = projectData['project_name'];
         projectDescriptionController.text = projectData['project_desc'];
-        projectStatusController.text = projectData['statuses'];
+        selectedStatus.value = projectData['statuses'];
 
         // Handle assignees
         if (projectData['assignee_to'] != null) {
@@ -67,6 +67,7 @@ class ProjectController extends GetxController {
               .map((assignee) => User.fromJson(assignee))
               .toList());
         }
+        print(assignees);
       } else {
         print(
             'Error: Failed to fetch project with status code ${response.statusCode}');
@@ -119,12 +120,11 @@ class ProjectController extends GetxController {
     } catch (e) {
       print('Error: $e');
     } finally {
-      // Ensure isLoading is set to false when the operation completes
       isLoading.value = false;
     }
   }
 
-  Future<void> addProject(
+  Future<bool> addProject(
       String name, String description, List<int> assignee_to) async {
     try {
       isLoading.value = true;
@@ -142,6 +142,7 @@ class ProjectController extends GetxController {
         body: json.encode({
           "project_name": name,
           "project_desc": description,
+          "statuses": "starting",
           "assignee_to": assignee_to,
         }),
       );
@@ -167,23 +168,26 @@ class ProjectController extends GetxController {
 
           projects.add(project);
           fetchProjects();
+          return true;
         } else {
           print('Error: Invalid response data');
+          return false;
         }
       } else {
         Get.snackbar('Error', 'Failed to add project');
+        return false;
       }
-
-      isLoading.value = false;
     } catch (error) {
       print('Error adding project: $error');
       Get.snackbar('Error', 'Failed to add project');
+      return false;
+    } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> updateProject(
-      int projectID, String name, String description) async {
+  Future<void> updateProject(int projectID, String name, String description,
+      String status, List<int> assignee_to) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
@@ -202,10 +206,13 @@ class ProjectController extends GetxController {
         body: json.encode({
           'project_name': name,
           'project_desc': description,
+          'statuses': "starting",
+          'assignee_to':
+              assignees.map((user) => user.id).toList(), // Update assignees
         }),
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 202) {
         print('Project updated successfully');
         fetchProjects(); // Refresh the project list after updating
       } else {
@@ -242,7 +249,23 @@ class ProjectController extends GetxController {
     isLoading.value = false;
   }
 
+  String getReadableStatus(String status) {
+    switch (status) {
+      case 'new':
+      case 'starting':
+        return 'Starting';
+      case 'in_progress':
+        return 'In Progress';
+      case 'completed':
+        return 'Completed';
+      default:
+        return status;
+    }
+  }
+
   List<ProjectModel> get getProjects => projects.toList();
+
+  List<User> get assignedUsers => assignees; // Getter for assigned users
 }
 
 class User {

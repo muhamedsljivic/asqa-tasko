@@ -93,7 +93,9 @@ class ChatScreen extends StatelessWidget {
                   );
                 },
               ),
-              SendField(hintText: 'type here...'),
+              SendField(
+                hintText: 'type here...',
+              ),
             ],
           ),
         );

@@ -5,58 +5,68 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/view/screens/advertisement/ad_mob_service.dart';
 
-void showClaimReward(BuildContext context) {
-  final LoginController loginController = Get.find<LoginController>();
-  RewardedAd? _rewardedAd;
+class RewardDialogController extends GetxController {
+  RewardedAd? rewardedAd;
+  bool isLoading = false;
 
-  void _createRewardedAd() {
+  void createRewardedAd() {
+    isLoading = true;
+    update();
     RewardedAd.load(
       adUnitId: AdMobService.rewardedAdUnitId!,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          _rewardedAd = ad;
+          rewardedAd = ad;
+          isLoading = false;
+          update();
         },
         onAdFailedToLoad: (LoadAdError error) {
-          _rewardedAd = null;
+          rewardedAd = null;
+          isLoading = false;
+          update();
+          // Get.snackbar('Error', 'Failed to load ad: ${error.message}');
         },
       ),
     );
   }
 
-  void _showRewardedAd() {
-    if (_rewardedAd != null) {
-      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+  void showRewardedAd() {
+    if (rewardedAd != null) {
+      rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
         onAdShowedFullScreenContent: (ad) {},
         onAdDismissedFullScreenContent: (ad) {
           ad.dispose();
-          _createRewardedAd();
+          createRewardedAd();
         },
         onAdFailedToShowFullScreenContent: (ad, error) {
           ad.dispose();
-          _createRewardedAd();
+          createRewardedAd();
         },
       );
 
-      _rewardedAd!.setImmersiveMode(true);
-      _rewardedAd!.show(
+      rewardedAd!.setImmersiveMode(true);
+      rewardedAd!.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-          loginController.userCredits.value += 30;
-          Get.snackbar('Success', 'You have earned 30 credits!');
+          Get.find<LoginController>().userCredits.value += 50;
+          Get.snackbar('Success', 'You have earned 50 credits!');
         },
       );
-      _rewardedAd = null;
+      rewardedAd = null;
     } else {
-      Get.snackbar('Error', 'Ad is not loaded yet');
+      // Get.snackbar('Error', 'Ad is not loaded yet');
     }
   }
+}
 
-  _createRewardedAd();
+void showClaimReward(BuildContext context) {
+  final rewardController = Get.put(RewardDialogController());
 
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
+  rewardController.createRewardedAd();
+
+  Get.dialog(
+    GetBuilder<RewardDialogController>(
+      builder: (controller) => Dialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.0),
         ),
@@ -71,7 +81,7 @@ void showClaimReward(BuildContext context) {
               ),
               SizedBox(height: 20),
               Text(
-                'Low credit balance',
+                'Low credit balance?',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -79,7 +89,7 @@ void showClaimReward(BuildContext context) {
               ),
               SizedBox(height: 10),
               Text(
-                'Your credit has been depleted. If you want to earn an additional 30 coins, click the button below.',
+                'If you want to earn an additional 50 coins, click the button below.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -87,16 +97,37 @@ void showClaimReward(BuildContext context) {
               ),
               SizedBox(height: 20),
               ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  _showRewardedAd();
-                },
-                child: Text('Claim Reward'),
+                onPressed: controller.isLoading
+                    ? null
+                    : () {
+                        Get.back();
+                        rewardController.showRewardedAd();
+                      },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (controller.isLoading)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Text('Claim Reward'),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
 }

@@ -31,7 +31,7 @@ class _EHomeState extends State<EHome> {
             .where((project) => project.statuses == 'starting')
             .length;
         final int runningTasksCount = controller.projects
-            .where((project) => project.statuses == 'running')
+            .where((project) => project.statuses == 'in_progress')
             .length;
         final int completedTasksCount = controller.projects
             .where((project) => project.statuses == 'completed')
@@ -57,7 +57,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Starting',
-                      '$startingTasksCount projects',
+                      '$startingTasksCount',
                       kBlueColor,
                       () => Get.to(() => const StartingTasks()),
                     ),
@@ -67,8 +67,8 @@ class _EHomeState extends State<EHome> {
                   ),
                   Expanded(
                     child: dashBoardTiles(
-                      'Running',
-                      '$runningTasksCount projects',
+                      'In Progress',
+                      '$runningTasksCount',
                       kYellowColor,
                       () => Get.to(() => const RunningTasks()),
                     ),
@@ -83,7 +83,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Completed',
-                      '$completedTasksCount projects',
+                      '$completedTasksCount',
                       kGreenColor,
                       () => Get.to(() => const CompletedTasks()),
                     ),
@@ -94,7 +94,7 @@ class _EHomeState extends State<EHome> {
                   Expanded(
                     child: dashBoardTiles(
                       'Create',
-                      'New project',
+                      'New',
                       kRedColor,
                       () => Get.to(() => AddProject()),
                     ),

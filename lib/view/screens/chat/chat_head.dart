@@ -48,6 +48,7 @@ class ChatHead extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       var data = controller.searchResults[index];
+                      print(data);
                       return ChatHeadTiles(
                         name: data.name,
                         lastName: data.lastName,
@@ -215,7 +216,7 @@ class ChatHeadTiles extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       personProfileImage(
-                          profileImage ?? 'assets/images/dummy_chat/amer.jpg',
+                          profileImage ?? 'assets/images/user.png',
                           online ?? false),
                     ],
                   ),

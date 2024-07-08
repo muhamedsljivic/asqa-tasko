@@ -1,21 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+// ignore: must_be_immutable
 class SendField extends StatelessWidget {
-  final String? hintText;
-  final TextEditingController? sendFieldController;
-  final VoidCallback? onSendPressed;
-  final int? taskId;
-
-  const SendField({
+  SendField({
     Key? key,
-    this.taskId,
     this.hintText,
     this.sendFieldController,
-    this.onSendPressed,
   }) : super(key: key);
+
+  String? hintText;
+  TextEditingController? sendFieldController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -62,17 +59,14 @@ class SendField extends StatelessWidget {
                 ),
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 15),
-                  suffixIcon: GestureDetector(
-                    onTap: onSendPressed,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          kSendButton,
-                          height: 18,
-                        ),
-                      ],
-                    ),
+                  suffixIcon: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        kSendButton,
+                        height: 18,
+                      ),
+                    ],
                   ),
                   hintText: hintText,
                   filled: true,
