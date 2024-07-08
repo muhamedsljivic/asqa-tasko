@@ -188,10 +188,42 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
+   Future<void> fetchComments(int taskId) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+        var comments = (responseData as List)
+            .map((json) => CommentModel.fromJson(json))
+            .toList();
+
+        int index = tasks.indexWhere((task) => task.taskID == taskId);
+        if (index != -1) {
+          tasks[index].comments = comments;
+          update();
+        }
+      } else {
+        Get.snackbar('Error', 'Failed to load comments');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load comments');
+    }
+  }
+
   Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-    String? userId = prefs.getString('user_id'); // Dohvatamo user_id iz SharedPreferences
+    String? userId = prefs.getString('user_id');
 
     if (userId == null) {
       Get.snackbar('Error', 'User not logged in');
@@ -214,10 +246,14 @@ class TaskController extends GetxController {
     if (response.statusCode == 201) {
       var responseData = json.decode(response.body);
       var newComment = CommentModel.fromJson(responseData['data']);
-      tasks.firstWhere((task) => task.taskID == taskId).comments.add(newComment);
-      update();
-      fetchTasks(projectsId); // Dodano osvježavanje liste zadataka
-      Get.snackbar('Success', 'Comment added successfully');
+
+      // Dodavanje novog komentara u task
+      int index = tasks.indexWhere((task) => task.taskID == taskId);
+      if (index != -1) {
+        tasks[index].addComment(newComment);
+        update(); // Ažuriranje stanja
+        Get.snackbar('Success', 'Comment added successfully');
+      }
     } else {
       Get.snackbar('Error', 'Failed to add comment');
     }
