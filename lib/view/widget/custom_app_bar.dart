@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 // import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
+import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'back_button.dart';
 
@@ -101,6 +102,10 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
   //   }
   // }
 
+  void handleTap() {
+    showClaimReward(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppBar(
@@ -109,24 +114,26 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/images/hc_icon.png',
-            height: 25,
+          GestureDetector(
+            onTap: handleTap,
+            child: Image.asset(
+              'assets/images/hc_icon.png',
+              height: 25,
+            ),
           ),
-          SizedBox(width: 5),
-          Obx(() => Text(
-                '${loginController.userCredits.value.toStringAsFixed(0)}',
-                style: TextStyle(
-                  color: kSecondaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-                overflow: TextOverflow.ellipsis,
-              )),
-          // ElevatedButton(
-          //   onPressed: _showRewardedAd,
-          //   child: Text("Watch video"),
-          // ),
+          GestureDetector(onTap: handleTap, child: SizedBox(width: 5)),
+          GestureDetector(
+            onTap: handleTap,
+            child: Obx(() => Text(
+                  '${loginController.userCredits.value.toStringAsFixed(0)}',
+                  style: TextStyle(
+                    color: kSecondaryColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                )),
+          ),
         ],
       ),
     );

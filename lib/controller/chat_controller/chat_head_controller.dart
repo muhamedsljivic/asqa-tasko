@@ -58,7 +58,7 @@ class ChatHeadController extends GetxController {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching users');
+      print(error);
     }
   }
 
@@ -132,8 +132,7 @@ class ChatHeadController extends GetxController {
         var responseData = json.decode(response.body)['data'];
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
           return ChatHeadModel(
-            profileImage:
-                user['profile_picture'] ?? 'assets/images/user.png',
+            profileImage: user['profile_picture'] ?? 'assets/images/user.png',
             name: user['name'] ?? '',
             lastName: user['last_name'] ?? '',
             userID: user['id'],

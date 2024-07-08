@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/screens/launch/splash_screen.dart';
 import 'package:task_management_app/view/screens/user/sign_up/sign_up.dart';
 import 'package:task_management_app/view/screens/user/forgot_password/reset.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
@@ -41,7 +42,7 @@ class _LoginState extends State<Login> {
         return Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
-            leading: backButton(),
+            leading: SizedBox(),
             centerTitle: true,
             title: Image.asset(
               'assets/images/tasko_logo.png',

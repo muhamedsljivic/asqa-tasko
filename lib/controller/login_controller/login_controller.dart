@@ -35,6 +35,9 @@ class LoginController extends GetxController {
       await projectController.fetchProjects();
       // Navigate to main application screen
       Get.off(() => BottomNavBar());
+    } else {
+      // Navigate to login screen if no token is found
+      Get.off(() => Login());
     }
   }
 
@@ -66,7 +69,7 @@ class LoginController extends GetxController {
       await projectController.fetchProjects();
 
       print(token);
-      // Preusmjeravanje na BottomNavBar nakon uspješne prijave
+      // Navigate to BottomNavBar after successful login
       Get.off(
         () => BottomNavBar(),
       );
@@ -88,7 +91,7 @@ class LoginController extends GetxController {
     userCredits.value = 0.0;
 
     // Navigate back to the login screen
-    Get.offAll(() => Login());
+    Get.to(() => Login());
   }
 
   Future<void> getUserInfo(String token, int userId) async {

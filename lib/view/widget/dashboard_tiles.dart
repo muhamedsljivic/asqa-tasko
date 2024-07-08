@@ -5,11 +5,11 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 
 Widget dashBoardTiles(
-    String title,
-    projects,
-    Color bgColor,
-    VoidCallback onTap,
-    ) {
+  String title,
+  projects,
+  Color bgColor,
+  VoidCallback onTap,
+) {
   return SizedBox(
     height: 100,
     child: Stack(
@@ -25,46 +25,50 @@ Widget dashBoardTiles(
             borderRadius: RadiusHandler.radius10,
             splashColor: kPrimaryColor.withOpacity(0.1),
             highlightColor: kPrimaryColor.withOpacity(0.1),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  MyText(
-                    text: title,
-                    size: 16,
-                    weight: FontWeight.w500,
-                    color: kPrimaryColor,
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 10,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       MyText(
-                        text: '$projects projects',
+                        text: title,
+                        size: 16,
+                        weight: FontWeight.w500,
                         color: kPrimaryColor,
                       ),
-                      Image.asset(
-                        kArrowForward,
-                        width: 25,
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        children: [
+                          MyText(
+                            text: '$projects projects',
+                            color: kPrimaryColor,
+                          ),
+                          Image.asset(
+                            kArrowForward,
+                            width: 25,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: Image.asset(
+                    kLensEffect,
+                    height: 70,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: Image.asset(
-            kLensEffect,
-            height: 70,
           ),
         ),
       ],
