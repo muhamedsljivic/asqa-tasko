@@ -12,7 +12,7 @@ import 'package:intl/intl.dart';
 // Mapa za status
 const Map<String, String> statusMap = {
   'in_progress': 'In Progress',
-  'new': 'New',
+  'starting': 'Starting',
   'completed': 'Completed',
   'blocked': 'Blocked',
   'defferred': 'Defferred',
@@ -26,6 +26,14 @@ const Map<String, String> statusMap = {
   'closed': 'Closed',
   'postponed': 'Postponed',
 };
+
+const Map<String, double> statusProgressMap = {
+  'starting': 0.0,
+  'in_progress': 0.25,
+  'completed': 1.0,
+  // Dodajte ostale statuse po potrebi
+};
+
 
 // ignore: must_be_immutable
 class TasKWidget extends StatelessWidget {
@@ -55,7 +63,7 @@ class TasKWidget extends StatelessWidget {
                 projectTitle: project.projectName,
                 projectDesc: project.projectDesc,
                 projectStatus: project.statuses,
-                urgentProject: project.statuses == 'urgent',
+                urgentProject: project.statuses == 'starting',
                 indicatorProgress: project.indicatorProgress,
                 assignees: project.assignees,
               ),
@@ -162,7 +170,7 @@ class TasKWidget extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontStyle: FontStyle.italic,
-                            color: project.statuses == 'urgent'
+                            color: project.statuses == 'in_progress'
                                 ? kRedColor
                                 : kPurpleColor,
                           ),
