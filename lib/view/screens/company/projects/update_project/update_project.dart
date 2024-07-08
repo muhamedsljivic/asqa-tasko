@@ -60,7 +60,7 @@ class _UpdateProjectState extends State<UpdateProject> {
                   return DropdownButton<String>(
                     isExpanded: true,
                     underline: SizedBox(),
-                    value: projectController.selectedStatus.value ?? 'starting',
+                    value: projectController.selectedStatus.value,
                     items: ['starting', 'in_progress', 'completed']
                         .map((status) => DropdownMenuItem(
                               value: status,

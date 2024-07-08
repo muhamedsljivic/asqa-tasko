@@ -12,7 +12,6 @@ import 'package:task_management_app/controller/project_controller/project_contro
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize ads only for mobile platforms
   if (Platform.isAndroid || Platform.isIOS) {
     MobileAds.instance.initialize();
   }

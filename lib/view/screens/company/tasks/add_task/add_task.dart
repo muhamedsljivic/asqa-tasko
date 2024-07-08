@@ -5,7 +5,6 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
-import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';

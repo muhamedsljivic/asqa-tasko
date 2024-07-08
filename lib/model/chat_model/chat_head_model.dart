@@ -38,7 +38,7 @@ class ChatHeadModel {
     return ChatHeadModel(
       userID: userID ?? this.userID,
       profileImage: profileImage ?? this.profileImage,
-      name: name ?? this.name ?? '',
+      name: name ?? this.name,
       lastName: lastName ?? this.lastName,
       msg: msg ?? this.msg,
       time: time ?? this.time,

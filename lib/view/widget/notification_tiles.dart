@@ -4,7 +4,6 @@ import 'package:task_management_app/controller/notification_controller/notificat
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/view/screens/company/task_dash_board/task_dash_board.dart';
 
 import 'my_button.dart';
 import 'my_text.dart';

@@ -14,6 +14,7 @@ import 'package:task_management_app/controller/company_controller/task_controlle
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 
+// ignore: must_be_immutable
 class DetailedTask extends StatefulWidget {
   DetailedTask({
     Key? key,
