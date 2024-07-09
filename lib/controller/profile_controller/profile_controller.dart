@@ -12,6 +12,7 @@ class ProfileController extends GetxController {
   var passwordController = TextEditingController();
   var isLoading = false.obs;
   var userCredits = 0.0.obs;
+  var id = 0.obs;
 
   @override
   void onInit() {
@@ -42,12 +43,13 @@ class ProfileController extends GetxController {
         nameController.text = responseData['data']['name'];
         lastNameController.text = responseData['data']['last_name'];
         emailController.text = responseData['data']['email'];
-        
+        print("User id ${responseData['data']['id']}");
+        id.value = responseData['data']['id'];
+
         // Print specific values
         print('Name: ${responseData['data']['name']}');
         print('Last Name: ${responseData['data']['last_name']}');
         print('Email: ${responseData['data']['email']}');
-        
       } else {
         Get.snackbar('Error', 'Failed to fetch user info');
         print('Failed to fetch user info. Status code: ${response.statusCode}');
@@ -55,6 +57,30 @@ class ProfileController extends GetxController {
       }
     } else {
       print('Token or userId is null');
+    }
+  }
+
+  Future<void> addCredits(int credits, int userID) async {
+    try {
+      isLoading.value = true;
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+
+      final response = await http.patch(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/users/${id}/credit'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          "credit": credits,
+        }),
+      );
+      print("CREDITS ${response}");
+    } catch (error) {
+      print('Error adding credits: $error');
     }
   }
 
@@ -76,7 +102,8 @@ class ProfileController extends GetxController {
           'name': nameController.text,
           'last_name': lastNameController.text,
           'email': emailController.text,
-          if (passwordController.text.isNotEmpty) 'password': passwordController.text,
+          if (passwordController.text.isNotEmpty)
+            'password': passwordController.text,
         }),
       );
 

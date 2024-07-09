@@ -71,7 +71,6 @@ class _TasksState extends State<Tasks> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         var data = controller.getTasks[index];
-                        print("Data: ${data.status}");
                         return tasksTiles(
                             data.name,
                             data.isSelected,

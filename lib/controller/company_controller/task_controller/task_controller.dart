@@ -14,6 +14,7 @@ class TaskController extends GetxController {
   var taskType = 0.obs;
   Timer? _timer;
   int? projectsId;
+  var comments = RxList<CommentModel>();
 
   final List<InviteEmployeesModel> allEmployees = [
     InviteEmployeesModel(
@@ -72,7 +73,6 @@ class TaskController extends GetxController {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-      print('Token: $token');
 
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/v1/tasks'),
@@ -82,12 +82,8 @@ class TaskController extends GetxController {
         },
       );
 
-      print('Response status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
-        print('Response data: $responseData');
 
         if (responseData['data'] is List) {
           var data = responseData['data'] as List;
@@ -96,7 +92,6 @@ class TaskController extends GetxController {
               .map((json) => TaskModel.fromJson(json))
               .where((task) => task.projectsId == projectID)
               .toList();
-          print('Number of tasks: ${tasks.length}');
         } else {
           print(
               'Error: Expected a list, but got ${responseData['data'].runtimeType}');
@@ -132,10 +127,6 @@ class TaskController extends GetxController {
         "assignee_to_id": asigneeID,
       }),
     );
-
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
-    print(token);
 
     isLoading.value = false;
 
@@ -174,9 +165,6 @@ class TaskController extends GetxController {
         'Content-Type': 'application/json',
       },
     );
-    print(token);
-    print(taskID);
-    print(response.body);
 
     if (response.statusCode == 204) {
       fetchTasks(projectsId);
@@ -192,7 +180,7 @@ class TaskController extends GetxController {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
     String? userId =
-        prefs.getString('user_id'); // Dohvatamo user_id iz SharedPreferences
+        prefs.getString('user_id'); // Get user_id from SharedPreferences
 
     if (userId == null) {
       Get.snackbar('Error', 'User not logged in');
@@ -215,14 +203,53 @@ class TaskController extends GetxController {
     if (response.statusCode == 201) {
       var responseData = json.decode(response.body);
       var newComment = CommentModel.fromJson(responseData['data']);
-      tasks
-          .firstWhere((task) => task.taskID == taskId)
-          .comments
-          .add(newComment);
+      var task = tasks.firstWhere((task) => task.taskID == taskId);
+      task.comments.add(newComment);
+      fetchComments(taskId);
       update();
       Get.snackbar('Success', 'Comment added successfully');
     } else {
       Get.snackbar('Error', 'Failed to add comment');
+    }
+  }
+
+  Future<void> fetchComments(int taskId) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+      String? userId = prefs.getString('user_id');
+
+      if (userId == null) {
+        Get.snackbar('Error', 'User not logged in');
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+
+        if (responseData is List) {
+          comments.assignAll(responseData
+              .map(
+                  (json) => CommentModel.fromJson(json as Map<String, dynamic>))
+              .toList());
+
+          print("Comments: ${comments}");
+        } else {
+          print('Unexpected response format: ${responseData['data']}');
+        }
+      } else {
+        print('Failed to fetch comments. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching comments: $e');
     }
   }
 
@@ -241,7 +268,6 @@ class TaskController extends GetxController {
 
     if (response.statusCode == 200) {
       var responseData = json.decode(response.body);
-      print('Ispis podataka: $responseData'); // Dodavanje ispisa podataka
 
       var updatedTask = TaskModel.fromJson(responseData['data']);
       int index = tasks.indexWhere((task) => task.taskID == taskId);

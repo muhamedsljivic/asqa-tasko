@@ -3,11 +3,13 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
+import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/view/screens/advertisement/ad_mob_service.dart';
 
 class RewardDialogController extends GetxController {
   RewardedAd? rewardedAd;
   bool isLoading = false;
+  bool isRewarded = false;
 
   void createRewardedAd() {
     isLoading = true;
@@ -47,9 +49,10 @@ class RewardDialogController extends GetxController {
 
       rewardedAd!.setImmersiveMode(true);
       rewardedAd!.show(
-        onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-          Get.find<LoginController>().userCredits.value += 50;
-          Get.snackbar('Success', 'You have earned 50 credits!');
+        onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
+          // Get.find<LoginController>().userCredits.value += 50;
+          // await Get.find<ProfileController>()
+          //     .addCredits(50, Get.find<LoginController>().userId.value);
         },
       );
       rewardedAd = null;

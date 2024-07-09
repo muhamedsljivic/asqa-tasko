@@ -36,7 +36,6 @@ class TaskModel {
   List<CommentModel> comments;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
-    print('Parsing TaskModel from JSON: $json');
     return TaskModel(
       name: json['name'],
       description: json['description'],

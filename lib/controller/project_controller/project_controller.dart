@@ -67,7 +67,6 @@ class ProjectController extends GetxController {
               .map((assignee) => User.fromJson(assignee))
               .toList());
         }
-        print(assignees);
       } else {
         print(
             'Error: Failed to fetch project with status code ${response.statusCode}');
@@ -213,7 +212,6 @@ class ProjectController extends GetxController {
       );
 
       if (response.statusCode == 202) {
-        print('Project updated successfully');
         fetchProjects(); // Refresh the project list after updating
       } else {
         print(

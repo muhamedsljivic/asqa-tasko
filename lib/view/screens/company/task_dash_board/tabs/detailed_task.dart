@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
-import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
+import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/editTask.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -25,7 +25,7 @@ class DetailedTask extends StatefulWidget {
     this.taskStatus,
     this.urgentTask = false,
     this.assignees,
-    required this.comments, // Dodajemo komentare kao parametar
+    required this.comments,
   }) : super(key: key);
 
   int? id;
@@ -35,7 +35,7 @@ class DetailedTask extends StatefulWidget {
   String? taskStatus;
   bool? urgentTask;
   List<String>? assignees;
-  List<CommentModel> comments; // Lista komentara
+  List<CommentModel> comments;
 
   @override
   State<DetailedTask> createState() => _DetailedTaskState();
@@ -45,8 +45,7 @@ class _DetailedTaskState extends State<DetailedTask>
     with SingleTickerProviderStateMixin {
   late int taskId;
   final TaskController _taskController = Get.put(TaskController());
-  final TextEditingController _commentController =
-      TextEditingController(); // Kontroler za unos komentara
+  final TextEditingController _commentController = TextEditingController();
   final LoginController loginController = Get.find<LoginController>();
 
   @override
@@ -55,8 +54,9 @@ class _DetailedTaskState extends State<DetailedTask>
     if (widget.id != null) {
       taskId = widget.id!;
     } else {
-      taskId = 0;
+      taskId = -1;
     }
+    _taskController.fetchComments(taskId);
   }
 
   @override
@@ -205,9 +205,46 @@ class _DetailedTaskState extends State<DetailedTask>
             body: Column(
               children: [
                 Expanded(
-                  child:
-                      Comments(comments: widget.comments), // Prikaz komentara
-                ),
+                    child: Obx(() => CustomScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          slivers: [
+                            const SliverToBoxAdapter(
+                              child: SizedBox(
+                                height: 40,
+                              ),
+                            ),
+                            _taskController.comments.isEmpty
+                                ? SliverToBoxAdapter(
+                                    child: Center(
+                                      child: MyText(
+                                        text: 'No comments',
+                                        weight: FontWeight.w500,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  )
+                                : SliverList(
+                                    delegate: SliverChildListDelegate(
+                                      _taskController.comments
+                                          .map((comment) => CommentsCards(
+                                                profileImage:
+                                                    'assets/images/user.png',
+                                                name: comment.user?.name ??
+                                                    'Unknown',
+                                                status: comment.user != null
+                                                    ? 'User'
+                                                    : 'Unassigned',
+                                                time: comment.createdAt
+                                                    .toString(),
+                                                haveMedia: false,
+                                                comment: comment.content,
+                                                haveReplies: false,
+                                              ))
+                                          .toList(),
+                                    ),
+                                  ),
+                          ],
+                        ))),
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Row(
@@ -231,6 +268,7 @@ class _DetailedTaskState extends State<DetailedTask>
                           } else {
                             _taskController.addComment(
                                 taskId, _commentController.text);
+
                             _commentController.clear();
                           }
                         },
@@ -243,77 +281,6 @@ class _DetailedTaskState extends State<DetailedTask>
           ),
         ],
       ),
-    );
-  }
-
-  void editTask(BuildContext context) {
-    // final TextEditingController taskNameController =
-    //     TextEditingController(text: widget.taskTitle);
-    // final TextEditingController taskDescriptionController =
-    //     TextEditingController(text: widget.taskDesc);
-    // final RxList<String> selectedUsers = widget.assignees!.obs;
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Edit Task'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  // controller: taskNameController,
-                  decoration: InputDecoration(labelText: 'Task name'),
-                ),
-                TextField(
-                  // controller: taskDescriptionController,
-                  decoration: InputDecoration(labelText: 'Task description'),
-                  maxLines: 4,
-                ),
-                SizedBox(height: 10),
-                Text('User assignments'),
-                Wrap(
-                  spacing: 10,
-                  children: [
-                    // for (var user in _taskController.allEmployees)
-                    //   ChoiceChip(
-                    //     label: Text(user.name),
-                    //     selected: selectedUsers.contains(user.name),
-                    //     onSelected: (selected) {
-                    //       if (selected) {
-                    //         selectedUsers.add(user.name);
-                    //       } else {
-                    //         selectedUsers.remove(user.name);
-                    //       }
-                    //     },
-                    //   ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                // Perform update operation here
-                // _taskController.updateTask(
-                //   taskId,
-                //   taskNameController.text,
-                //   taskDescriptionController.text,
-                //   selectedUsers.toList(),
-                // );
-                Navigator.of(context).pop();
-              },
-              child: Text('Save'),
-            ),
-          ],
-        );
-      },
     );
   }
 }

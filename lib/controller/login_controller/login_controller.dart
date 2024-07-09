@@ -14,7 +14,7 @@ class LoginController extends GetxController {
   var passwordController = TextEditingController();
   var isLoading = false.obs;
   var userName = ''.obs;
-  var userId = ''.obs;
+  var userId = 0.obs;
   var userCredits = 0.0.obs;
   var lastName = ''.obs;
   var email = ''.obs;
@@ -68,8 +68,6 @@ class LoginController extends GetxController {
 
       await projectController.fetchProjects();
 
-      print(token);
-      // Navigate to BottomNavBar after successful login
       Get.off(
         () => BottomNavBar(),
       );

@@ -1,54 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
-import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
-
-class Comments extends StatelessWidget {
-  final List<CommentModel> comments;
-
-  const Comments({Key? key, required this.comments}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        const SliverToBoxAdapter(
-          child: SizedBox(
-            height: 40,
-          ),
-        ),
-        comments.isEmpty
-            ? SliverToBoxAdapter(
-                child: Center(
-                  child: MyText(
-                    text: 'No comments',
-                    weight: FontWeight.w500,
-                    size: 16,
-                  ),
-                ),
-              )
-            : SliverList(
-                delegate: SliverChildListDelegate(
-                  comments
-                      .map((comment) => CommentsCards(
-                            profileImage: 'assets/images/user.png',
-                            name: comment.user?.name ?? 'Unknown',
-                            status:
-                                comment.user != null ? 'User' : 'Unassigned',
-                            time: comment.createdAt.toString(),
-                            haveMedia: false,
-                            comment: comment.content,
-                            haveReplies: false,
-                          ))
-                      .toList(),
-                ),
-              ),
-      ],
-    );
-  }
-}
 
 // ignore: must_be_immutable
 class CommentsCards extends StatelessWidget {
@@ -142,7 +95,7 @@ class CommentsCards extends StatelessWidget {
                       text: '$comment',
                       size: 12,
                     ),
-                    // Uklonjeno područje za odgovore
+                    // Removed reply area for brevity
                   ],
                 ),
               ),
