@@ -189,7 +189,7 @@ class TaskController extends GetxController {
     isLoading.value = false;
   }
 
-  Future<void> fetchComments(int taskId) async {
+    Future<void> fetchComments(int taskId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
@@ -220,7 +220,7 @@ class TaskController extends GetxController {
       Get.snackbar('Error', 'Failed to load comments');
     }
   }
-
+  
     Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
