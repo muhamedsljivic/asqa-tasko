@@ -12,6 +12,7 @@ class TaskController extends GetxController {
   var tasks = <TaskModel>[].obs;
   var isLoading = false.obs;
   var taskType = 0.obs;
+  var selectedStatus = "".obs;
   Timer? _timer;
   int? projectsId;
   var comments = RxList<CommentModel>();
@@ -105,8 +106,8 @@ class TaskController extends GetxController {
     }
   }
 
-  Future<bool> addTask(
-      String title, String description, int projectId, int asigneeID) async {
+  Future<bool> addTask(String title, String description, int projectId,
+      int asigneeID, String? status) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -122,7 +123,7 @@ class TaskController extends GetxController {
       body: json.encode({
         'name': title,
         'description': description,
-        "status": "starting",
+        "status": status ?? "starting",
         'projects_id': projectId,
         "assignee_to_id": asigneeID,
       }),
@@ -270,6 +271,9 @@ class TaskController extends GetxController {
       var responseData = json.decode(response.body);
 
       var updatedTask = TaskModel.fromJson(responseData['data']);
+      selectedStatus.value = responseData['data']['status'] == null
+          ? 'starting'
+          : responseData['data']['status'];
       int index = tasks.indexWhere((task) => task.taskID == taskId);
       if (index != -1) {
         tasks[index] = updatedTask;
@@ -284,7 +288,7 @@ class TaskController extends GetxController {
   }
 
   Future<void> updateTask(int taskId, String title, String description,
-      {int? assigneeId}) async {
+      {int? assigneeId, String? status}) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -304,13 +308,14 @@ class TaskController extends GetxController {
         'description': description,
         'due_date': dueDate,
         "assignee_to_id": assigneeId,
+        'status': status,
       }),
     );
 
     print('Status Code: ${response.statusCode}');
     print('Response Body: ${response.body}');
 
-    if (response.statusCode == 201) {
+    if (response.statusCode == 202) {
       var responseData = json.decode(response.body);
       var updatedTask = TaskModel.fromJson(responseData['data']);
       int index = tasks.indexWhere((task) => task.taskID == taskId);
@@ -324,5 +329,18 @@ class TaskController extends GetxController {
     }
 
     isLoading.value = false;
+  }
+
+  String getReadableStatus(String status) {
+    switch (status) {
+      case 'starting':
+        return 'Starting';
+      case 'in_progress':
+        return 'In Progress';
+      case 'completed':
+        return 'Completed';
+      default:
+        return 'Unknown';
+    }
   }
 }

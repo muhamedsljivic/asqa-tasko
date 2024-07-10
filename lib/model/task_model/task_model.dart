@@ -61,6 +61,11 @@ class TaskModel {
           : [],
     );
   }
+
+  // Dodavanje addComment metode
+  void addComment(CommentModel comment) {
+    comments.add(comment);
+  }
 }
 
 class CommentModel {

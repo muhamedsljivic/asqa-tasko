@@ -33,6 +33,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
 
   void fetchData() async {
     await _projectController.fetchProject(widget.projectId);
+    await _taskController.fetchTaskDetails(widget.taskId);
   }
 
   @override
@@ -106,6 +107,30 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     ),
                   ),
                 ),
+                SizedBox(height: 10),
+                Obx(() {
+                  if (_taskController.selectedStatus.value != "") {
+                    return DropdownButton<String>(
+                      isExpanded: true,
+                      underline: SizedBox(),
+                      value: _taskController.selectedStatus.value,
+                      items: ['starting', 'in_progress', 'completed']
+                          .map((status) => DropdownMenuItem(
+                                value: status,
+                                child: Text(
+                                    _taskController.getReadableStatus(status)),
+                              ))
+                          .toList(),
+                      onChanged: (String? value) {
+                        if (value != null) {
+                          _taskController.selectedStatus.value = value;
+                        }
+                      },
+                    );
+                  } else {
+                    return SizedBox();
+                  }
+                }),
                 SizedBox(height: 16),
                 Card(
                   elevation: 4,
@@ -155,12 +180,10 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     print(_selectedAssigneeId);
 
                     if (selectedUser != null) {
-                      _taskController.updateTask(
-                        widget.taskId,
-                        _taskTitleController.text,
-                        _taskDescController.text,
-                        assigneeId: _selectedAssigneeId,
-                      );
+                      _taskController.updateTask(widget.taskId,
+                          _taskTitleController.text, _taskDescController.text,
+                          assigneeId: _selectedAssigneeId,
+                          status: _taskController.selectedStatus.value);
                     }
                     Navigator.of(context).pop();
                   },

@@ -25,7 +25,7 @@ class AddTask extends StatelessWidget {
     final RxString selectedProjectName = ''.obs;
     final RxInt selectedProjectId = 0.obs;
     final LoginController loginController = Get.find<LoginController>();
-
+    final RxString selectedStatus = ''.obs;
     final RxList<User> assignedUsers = <User>[].obs;
     final Rx<User?> selectedUser = Rx<User?>(null);
 
@@ -80,6 +80,33 @@ class AddTask extends StatelessWidget {
                   controller: taskDescriptionController,
                   maxLines: 4,
                 ),
+                MyText(
+                  text: 'Task status',
+                  weight: FontWeight.w500,
+                  paddingBottom: 8.0,
+                ),
+                Obx(() {
+                  return DropdownButton<String>(
+                    isExpanded: true,
+                    underline: SizedBox(),
+                    value: selectedStatus.value.isEmpty
+                        ? null
+                        : selectedStatus.value,
+                    hint: Text('Select status'),
+                    items: ['starting', 'in_progress', 'completed']
+                        .map((status) => DropdownMenuItem(
+                              value: status,
+                              child: Text(
+                                  taskController.getReadableStatus(status)),
+                            ))
+                        .toList(),
+                    onChanged: (String? value) {
+                      if (value != null) {
+                        selectedStatus.value = value;
+                      }
+                    },
+                  );
+                }),
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
@@ -157,6 +184,9 @@ class AddTask extends StatelessWidget {
                 } else if (taskDescriptionController.text.isEmpty) {
                   Get.snackbar('Error', 'Task description is required');
                   return;
+                } else if (selectedStatus.value.isEmpty) {
+                  Get.snackbar('Error', 'Selecting task status is required');
+                  return;
                 }
                 if (loginController.userCredits.value < 250) {
                   showClaimReward(context);
@@ -165,8 +195,8 @@ class AddTask extends StatelessWidget {
                     taskNameController.text,
                     taskDescriptionController.text,
                     selectedProjectId.value,
-                    selectedUser.value?.id ??
-                        0, // Pass selected user ID or 0 if null
+                    selectedUser.value?.id ?? 0,
+                    selectedStatus.value,
                   );
 
                   Get.snackbar('Success', 'Task is created');
