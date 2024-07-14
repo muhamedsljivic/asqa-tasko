@@ -187,7 +187,6 @@ class ChatHeadController extends GetxController {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-      int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
         headers: {
