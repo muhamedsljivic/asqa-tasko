@@ -209,13 +209,12 @@ class ProjectController extends GetxController {
           'project_name': name,
           'project_desc': description,
           'statuses': status,
-          'assignee_to':
-              assignees.map((user) => user.id).toList(), // Update assignees
+          'assigneeTo': assignee_to,
         }),
       );
 
       if (response.statusCode == 202) {
-        fetchProjects(); // Refresh the project list after updating
+        fetchProjects();
 
         Get.back();
         Get.snackbar('Success', 'Project updated successfully');

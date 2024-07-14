@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_images.dart';
-import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
@@ -24,6 +22,8 @@ class UpdateProject extends StatefulWidget {
 class _UpdateProjectState extends State<UpdateProject> {
   final ProjectController projectController = Get.put(ProjectController());
   final ChatHeadController chatHeadController = Get.put(ChatHeadController());
+  List<int> assignedUserIds = [];
+
   @override
   void initState() {
     super.initState();
@@ -91,22 +91,16 @@ class _UpdateProjectState extends State<UpdateProject> {
                       padding: const EdgeInsets.only(right: 3),
                       child: GestureDetector(
                         onTap: () async {
-                          final selectedUsers =
-                              await Get.to(() => ConnectedUsersScreen(
-                                    assignedUserIds: projectController
-                                        .assignedUsers
-                                        .map((user) => user.id)
-                                        .toList(),
-                                  ));
+                          var result = await Get.to(() => ConnectedUsersScreen(
+                                fromAddTask: false,
+                                assignedUserIds: assignedUserIds,
+                              ));
+                          print(result);
 
-                          if (selectedUsers != null) {
-                            projectController.assignedUsers
-                                .clear(); // Clear current users
-                            projectController.assignedUsers.addAll(
-                                selectedUsers.map((id) => User(
-                                    id: id,
-                                    name: '',
-                                    email: ''))); // Update with selected users
+                          if (result != null) {
+                            setState(() {
+                              assignedUserIds = result;
+                            });
                           }
                         },
                         child: DottedBorder(
@@ -134,74 +128,28 @@ class _UpdateProjectState extends State<UpdateProject> {
                       ),
                     ),
                     Expanded(
-                      child: Obx(() {
-                        return SizedBox(
-                          height: 55,
-                          child: ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 7),
-                            itemCount: projectController.assignedUsers.length,
-                            shrinkWrap: true,
-                            physics: const BouncingScrollPhysics(),
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder: (context, index) {
-                              final user =
-                                  projectController.assignedUsers[index];
-                              return Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                margin: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 7),
-                                width: 120,
-                                decoration: BoxDecoration(
-                                  color: kPrimaryColor,
-                                  borderRadius: BorderRadius.circular(50),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: kBlackColor.withOpacity(0.04),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 1),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: RadiusHandler.radius100,
-                                      child: Image.asset(
-                                        'assets/images/dummy_chat/user.png',
-                                        height: 30,
-                                        width: 30,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: MyText(
-                                        align: TextAlign.center,
-                                        text: '${user.name} ${user.lastName}',
-                                        size: 12,
-                                        maxLines: 1,
-                                        overFlow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        // Remove user from the assignment list
-                                        projectController.assignedUsers
-                                            .removeAt(index);
-                                      },
-                                      child: Image.asset(
-                                        kCloseIcon,
-                                        color: kPurpleColor,
-                                        height: 16,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
+                      child: Wrap(
+                        spacing: 8.0,
+                        children: assignedUserIds.map((userId) {
+                          final user = chatHeadController.chatHeads
+                              .firstWhere((user) => user.userID == userId);
+                          return Chip(
+                            avatar: CircleAvatar(
+                              backgroundImage: user.profileImage != null
+                                  ? NetworkImage(user.profileImage!)
+                                  : AssetImage(
+                                          'assets/images/default_profile.png')
+                                      as ImageProvider,
+                            ),
+                            label: Text('${user.name} ${user.lastName}'),
+                            onDeleted: () {
+                              setState(() {
+                                assignedUserIds.remove(userId);
+                              });
                             },
-                          ),
-                        );
-                      }),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ],
                 ),
@@ -230,12 +178,14 @@ class _UpdateProjectState extends State<UpdateProject> {
                     Get.snackbar('Error', 'Description is required');
                     return;
                   }
+
+                  print(assignedUserIds);
                   await projectController.updateProject(
                       widget.projectID,
                       projectController.projectNameController.text,
                       projectController.projectDescriptionController.text,
                       projectController.selectedStatus.value,
-                      chatHeadController.selectedUserIds);
+                      assignedUserIds);
                 },
                 text: 'Update Project',
               ),
