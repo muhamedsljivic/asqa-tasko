@@ -45,13 +45,20 @@ class ProjectController extends GetxController {
         throw Exception('No token found');
       }
 
+      final url =
+          Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID');
+      print('Fetching project with ID: $projectID from URL: $url');
+
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
+        url,
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
       );
+
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
 
       if (response.statusCode == 200) {
         Map<String, dynamic> responseData = json.decode(response.body);
@@ -101,7 +108,7 @@ class ProjectController extends GetxController {
 
       if (response.statusCode == 200) {
         Map<String, dynamic> responseData = json.decode(response.body);
-        print(responseData);
+
         if (responseData.containsKey('data') && responseData['data'] != null) {
           List<dynamic> projectsData = responseData['data'];
 
@@ -213,6 +220,9 @@ class ProjectController extends GetxController {
         }),
       );
 
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       if (response.statusCode == 202) {
         fetchProjects();
 
@@ -225,6 +235,7 @@ class ProjectController extends GetxController {
       }
     } catch (e) {
       print('Error: $e');
+      Get.snackbar('Error', 'Failed to update project: $e');
       throw e;
     }
   }

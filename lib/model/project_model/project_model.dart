@@ -14,7 +14,7 @@ class ProjectModel {
   final DateTime? deletedAt;
   final String? bucketStatus;
   final List<TaskModel> tasks;
-  final int userCount; // Dodali smo userCount
+  final int userCount;
 
   ProjectModel({
     this.id,
@@ -29,7 +29,7 @@ class ProjectModel {
     this.deletedAt,
     this.bucketStatus,
     this.tasks = const [],
-    required this.userCount, // Dodali smo userCount
+    required this.userCount,
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
@@ -66,7 +66,7 @@ class ProjectModel {
           : null,
       bucketStatus: json['bucket_status'],
       tasks: tasks,
-      userCount: json['user_count'] ?? 0, // Dodali smo userCount
+      userCount: json['user_count'] ?? 0,
     );
   }
 

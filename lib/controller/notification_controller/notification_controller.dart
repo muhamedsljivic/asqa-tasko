@@ -11,8 +11,8 @@ class NotificationController extends GetxController {
   var isLoading = false.obs;
   var hasUnreadNotifications = false.obs;
   Timer? _timer;
-
   final AudioPlayer audioPlayer = AudioPlayer();
+  List<int> previousNotificationIds = [];
 
   @override
   void onInit() {
@@ -54,10 +54,19 @@ class NotificationController extends GetxController {
         final responseData = json.decode(response.body);
         print('Response Data: $responseData');
         if (responseData is List) {
-          notifications.value = responseData
+          List<NotificationModel> newNotifications = responseData
               .map((json) => NotificationModel.fromJson(json))
               .toList();
+          
+          bool hasNewNotifications = checkForNewNotifications(newNotifications);
+          
+          notifications.value = newNotifications;
           print('Notifikacije uspješno dohvaćene: ${notifications.length}');
+          
+          if (hasNewNotifications) {
+            playNotificationSound();
+          }
+          
           checkForUnreadNotifications();
         } else if (responseData is Map && responseData.containsKey('message')) {
           print('No unread notifications: ${responseData['message']}');
@@ -80,11 +89,23 @@ class NotificationController extends GetxController {
     print('Kraj dohvaćanja notifikacija');
   }
 
+  bool checkForNewNotifications(List<NotificationModel> newNotifications) {
+    List<int> newNotificationIds = newNotifications.map((e) => e.id).toList();
+    bool hasNew = false;
+
+    for (int id in newNotificationIds) {
+      if (!previousNotificationIds.contains(id)) {
+        hasNew = true;
+        break;
+      }
+    }
+
+    previousNotificationIds = newNotificationIds;
+    return hasNew;
+  }
+
   void checkForUnreadNotifications() {
     hasUnreadNotifications.value = notifications.any((notification) => notification.read == false);
-    if (hasUnreadNotifications.value) {
-      playNotificationSound();
-    }
   }
 
   Future<void> playNotificationSound() async {

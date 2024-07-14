@@ -46,10 +46,14 @@ class ProfileController extends GetxController {
         print("User id ${responseData['data']['id']}");
         id.value = responseData['data']['id'];
 
+        // Pretvorba u double ako je potrebno
+        userCredits.value = (responseData['data']['credit'] as num).toDouble();
+
         // Print specific values
         print('Name: ${responseData['data']['name']}');
         print('Last Name: ${responseData['data']['last_name']}');
         print('Email: ${responseData['data']['email']}');
+        print('Credits: ${responseData['data']['credit']}');
       } else {
         Get.snackbar('Error', 'Failed to fetch user info');
         print('Failed to fetch user info. Status code: ${response.statusCode}');
@@ -60,7 +64,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  Future<void> addCredits(int credits, [int? value]) async {
+  Future<void> addCredits(double credits) async {
     try {
       isLoading.value = true;
 
@@ -83,7 +87,7 @@ class ProfileController extends GetxController {
         if (response.statusCode == 200) {
           // Assuming the response contains the updated credit value
           final responseData = json.decode(response.body);
-          userCredits.value = responseData['data']['credits'];
+          userCredits.value = (responseData['data']['credit'] as num).toDouble();
           Get.snackbar('Success', 'Credits added successfully');
         } else {
           Get.snackbar('Error', 'Failed to add credits');
