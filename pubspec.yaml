@@ -45,6 +45,7 @@ flutter:
     - assets/images/dummy_chat/
     - assets/images/dummy_files/
     - assets/images/dummy_public_accounts/
+    - assets/sounds/notification_sound.mp3
 
   fonts:
     - family: Poppins
