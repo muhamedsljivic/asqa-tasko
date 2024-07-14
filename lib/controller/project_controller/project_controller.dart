@@ -99,8 +99,13 @@ Future<void> fetchProjects() async {
       },
     );
 
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+
     if (response.statusCode == 200) {
       Map<String, dynamic> responseData = json.decode(response.body);
+
+      print('Response Data: $responseData');
 
       if (responseData.containsKey('data') && responseData['data'] != null) {
         List<dynamic> projectsData = responseData['data'];
@@ -109,6 +114,8 @@ Future<void> fetchProjects() async {
         for (var project in projectsData) {
           projects.add(ProjectModel.fromJson(project));
         }
+        print('Projects data: $projectsData');
+        print('Projects loaded: ${projects.length}');
       } else {
         print('Error: Invalid response data');
       }
@@ -121,6 +128,7 @@ Future<void> fetchProjects() async {
     isLoading.value = false;
   }
 }
+
 
 
 
