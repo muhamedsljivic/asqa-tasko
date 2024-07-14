@@ -32,13 +32,16 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        final List<dynamic> responseData = json.decode(response.body);
+        final responseData = json.decode(response.body);
         print('Response Data: $responseData');
         if (responseData is List) {
           notifications.value = responseData
               .map((json) => NotificationModel.fromJson(json))
               .toList();
           print('Notifikacije uspješno dohvaćene: ${notifications.length}');
+        } else if (responseData is Map && responseData.containsKey('message')) {
+          print('No unread notifications: ${responseData['message']}');
+          notifications.clear();
         } else {
           print('Unexpected response format: $responseData');
         }
