@@ -28,6 +28,7 @@ class NotificationModel {
   final DateTime createdAt;
   final DateTime updatedAt;
   final PublicProfileModel? user;
+  final int? connectionId; // Dodano
 
   NotificationModel({
     required this.id,
@@ -37,6 +38,7 @@ class NotificationModel {
     required this.createdAt,
     required this.updatedAt,
     this.user,
+    this.connectionId, // Dodano
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
@@ -50,6 +52,7 @@ class NotificationModel {
       user: json['user'] != null
           ? PublicProfileModel.fromJson(json['user'])
           : null,
+      connectionId: json['connection_id'], // Dodano
     );
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -34,15 +33,18 @@ class NotificationController extends GetxController {
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
         final List<dynamic> responseData = json.decode(response.body);
-        print(notifications);
-        notifications.value = responseData
-            .map((json) => NotificationModel.fromJson(json))
-            .toList();
-        print('Notifikacije uspješno dohvaćene: $responseData');
+        print('Response Data: $responseData');
+        if (responseData is List) {
+          notifications.value = responseData
+              .map((json) => NotificationModel.fromJson(json))
+              .toList();
+          print('Notifikacije uspješno dohvaćene: ${notifications.length}');
+        } else {
+          print('Unexpected response format: $responseData');
+        }
       } else {
         Get.snackbar('Greška', 'Neuspješno dohvaćanje notifikacija');
-        print(
-            'Neuspješno dohvaćanje notifikacija. Status kod: ${response.statusCode}');
+        print('Neuspješno dohvaćanje notifikacija. Status kod: ${response.statusCode}');
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
@@ -57,8 +59,7 @@ class NotificationController extends GetxController {
   Future<void> markAsRead(int notificationId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-    String url =
-        'https://app.asqa-tasko.com/api/v1/notifications/$notificationId/read';
+    String url = 'https://app.asqa-tasko.com/api/v1/notifications/$notificationId/read';
 
     print('URL: $url');
     if (token != null) {
@@ -72,13 +73,11 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        notifications
-            .removeWhere((notification) => notification.id == notificationId);
+        notifications.removeWhere((notification) => notification.id == notificationId);
         print('Notifikacija označena kao pročitana: $notificationId');
       } else {
         Get.snackbar('Greška', 'Neuspješno označavanje notifikacije');
-        print(
-            'Neuspješno označavanje notifikacije. Status kod: ${response.statusCode}');
+        print('Neuspješno označavanje notifikacije. Status kod: ${response.statusCode}');
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
@@ -87,11 +86,10 @@ class NotificationController extends GetxController {
     }
   }
 
-  Future<void> acceptRequest(int notificationId) async {
+  Future<void> acceptRequest(int connectionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-    String url =
-        'https://app.asqa-tasko.com/api/connections/accept/$notificationId';
+    String url = 'https://app.asqa-tasko.com/api/connections/accept/$connectionId';
 
     print('URL: $url');
     if (token != null) {
@@ -105,13 +103,11 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        notifications
-            .removeWhere((notification) => notification.id == notificationId);
-        print('Zahtjev za konekciju prihvaćen: $notificationId');
+        notifications.removeWhere((notification) => notification.connectionId == connectionId);
+        print('Zahtjev za konekciju prihvaćen: $connectionId');
       } else {
         Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
-        print(
-            'Neuspješno prihvatanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
+        print('Neuspješno prihvatanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
@@ -120,11 +116,10 @@ class NotificationController extends GetxController {
     }
   }
 
-  Future<void> declineRequest(int notificationId) async {
+  Future<void> declineRequest(int connectionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-    String url =
-        'https://app.asqa-tasko.com/api/connections/decline/$notificationId';
+    String url = 'https://app.asqa-tasko.com/api/connections/decline/$connectionId';
 
     print('URL: $url');
     if (token != null) {
@@ -138,13 +133,11 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        notifications
-            .removeWhere((notification) => notification.id == notificationId);
-        print('Zahtjev za konekciju odbijen: $notificationId');
+        notifications.removeWhere((notification) => notification.connectionId == connectionId);
+        print('Zahtjev za konekciju odbijen: $connectionId');
       } else {
         Get.snackbar('Greška', 'Neuspješno odbijanje zahtjeva za konekciju');
-        print(
-            'Neuspješno odbijanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
+        print('Neuspješno odbijanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
         print('Tijelo odgovora: ${response.body}');
       }
     } else {

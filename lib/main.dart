@@ -9,6 +9,7 @@ import 'package:task_management_app/controller/chat_controller/chat_head_control
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,7 @@ void main() async {
   Get.put(ProjectController());
   Get.put(LoginController());
   Get.put(ProfileController());
+  Get.put(NotificationController());
 
   SharedPreferences prefs = await SharedPreferences.getInstance();
 

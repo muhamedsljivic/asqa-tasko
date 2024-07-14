@@ -14,6 +14,7 @@ class NotificationTiles extends StatelessWidget {
   final String? time;
   final bool? requestToJoin;
   final String? type;
+  final int? connectionId; // Dodano
 
   NotificationTiles({
     Key? key,
@@ -22,6 +23,7 @@ class NotificationTiles extends StatelessWidget {
     this.time,
     this.requestToJoin,
     this.type,
+    this.connectionId, // Dodano
   }) : super(key: key);
 
   @override
@@ -62,7 +64,11 @@ class NotificationTiles extends StatelessWidget {
                 Expanded(
                   child: MyButton(
                     onPressed: () {
-                      controller.acceptRequest(id);
+                      if (connectionId != null) {
+                        controller.acceptRequest(connectionId!);
+                      } else {
+                        Get.snackbar('Error', 'Connection ID not found');
+                      }
                     },
                     height: 42,
                     text: 'Accept',
@@ -86,7 +92,11 @@ class NotificationTiles extends StatelessWidget {
                     child: Center(
                       child: GestureDetector(
                         onTap: () {
-                          controller.declineRequest(id);
+                          if (connectionId != null) {
+                            controller.declineRequest(connectionId!);
+                          } else {
+                            Get.snackbar('Error', 'Connection ID not found');
+                          }
                         },
                         child: MyText(
                           text: 'Decline',
