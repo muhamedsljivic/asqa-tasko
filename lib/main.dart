@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
+import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 
 void main() async {
@@ -19,6 +20,7 @@ void main() async {
   Get.put(ChatHeadController());
   Get.put(ProjectController());
   Get.put(LoginController());
+  Get.put(ProfileController());
 
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
