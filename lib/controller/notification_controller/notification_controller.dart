@@ -110,7 +110,7 @@ class NotificationController extends GetxController {
 
   Future<void> playNotificationSound() async {
     try {
-      await audioPlayer.play(AssetSource('assets/notification_sound.mp3')); // Make sure the path is correct
+      await audioPlayer.play(AssetSource('sounds/notification_sound.mp3')); // Make sure the path is correct
     } catch (e) {
       print('Error playing notification sound: $e');
     }
