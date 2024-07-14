@@ -184,7 +184,7 @@ class TasKWidget extends StatelessWidget {
                         children: [
                           MyText(
                             text:
-                                '${project.assignees.length} users on project',
+                                '${project.userCount} users on project', // Koristi userCount
                             size: 10,
                             color: kPurpleColor,
                           ),

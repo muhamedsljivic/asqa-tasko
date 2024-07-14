@@ -78,112 +78,117 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> fetchProjects() async {
-    try {
-      isLoading.value = true;
+Future<void> fetchProjects() async {
+  try {
+    isLoading.value = true;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString('token');
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
 
-      if (token == null) {
-        print('Error: No token found');
-        isLoading.value = false;
-        return;
-      }
+    if (token == null) {
+      print('Error: No token found');
+      isLoading.value = false;
+      return;
+    }
 
-      final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-      );
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
 
-      if (response.statusCode == 200) {
-        Map<String, dynamic> responseData = json.decode(response.body);
+    if (response.statusCode == 200) {
+      Map<String, dynamic> responseData = json.decode(response.body);
 
-        if (responseData.containsKey('data') && responseData['data'] != null) {
-          List<dynamic> projectsData = responseData['data'];
+      if (responseData.containsKey('data') && responseData['data'] != null) {
+        List<dynamic> projectsData = responseData['data'];
 
-          projects.clear();
-          for (var project in projectsData) {
-            projects.add(ProjectModel.fromJson(project));
-          }
-        } else {
-          print('Error: Invalid response data');
+        projects.clear();
+        for (var project in projectsData) {
+          projects.add(ProjectModel.fromJson(project));
         }
       } else {
-        print(
-            'Error: Failed to fetch projects with status code ${response.statusCode}');
+        print('Error: Invalid response data');
       }
-    } catch (e) {
-      print('Error: $e');
-    } finally {
-      isLoading.value = false;
+    } else {
+      print('Error: Failed to fetch projects with status code ${response.statusCode}');
     }
+  } catch (e) {
+    print('Error: $e');
+  } finally {
+    isLoading.value = false;
   }
+}
+
+
 
   Future<bool> addProject(
-      String name, String description, List<int> assignee_to) async {
-    try {
-      isLoading.value = true;
+    String name, String description, List<int> assignee_to) async {
+  try {
+    isLoading.value = true;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString('token');
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
 
-      final response = await http.post(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
-        headers: {
-          "Accept": "application/json",
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: json.encode({
-          "project_name": name,
-          "project_desc": description,
-          "statuses": "starting",
-          "assignee_to": assignee_to,
-        }),
-      );
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+      headers: {
+        "Accept": "application/json",
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        "project_name": name,
+        "project_desc": description,
+        "statuses": "starting",
+        "assignee_to": assignee_to,
+      }),
+    );
 
-      if (response.statusCode == 201) {
-        Map<String, dynamic> responseData = json.decode(response.body);
+    if (response.statusCode == 201) {
+      Map<String, dynamic> responseData = json.decode(response.body);
 
-        if (responseData.containsKey('data') && responseData['data'] != null) {
-          Map<String, dynamic> data = responseData['data'];
+      if (responseData.containsKey('data') && responseData['data'] != null) {
+        Map<String, dynamic> data = responseData['data'];
 
-          String projectName = data['project_name'] ?? '';
-          String projectDesc = data['project_desc'] ?? '';
-          String statuses = data['statuses'] ?? '';
-          bool isPublic = data['is_public'] ?? false;
-          String bucketStasus = data['bucket_status'] ?? '';
+        String projectName = data['project_name'] ?? '';
+        String projectDesc = data['project_desc'] ?? '';
+        String statuses = data['statuses'] ?? '';
+        bool isPublic = data['is_public'] ?? false;
+        String bucketStatus = data['bucket_status'] ?? '';
+        int userCount = data['user_count'] ?? 0; // Dodali smo userCount
 
-          ProjectModel project = ProjectModel(
-              projectName: projectName,
-              projectDesc: projectDesc,
-              statuses: statuses,
-              isPublic: isPublic,
-              bucketStatus: bucketStasus);
+        ProjectModel project = ProjectModel(
+          projectName: projectName,
+          projectDesc: projectDesc,
+          statuses: statuses,
+          isPublic: isPublic,
+          bucketStatus: bucketStatus,
+          userCount: userCount, // Dodali smo userCount
+        );
 
-          projects.add(project);
-          fetchProjects();
-          return true;
-        } else {
-          print('Error: Invalid response data');
-          return false;
-        }
+        projects.add(project);
+        fetchProjects();
+        return true;
       } else {
-        Get.snackbar('Error', 'Failed to add project');
+        print('Error: Invalid response data');
         return false;
       }
-    } catch (error) {
-      print('Error adding project: $error');
+    } else {
       Get.snackbar('Error', 'Failed to add project');
       return false;
-    } finally {
-      isLoading.value = false;
     }
+  } catch (error) {
+    print('Error adding project: $error');
+    Get.snackbar('Error', 'Failed to add project');
+    return false;
+  } finally {
+    isLoading.value = false;
   }
+}
+
 
   Future<void> updateProject(int projectID, String name, String description,
       String status, List<int> assignee_to) async {
