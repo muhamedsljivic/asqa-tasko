@@ -3,28 +3,32 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/notification_model/notification_model.dart';
-import 'dart:async'; // Import for Timer
+import 'package:audioplayers/audioplayers.dart';
+import 'dart:async';
 
 class NotificationController extends GetxController {
   var notifications = <NotificationModel>[].obs;
   var isLoading = false.obs;
-  Timer? _timer; // Timer za periodično osvježavanje
+  var hasUnreadNotifications = false.obs;
+  Timer? _timer;
+
+  final AudioPlayer audioPlayer = AudioPlayer();
 
   @override
   void onInit() {
     super.onInit();
     fetchNotifications();
-    _startTimer(); // Pokretanje tajmera za periodično osvježavanje
+    _startTimer();
   }
 
   @override
   void onClose() {
-    _timer?.cancel(); // Zaustavljanje tajmera prilikom zatvaranja kontrolera
+    _timer?.cancel();
     super.onClose();
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 30), (timer) { // Osvježavanje svakih 30 sekundi
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) {
       fetchNotifications();
     });
   }
@@ -54,6 +58,7 @@ class NotificationController extends GetxController {
               .map((json) => NotificationModel.fromJson(json))
               .toList();
           print('Notifikacije uspješno dohvaćene: ${notifications.length}');
+          checkForUnreadNotifications();
         } else if (responseData is Map && responseData.containsKey('message')) {
           print('No unread notifications: ${responseData['message']}');
           notifications.clear();
@@ -73,6 +78,21 @@ class NotificationController extends GetxController {
 
     isLoading.value = false;
     print('Kraj dohvaćanja notifikacija');
+  }
+
+  void checkForUnreadNotifications() {
+    hasUnreadNotifications.value = notifications.any((notification) => notification.read == false);
+    if (hasUnreadNotifications.value) {
+      playNotificationSound();
+    }
+  }
+
+  Future<void> playNotificationSound() async {
+    try {
+      await audioPlayer.play(AssetSource('sounds/notification_sound.mp3')); // Make sure the path is correct
+    } catch (e) {
+      print('Error playing notification sound: $e');
+    }
   }
 
   Future<void> markAsRead(int notificationId) async {
@@ -96,6 +116,7 @@ class NotificationController extends GetxController {
         notifications
             .removeWhere((notification) => notification.id == notificationId);
         print('Notifikacija označena kao pročitana: $notificationId');
+        checkForUnreadNotifications();
       } else {
         Get.snackbar('Greška', 'Neuspješno označavanje notifikacije');
         print(
@@ -129,6 +150,7 @@ class NotificationController extends GetxController {
         notifications.removeWhere(
             (notification) => notification.connectionId == connectionId);
         print('Zahtjev za konekciju prihvaćen: $connectionId');
+        checkForUnreadNotifications();
       } else {
         Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
         print(
@@ -162,6 +184,7 @@ class NotificationController extends GetxController {
         notifications.removeWhere(
             (notification) => notification.connectionId == connectionId);
         print('Zahtjev za konekciju odbijen: $connectionId');
+        checkForUnreadNotifications();
       } else {
         Get.snackbar('Greška', 'Neuspješno odbijanje zahtjeva za konekciju');
         print(
