@@ -53,6 +53,7 @@ class AddTask extends StatelessWidget {
                           (project) => project.id == selectedProjectId.value),
                       onChanged: (ProjectModel? project) {
                         if (project != null) {
+                          print(project.assignees);
                           selectedProjectName.value = project.projectName;
                           selectedProjectId.value = project.id ?? 0;
                           assignedUsers.assignAll(project.assignees);

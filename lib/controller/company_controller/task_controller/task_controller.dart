@@ -322,6 +322,7 @@ class TaskController extends GetxController {
       if (index != -1) {
         tasks[index] = updatedTask;
         update();
+        Get.back();
         Get.snackbar('Success', 'Task updated successfully');
       }
     } else {

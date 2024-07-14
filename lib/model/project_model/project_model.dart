@@ -34,8 +34,8 @@ class ProjectModel {
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
     List<User> assignees = [];
-    if (json['assignee_to'] != null && json['assignee_to'] is List) {
-      for (var assignee in json['assignee_to']) {
+    if (json['assignees'] != null && json['assignees'] is List) {
+      for (var assignee in json['assignees']) {
         assignees.add(User.fromJson(assignee));
       }
     }
