@@ -6,6 +6,7 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/add_project/add_project.dart';
+import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -89,8 +90,24 @@ class _UpdateProjectState extends State<UpdateProject> {
                     Padding(
                       padding: const EdgeInsets.only(right: 3),
                       child: GestureDetector(
-                        onTap: () {
-                          // Navigate to ConnectedUsersScreen for updating assigned users
+                        onTap: () async {
+                          final selectedUsers =
+                              await Get.to(() => ConnectedUsersScreen(
+                                    assignedUserIds: projectController
+                                        .assignedUsers
+                                        .map((user) => user.id)
+                                        .toList(),
+                                  ));
+
+                          if (selectedUsers != null) {
+                            projectController.assignedUsers
+                                .clear(); // Clear current users
+                            projectController.assignedUsers.addAll(
+                                selectedUsers.map((id) => User(
+                                    id: id,
+                                    name: '',
+                                    email: ''))); // Update with selected users
+                          }
                         },
                         child: DottedBorder(
                           borderType: BorderType.RRect,

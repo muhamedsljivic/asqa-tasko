@@ -244,7 +244,6 @@ class ChatHeadTiles extends StatelessWidget {
                         builder: (context, snapshot) {
                           String buttonText = '';
                           Color buttonColor = kPrimaryColor;
-
                           if (snapshot.data == "pending") {
                             buttonText = "Pending";
                             buttonColor = Colors.orange;
@@ -254,12 +253,19 @@ class ChatHeadTiles extends StatelessWidget {
                           } else if (snapshot.data == "connect") {
                             buttonText = "Connect";
                             buttonColor = Colors.blue;
+                          } else if (snapshot.data == 'should_confirm') {
+                            buttonText = "Confirm";
+                            buttonColor = Colors.green;
                           }
+
                           return ElevatedButton(
                             onPressed: () async {
                               if (snapshot.data == 'connect') {
                                 chatHeadController.sendConnection(
                                     currentUserID, userID!);
+                              } else if (snapshot.data == 'should_confirm') {
+                                _showConfirmationDialog(context, currentUserID,
+                                    userID!, chatHeadController);
                               }
                             },
                             style: ElevatedButton.styleFrom(
@@ -277,6 +283,34 @@ class ChatHeadTiles extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+
+  Future<void> _showConfirmationDialog(BuildContext context, int currentUserID,
+      int userID, ChatHeadController chatHeadController) async {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirm Connection'),
+          content: const Text('Do you want to confirm this connection?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('No'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Yes'),
+              onPressed: () {
+                chatHeadController.acceptRequest(userID);
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 

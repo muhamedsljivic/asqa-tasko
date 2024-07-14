@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
+import 'package:task_management_app/view/widget/back_button.dart';
 
-class ConnectedUsersScreen extends StatelessWidget {
+class ConnectedUsersScreen extends StatefulWidget {
   final bool fromAddTask;
   final List<int> assignedUserIds;
 
@@ -13,15 +14,24 @@ class ConnectedUsersScreen extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    final ChatHeadController controller = Get.find<ChatHeadController>();
-    controller.selectedUserIds
-        .assignAll(assignedUserIds); // Set initial selection
+  State<ConnectedUsersScreen> createState() => _ConnectedUsersScreenState();
+}
 
+class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
+  final ChatHeadController controller = Get.find<ChatHeadController>();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.fetchProjectUsers();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        // leading: backButton(),
+        leading: backButton(),
         title: Text(
           'Connected Users',
           style: TextStyle(color: Colors.blue),
@@ -40,16 +50,17 @@ class ConnectedUsersScreen extends StatelessWidget {
                 ),
               ),
               onChanged: (value) {
-                controller.searchChatHeads(value);
+                controller.searchProjectConnections(value);
               },
             ),
           ),
           Expanded(
             child: Obx(() {
               return ListView.builder(
-                itemCount: controller.searchResults.length,
+                itemCount: controller.searchResultsProject.length,
                 itemBuilder: (context, index) {
-                  var data = controller.searchResults[index];
+                  var data = controller.searchResultsProject[index];
+                  print(data);
                   return GestureDetector(
                     onTap: () {
                       controller.toggleUserSelection(data.userID);
@@ -57,8 +68,8 @@ class ConnectedUsersScreen extends StatelessWidget {
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundImage: data.profileImage != null
-                            ? NetworkImage(data.profileImage!)
-                            : AssetImage('assets/images/default_profile.png')
+                            ? AssetImage(data.profileImage!)
+                            : AssetImage('assets/images/profile_icon.png')
                                 as ImageProvider,
                       ),
                       title: Text('${data.name} ${data.lastName}'),
