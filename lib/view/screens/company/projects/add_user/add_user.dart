@@ -95,14 +95,6 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
         },
         child: Icon(Icons.check),
       ),
-      bottomNavigationBar: BottomAppBar(
-        child: ElevatedButton(
-          onPressed: () {
-            Get.back();
-          },
-          child: Text('Confirm'),
-        ),
-      ),
     );
   }
 }

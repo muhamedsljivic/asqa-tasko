@@ -236,11 +236,6 @@ class _UpdateProjectState extends State<UpdateProject> {
                       projectController.projectDescriptionController.text,
                       projectController.selectedStatus.value,
                       chatHeadController.selectedUserIds);
-
-                  Get.snackbar('Success', 'Project updated successfully');
-
-                  // Navigate back or to another screen if needed
-                  Get.back();
                 },
                 text: 'Update Project',
               ),

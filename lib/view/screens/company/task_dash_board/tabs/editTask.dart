@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
+import 'package:task_management_app/view/widget/back_button.dart';
 
 class EditTaskScreen extends StatefulWidget {
   final int taskId;
@@ -47,6 +48,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: backButton(),
         title: Text('Edit Task'),
       ),
       body: Padding(
@@ -184,8 +186,9 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                           _taskTitleController.text, _taskDescController.text,
                           assigneeId: _selectedAssigneeId,
                           status: _taskController.selectedStatus.value);
+                    } else {
+                      Get.snackbar('Error', 'You have to select user');
                     }
-                    Navigator.of(context).pop();
                   },
                   child: Text('Save'),
                   style: ElevatedButton.styleFrom(
