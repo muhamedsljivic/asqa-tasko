@@ -27,7 +27,7 @@ class RewardDialogController extends GetxController {
           rewardedAd = null;
           isLoading = false;
           update();
-          // Get.snackbar('Error', 'Failed to load ad: ${error.message}');
+          Get.snackbar('Error', 'Failed to load ad: ${error.message}');
         },
       ),
     );
@@ -50,14 +50,17 @@ class RewardDialogController extends GetxController {
       rewardedAd!.setImmersiveMode(true);
       rewardedAd!.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-          // Get.find<LoginController>().userCredits.value += 50;
-          // await Get.find<ProfileController>()
-          //     .addCredits(50, Get.find<LoginController>().userId.value);
+          Get.find<LoginController>().userCredits.value += 50;
+          try {
+            await Get.find<ProfileController>().addCredits(50); // ispravljeni poziv metode
+          } catch (e) {
+            Get.snackbar('Error', 'Failed to add credits: $e');
+          }
         },
       );
       rewardedAd = null;
     } else {
-      // Get.snackbar('Error', 'Ad is not loaded yet');
+      Get.snackbar('Error', 'Ad is not loaded yet');
     }
   }
 }

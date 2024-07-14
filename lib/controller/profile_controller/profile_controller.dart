@@ -60,27 +60,44 @@ class ProfileController extends GetxController {
     }
   }
 
-  Future<void> addCredits(int credits, int userID) async {
+  Future<void> addCredits(int credits, [int? value]) async {
     try {
       isLoading.value = true;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
 
-      final response = await http.patch(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/users/${id}/credit'),
-        headers: {
-          "Accept": "application/json",
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: json.encode({
-          "credit": credits,
-        }),
-      );
-      print("CREDITS ${response}");
+      if (token != null) {
+        final response = await http.patch(
+          Uri.parse('https://app.asqa-tasko.com/api/v1/users/${id.value}/credit'),
+          headers: {
+            "Accept": "application/json",
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: json.encode({
+            "credit": credits,
+          }),
+        );
+
+        if (response.statusCode == 200) {
+          // Assuming the response contains the updated credit value
+          final responseData = json.decode(response.body);
+          userCredits.value = responseData['data']['credits'];
+          Get.snackbar('Success', 'Credits added successfully');
+        } else {
+          Get.snackbar('Error', 'Failed to add credits');
+          print('Failed to add credits. Status code: ${response.statusCode}');
+          print('Response body: ${response.body}');
+        }
+      } else {
+        print('Token is null');
+      }
     } catch (error) {
       print('Error adding credits: $error');
+      Get.snackbar('Error', 'Error adding credits: $error');
+    } finally {
+      isLoading.value = false;
     }
   }
 
