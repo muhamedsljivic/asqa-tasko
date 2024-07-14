@@ -37,100 +37,104 @@ class ProjectController extends GetxController {
 
   Future<void> fetchProject(int projectID) async {
     try {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? token = prefs.getString('token');
+
+        if (token == null) {
+            print('Error: No token found');
+            throw Exception('No token found');
+        }
+
+        final url = Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID');
+        print('Fetching project with ID: $projectID from URL: $url');
+
+        final response = await http.get(
+            url,
+            headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+            },
+        );
+
+        print('Response status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+
+        if (response.statusCode == 200) {
+            Map<String, dynamic> responseData = json.decode(response.body);
+            var projectData = responseData['data'];
+
+            projectNameController.text = projectData['project_name'];
+            projectDescriptionController.text = projectData['project_desc'];
+            selectedStatus.value = projectData['statuses'];
+
+            // Handle assignees
+            if (projectData['assignee_to'] != null) {
+                assignees.assignAll((projectData['assignee_to'] as List)
+                    .map((assignee) => User.fromJson(assignee))
+                    .toList());
+            }
+        } else {
+            print('Error: Failed to fetch project with status code ${response.statusCode}');
+            throw Exception('Failed to fetch project');
+        }
+    } catch (e) {
+        print('Error: $e');
+        throw e;
+    }
+}
+
+
+
+  Future<void> fetchProjects() async {
+    try {
+      isLoading.value = true;
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
 
       if (token == null) {
         print('Error: No token found');
-        throw Exception('No token found');
+        isLoading.value = false;
+        return;
       }
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
       );
 
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       if (response.statusCode == 200) {
         Map<String, dynamic> responseData = json.decode(response.body);
-        var projectData = responseData['data'];
 
-        projectNameController.text = projectData['project_name'];
-        projectDescriptionController.text = projectData['project_desc'];
-        selectedStatus.value = projectData['statuses'];
+        print('Response Data: $responseData');
 
-        // Handle assignees
-        if (projectData['assignee_to'] != null) {
-          assignees.assignAll((projectData['assignee_to'] as List)
-              .map((assignee) => User.fromJson(assignee))
-              .toList());
+        if (responseData.containsKey('data') && responseData['data'] != null) {
+          List<dynamic> projectsData = responseData['data'];
+
+          projects.clear();
+          for (var project in projectsData) {
+            projects.add(ProjectModel.fromJson(project));
+          }
+          print('Projects data: $projectsData');
+          print('Projects loaded: ${projects.length}');
+        } else {
+          print('Error: Invalid response data');
         }
       } else {
-        print(
-            'Error: Failed to fetch project with status code ${response.statusCode}');
-        throw Exception('Failed to fetch project');
+        print('Error: Failed to fetch projects with status code ${response.statusCode}');
       }
     } catch (e) {
       print('Error: $e');
-      throw e;
-    }
-  }
-
-Future<void> fetchProjects() async {
-  try {
-    isLoading.value = true;
-
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-
-    if (token == null) {
-      print('Error: No token found');
+    } finally {
       isLoading.value = false;
-      return;
     }
-
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-
-    if (response.statusCode == 200) {
-      Map<String, dynamic> responseData = json.decode(response.body);
-
-      print('Response Data: $responseData');
-
-      if (responseData.containsKey('data') && responseData['data'] != null) {
-        List<dynamic> projectsData = responseData['data'];
-
-        projects.clear();
-        for (var project in projectsData) {
-          projects.add(ProjectModel.fromJson(project));
-        }
-        print('Projects data: $projectsData');
-        print('Projects loaded: ${projects.length}');
-      } else {
-        print('Error: Invalid response data');
-      }
-    } else {
-      print('Error: Failed to fetch projects with status code ${response.statusCode}');
-    }
-  } catch (e) {
-    print('Error: $e');
-  } finally {
-    isLoading.value = false;
   }
-}
-
-
-
 
   Future<bool> addProject(
     String name, String description, List<int> assignee_to) async {
@@ -218,21 +222,23 @@ Future<void> fetchProjects() async {
         body: json.encode({
           'project_name': name,
           'project_desc': description,
-          'statuses': "starting",
-          'assignee_to':
-              assignees.map((user) => user.id).toList(), // Update assignees
+          'statuses': status,
+          'assignee_to': assignee_to, // Update assignees
         }),
       );
+
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
 
       if (response.statusCode == 202) {
         fetchProjects(); // Refresh the project list after updating
       } else {
-        print(
-            'Error: Failed to update project with status code ${response.statusCode}');
+        print('Error: Failed to update project with status code ${response.statusCode}');
         throw Exception('Failed to update project');
       }
     } catch (e) {
       print('Error: $e');
+      Get.snackbar('Error', 'Failed to update project: $e');
       throw e;
     }
   }
