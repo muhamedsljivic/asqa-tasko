@@ -14,7 +14,7 @@ class ProjectModel {
   final DateTime? deletedAt;
   final String? bucketStatus;
   final List<TaskModel> tasks;
-  final int userCount;
+  final int userCount; // Dodali smo userCount
 
   ProjectModel({
     this.id,
@@ -29,7 +29,7 @@ class ProjectModel {
     this.deletedAt,
     this.bucketStatus,
     this.tasks = const [],
-    required this.userCount,
+    required this.userCount, // Dodali smo userCount
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
@@ -53,7 +53,7 @@ class ProjectModel {
       projectDesc: json['project_desc'],
       statuses: json['statuses'],
       assignees: assignees,
-      indicatorProgress: json['indicator_progress'] ?? 0.0,
+      indicatorProgress: getStatusProgress(json['statuses']),
       isPublic: json['is_public'] == 'yes',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
@@ -66,7 +66,20 @@ class ProjectModel {
           : null,
       bucketStatus: json['bucket_status'],
       tasks: tasks,
-      userCount: json['user_count'] ?? 0,
+      userCount: json['user_count'] ?? 0, // Dodali smo userCount
     );
+  }
+
+  static double getStatusProgress(String? status) {
+    switch (status) {
+      case 'starting':
+        return 0.1;
+      case 'in_progress':
+        return 0.5;
+      case 'completed':
+        return 1.0;
+      default:
+        return 0.0;
+    }
   }
 }
