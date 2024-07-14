@@ -3,15 +3,30 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/notification_model/notification_model.dart';
+import 'dart:async'; // Import for Timer
 
 class NotificationController extends GetxController {
   var notifications = <NotificationModel>[].obs;
   var isLoading = false.obs;
+  Timer? _timer; // Timer za periodično osvježavanje
 
   @override
   void onInit() {
     super.onInit();
     fetchNotifications();
+    _startTimer(); // Pokretanje tajmera za periodično osvježavanje
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel(); // Zaustavljanje tajmera prilikom zatvaranja kontrolera
+    super.onClose();
+  }
+
+  void _startTimer() {
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) { // Osvježavanje svakih 30 sekundi
+      fetchNotifications();
+    });
   }
 
   Future<void> fetchNotifications() async {
