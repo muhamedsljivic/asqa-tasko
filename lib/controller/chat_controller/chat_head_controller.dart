@@ -7,6 +7,9 @@ import 'package:http/http.dart' as http;
 class ChatHeadController extends GetxController {
   var chatHeads = <ChatHeadModel>[].obs;
   var searchResults = <ChatHeadModel>[].obs;
+  var searchResultsProject = <ChatHeadModel>[].obs;
+  var usersOnProject = <ChatHeadModel>[].obs;
+  var connectedUsers = <ChatHeadModel>[].obs;
   var isSearching = false.obs;
   var selectedUserIds = <int>[].obs;
 
@@ -90,7 +93,12 @@ class ChatHeadController extends GetxController {
 
   Future<String?> checkConnectionStatus(int userId, int connectionId) async {
     List? connections = await fetchSingleUsersConnections(userId);
-    if (connections != null) {
+    List? connections2 = await fetchSingleUsersConnections(connectionId);
+
+    // print('Connections for user $userId: $connections');
+    // print('Connections for user $connectionId: $connections2');
+
+    if (connections != null && connections2 != null) {
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
                 connection['connection_id'] == connectionId) ||
@@ -101,6 +109,19 @@ class ChatHeadController extends GetxController {
           }
         }
       }
+
+      for (var connection in connections2) {
+        if ((connection['user_id'] == userId &&
+                connection['connection_id'] == connectionId) ||
+            (connection['user_id'] == connectionId &&
+                connection['connection_id'] == userId)) {
+          if (connection['status'] == 'pending' &&
+              connection['connection_id'] == userId) {
+            return 'should_confirm';
+          }
+        }
+      }
+
       for (var connection in connections) {
         if ((connection['user_id'] == userId &&
                 connection['connection_id'] == connectionId) ||
@@ -109,10 +130,9 @@ class ChatHeadController extends GetxController {
           return connection['status'];
         }
       }
-      return 'connect';
-    } else {
-      return null;
     }
+
+    return 'connect';
   }
 
   Future<void> fetchAcceptedConnectionsExcludingCurrentUser() async {
@@ -121,7 +141,7 @@ class ChatHeadController extends GetxController {
       String? token = prefs.getString('token');
       int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/users'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/users/${currentUserId}'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -130,32 +150,96 @@ class ChatHeadController extends GetxController {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
-        chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
-          return ChatHeadModel(
-            profileImage: user['profile_picture'] ?? 'assets/images/user.png',
-            name: user['name'] ?? '',
-            lastName: user['last_name'] ?? '',
-            userID: user['id'],
-            msg: 'Hi !!!',
-            time: 'Just now',
-            unreadMsg: false,
-            connectionStatus: user['connection_status'] ?? 'connect',
-          );
-        })));
+        List<ChatHeadModel> acceptedConnections = [];
 
-        // Filter only accepted connections excluding the current user
-        chatHeads.assignAll(chatHeads
-            .where((chatHead) =>
-                chatHead.connectionStatus == 'accepted' &&
-                chatHead.userID != currentUserId)
-            .toList());
-        searchResults
-            .assignAll(chatHeads); // Initially, show all accepted connections
+        for (var user in responseData) {
+          List connections = user['connections'] ?? [];
+          bool isAccepted = connections.any((conn) =>
+              conn['status'] == 'accepted' &&
+              conn['connection_id'] != currentUserId);
+          print(connections);
+          if (isAccepted && user['id'] != currentUserId) {
+            acceptedConnections.add(ChatHeadModel(
+              profileImage:
+                  user['profile_picture'] ?? 'assets/images/profile_icon.png',
+              name: user['name'] ?? '',
+              lastName: user['last_name'] ?? '',
+              userID: user['id'],
+              msg: 'Hi !!!',
+              time: 'Just now',
+              unreadMsg: false,
+              connectionStatus: 'accepted',
+            ));
+          }
+        }
+
+        chatHeads.assignAll(acceptedConnections);
+        // searchResultsProject.assignAll(chatHeads);
       } else {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
       Get.snackbar('Error', 'An error occurred while fetching users');
+    }
+  }
+
+  Future<void> fetchProjectUsers() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+      int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/users/$currentUserId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body)['data'];
+        List<ChatHeadModel> acceptedConnections = [];
+
+        // Extracting connections and filtering for accepted ones
+        List connections = responseData['connections'] ?? [];
+        for (var conn in connections) {
+          if (conn['status'] == 'accepted' &&
+              conn['connection_id'] != currentUserId) {
+            acceptedConnections.add(ChatHeadModel(
+              profileImage: responseData['profile_picture'] ??
+                  'assets/images/profile_icon.png',
+              name: responseData['name'] ?? '',
+              lastName: responseData['last_name'] ?? '',
+              userID: conn[
+                  'connection_id'], // Use connection_id to identify the user
+              msg: 'Hi !!!',
+              time: 'Just now',
+              unreadMsg: false,
+              connectionStatus: 'accepted',
+            ));
+          }
+        }
+        searchResultsProject.assignAll(acceptedConnections);
+        usersOnProject.assignAll(acceptedConnections);
+      } else {
+        Get.snackbar('Error', 'Failed to load users');
+      }
+    } catch (error) {
+      Get.snackbar('Error', 'An error occurred while fetching users');
+      print(error);
+    }
+  }
+
+  void searchProjectConnections(String query) {
+    if (query.isEmpty) {
+      searchResultsProject.assignAll(usersOnProject);
+    } else {
+      var filteredResults = usersOnProject.where((user) {
+        return user.name.toLowerCase().contains(query.toLowerCase()) ||
+            user.lastName!.toLowerCase().contains(query.toLowerCase());
+      }).toList();
+
+      searchResultsProject.assignAll(filteredResults);
     }
   }
 
@@ -169,6 +253,36 @@ class ChatHeadController extends GetxController {
         return chatHead.name.toLowerCase().contains(query.toLowerCase()) ||
             chatHead.lastName!.toLowerCase().contains(query.toLowerCase());
       }).toList());
+    }
+  }
+
+  Future<void> acceptRequest(int userID) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    String url = 'https://app.asqa-tasko.com/api/connections/accept/$userID';
+
+    print('URL: $url');
+    if (token != null) {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('Status kod: ${response.statusCode}');
+      if (response.statusCode == 200) {
+        print('Zahtjev za konekciju prihvaćen: $userID');
+      } else {
+        Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
+        print(
+            'Neuspješno prihvatanje zahtjeva za konekciju. Status kod: ${response.statusCode}');
+        print('Tijelo odgovora: ${response.body}');
+      }
+    } else {
+      Get.snackbar('Greška', 'Token nedostaje');
+      print('Token nedostaje');
     }
   }
 

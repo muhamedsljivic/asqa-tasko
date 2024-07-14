@@ -50,7 +50,7 @@ class RewardDialogController extends GetxController {
       rewardedAd!.setImmersiveMode(true);
       rewardedAd!.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-          // Get.find<LoginController>().userCredits.value += 50;
+          Get.find<LoginController>().userCredits.value += 50;
           // await Get.find<ProfileController>()
           //     .addCredits(50, Get.find<LoginController>().userId.value);
         },
