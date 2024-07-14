@@ -60,7 +60,6 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
                 itemCount: controller.searchResultsProject.length,
                 itemBuilder: (context, index) {
                   var data = controller.searchResultsProject[index];
-                  print(data);
                   return GestureDetector(
                     onTap: () {
                       controller.toggleUserSelection(data.userID);

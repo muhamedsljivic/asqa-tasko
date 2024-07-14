@@ -52,7 +52,8 @@ class RewardDialogController extends GetxController {
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
           Get.find<LoginController>().userCredits.value += 50;
           try {
-            await Get.find<ProfileController>().addCredits(50); // ispravljeni poziv metode
+            await Get.find<ProfileController>()
+                .addCredits(50); // ispravljeni poziv metode
           } catch (e) {
             Get.snackbar('Error', 'Failed to add credits: $e');
           }
