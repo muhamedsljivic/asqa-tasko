@@ -189,7 +189,7 @@ class ChatHeadController extends GetxController {
       String? token = prefs.getString('token');
       int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/users/$currentUserId'),
+        Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -197,21 +197,20 @@ class ChatHeadController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        var responseData = json.decode(response.body)['data'];
+        var responseData = json.decode(response.body);
         List<ChatHeadModel> acceptedConnections = [];
+        print(responseData);
 
         // Extracting connections and filtering for accepted ones
-        List connections = responseData['connections'] ?? [];
+        List connections = responseData ?? [];
         for (var conn in connections) {
-          if (conn['status'] == 'accepted' &&
-              conn['connection_id'] != currentUserId) {
+          if (conn['status'] == 'accepted') {
             acceptedConnections.add(ChatHeadModel(
-              profileImage: responseData['profile_picture'] ??
-                  'assets/images/profile_icon.png',
-              name: responseData['name'] ?? '',
-              lastName: responseData['last_name'] ?? '',
-              userID: conn[
-                  'connection_id'], // Use connection_id to identify the user
+              profileImage:
+                  conn['profile_picture'] ?? 'assets/images/profile_icon.png',
+              name: conn['connection_name'] ?? '',
+              lastName: conn['last_name'] ?? '',
+              userID: conn['connection_id'],
               msg: 'Hi !!!',
               time: 'Just now',
               unreadMsg: false,
@@ -226,6 +225,8 @@ class ChatHeadController extends GetxController {
       }
     } catch (error) {
       Get.snackbar('Error', 'An error occurred while fetching users');
+      usersOnProject.clear();
+      searchResultsProject.clear();
       print(error);
     }
   }
