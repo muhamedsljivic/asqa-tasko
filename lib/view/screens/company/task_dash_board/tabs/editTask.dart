@@ -179,7 +179,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     User? selectedUser = _projectController.assignees
                         .firstWhereOrNull(
                             (user) => user.id == _selectedAssigneeId);
-                    print(_selectedAssigneeId);
+                    print(_taskTitleController.text);
 
                     if (selectedUser != null) {
                       _taskController.updateTask(widget.taskId,

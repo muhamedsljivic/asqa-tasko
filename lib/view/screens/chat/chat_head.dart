@@ -166,48 +166,70 @@ class ChatHeadTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: kPrimaryColor,
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 8,
-            offset: const Offset(2, 2),
-            color: kBlackColor.withOpacity(0.05),
-          ),
-        ],
-        borderRadius: RadiusHandler.radius10,
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          splashColor: kBlackColor.withOpacity(0.02),
-          highlightColor: kBlackColor.withOpacity(0.02),
-        ),
-        child: Builder(
-          builder: (context) {
-            final ChatHeadController chatHeadController =
-                Get.put(ChatHeadController());
+    final ChatHeadController chatHeadController = Get.put(ChatHeadController());
 
-            return FutureBuilder<SharedPreferences>(
-              future: SharedPreferences.getInstance(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return CircularProgressIndicator();
-                }
+    return FutureBuilder<SharedPreferences>(
+      future: SharedPreferences.getInstance(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return CircularProgressIndicator();
+        }
 
-                SharedPreferences prefs = snapshot.data!;
+        SharedPreferences prefs = snapshot.data!;
+        String? currentUserIDString = prefs.getString('user_id');
+        int currentUserID = int.parse(currentUserIDString ?? '');
 
-                String? currentUserIDString = prefs.getString('user_id');
-                int currentUserID = int.parse(currentUserIDString ?? '');
+        // Check if the current user ID matches the userID of this chat head
+        if (userID == currentUserID) {
+          return SizedBox
+              .shrink(); // Skip rendering if it's the current user's chat head
+        }
 
-                // Check if the current user ID matches the userID of this chat head
-                if (userID == currentUserID) {
-                  return SizedBox
-                      .shrink(); // Skip rendering if it's the current user's chat head
-                }
+        return FutureBuilder<String?>(
+          future: _checkConnectionStatus(userID, chatHeadController),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return CircularProgressIndicator();
+            }
 
-                return ListTile(
+            // Check if the status is accepted and skip rendering
+            if (snapshot.data == "accepted" ||
+                snapshot.data == "should_confirm") {
+              return SizedBox.shrink();
+            }
+
+            String buttonText = '';
+            Color buttonColor = kPrimaryColor;
+            if (snapshot.data == "pending") {
+              buttonText = "Pending";
+              buttonColor = Colors.orange;
+            } else if (snapshot.data == "connect") {
+              buttonText = "Connect";
+              buttonColor = Colors.blue;
+            } else if (snapshot.data == 'should_confirm') {
+              buttonText = "Confirm";
+              buttonColor = Colors.green;
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: kPrimaryColor,
+                boxShadow: [
+                  BoxShadow(
+                    blurRadius: 8,
+                    offset: const Offset(2, 2),
+                    color: kBlackColor.withOpacity(0.05),
+                  ),
+                ],
+                borderRadius: RadiusHandler.radius10,
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  splashColor: kBlackColor.withOpacity(0.02),
+                  highlightColor: kBlackColor.withOpacity(0.02),
+                ),
+                child: ListTile(
                   shape: RadiusHandler.roundedRadius10,
                   tileColor: kPrimaryColor,
                   contentPadding:
@@ -216,8 +238,9 @@ class ChatHeadTiles extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       personProfileImage(
-                          profileImage ?? 'assets/images/user.png',
-                          online ?? false),
+                        profileImage ?? 'assets/images/user.png',
+                        online ?? false,
+                      ),
                     ],
                   ),
                   title: MyText(
@@ -238,51 +261,29 @@ class ChatHeadTiles extends StatelessWidget {
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      FutureBuilder<String?>(
-                        future:
-                            _checkConnectionStatus(userID, chatHeadController),
-                        builder: (context, snapshot) {
-                          String buttonText = '';
-                          Color buttonColor = kPrimaryColor;
-                          if (snapshot.data == "pending") {
-                            buttonText = "Pending";
-                            buttonColor = Colors.orange;
-                          } else if (snapshot.data == "accepted") {
-                            buttonText = "Accepted";
-                            buttonColor = Colors.blue;
-                          } else if (snapshot.data == "connect") {
-                            buttonText = "Connect";
-                            buttonColor = Colors.blue;
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (snapshot.data == 'connect') {
+                            chatHeadController.sendConnection(
+                                currentUserID, userID!);
                           } else if (snapshot.data == 'should_confirm') {
-                            buttonText = "Confirm";
-                            buttonColor = Colors.green;
+                            _showConfirmationDialog(context, currentUserID,
+                                userID!, chatHeadController);
                           }
-
-                          return ElevatedButton(
-                            onPressed: () async {
-                              if (snapshot.data == 'connect') {
-                                chatHeadController.sendConnection(
-                                    currentUserID, userID!);
-                              } else if (snapshot.data == 'should_confirm') {
-                                _showConfirmationDialog(context, currentUserID,
-                                    userID!, chatHeadController);
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: buttonColor,
-                            ),
-                            child: Text(buttonText),
-                          );
                         },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: buttonColor,
+                        ),
+                        child: Text(buttonText),
                       ),
                     ],
                   ),
-                );
-              },
+                ),
+              ),
             );
           },
-        ),
-      ),
+        );
+      },
     );
   }
 
