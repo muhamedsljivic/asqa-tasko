@@ -39,6 +39,7 @@ class ENotifications extends StatelessWidget {
                             time: data.createdAt.toString(),
                             requestToJoin: data.data['requestToJoin'] ?? false,
                             type: data.type,
+                            connectionId: data.connectionId, // Dodano
                           );
                         },
                       );
