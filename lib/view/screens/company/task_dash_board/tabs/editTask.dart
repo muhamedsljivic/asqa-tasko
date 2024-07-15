@@ -24,7 +24,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   final ProjectController _projectController = Get.put(ProjectController());
   final TextEditingController _taskTitleController = TextEditingController();
   final TextEditingController _taskDescController = TextEditingController();
-  final RxInt _selectedAssigneeId = RxInt(-1);
+  var _selectedAssigneeId = 0.obs;
 
   @override
   void initState() {
@@ -40,9 +40,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
     if (task != null) {
       _taskTitleController.text = task.name;
       _taskDescController.text = task.description;
-      _selectedAssigneeId.value =
-          // ignore: unnecessary_null_comparison
-          task.assigneeId == null ? -1 : task.assigneeId;
+      _selectedAssigneeId.value = task.assignee?.id ?? 0; // Dodao sam proveru za assignee
       _taskController.selectedStatus.value = task.status;
     }
   }
@@ -117,7 +115,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: 16),
                 Obx(() {
                   if (_taskController.selectedStatus.value != "") {
                     return DropdownButton<String>(
@@ -163,7 +161,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         Obx(() {
                           return DropdownButton<int>(
                             isExpanded: true,
-                            value: _selectedAssigneeId.value == -1
+                            value: _selectedAssigneeId.value == 0
                                 ? null
                                 : _selectedAssigneeId.value,
                             items: _projectController.assignees.map((user) {
@@ -173,7 +171,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                               );
                             }).toList(),
                             onChanged: (int? userId) {
-                              _selectedAssigneeId.value = userId!;
+                              _selectedAssigneeId.value = userId ?? 0;
                             },
                             hint: Text('Select Assignee'),
                           );
@@ -184,21 +182,25 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                 ),
                 SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     User? selectedUser = _projectController.assignees
                         .firstWhereOrNull(
                             (user) => user.id == _selectedAssigneeId.value);
 
                     if (selectedUser != null) {
-                      _taskController.updateTask(
+                      await _taskController.updateTask(
                         widget.taskId,
                         _taskTitleController.text,
                         _taskDescController.text,
                         assigneeId: _selectedAssigneeId.value,
                         status: _taskController.selectedStatus.value,
                       );
+                      Get.snackbar('Success', 'Task updated successfully',
+                          snackPosition: SnackPosition.BOTTOM,
+                          backgroundColor: Colors.green,
+                          colorText: Colors.white);
                     } else {
-                      Get.snackbar('Error', 'You have to select a user');
+                      Get.snackbar('Error', 'You have to select user');
                     }
                   },
                   child: Text('Save'),
