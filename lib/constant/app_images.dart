@@ -1,4 +1,3 @@
-
 const kLogo = 'assets/images/logo.png';
 const kLogoSmall = 'assets/images/logo_small.png';
 const kGetStartedImage = 'assets/images/getStarted.png';
@@ -13,6 +12,7 @@ const kClock = 'assets/images/clock_icon.png';
 const kClockLight = 'assets/images/clock_light.png';
 const kHomeIcon = 'assets/images/home.png';
 const kNotificationIcon = 'assets/images/notification_icon.png';
+const kNotificationUnreadIcon = 'assets/images/unread_notification.png';
 const kTaskIcon = 'assets/images/task.png';
 const kMessageIcon = 'assets/images/message_icon.png';
 const kProfileIcon = 'assets/images/profile_icon.png';

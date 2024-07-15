@@ -172,27 +172,28 @@ class ChatHeadTiles extends StatelessWidget {
       future: SharedPreferences.getInstance(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return CircularProgressIndicator();
+          return Center(
+            child: CircularProgressIndicator(),
+          );
         }
 
         SharedPreferences prefs = snapshot.data!;
         String? currentUserIDString = prefs.getString('user_id');
         int currentUserID = int.parse(currentUserIDString ?? '');
 
-        // Check if the current user ID matches the userID of this chat head
         if (userID == currentUserID) {
-          return SizedBox
-              .shrink(); // Skip rendering if it's the current user's chat head
+          return SizedBox.shrink();
         }
 
         return FutureBuilder<String?>(
           future: _checkConnectionStatus(userID, chatHeadController),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return CircularProgressIndicator();
+              return Center(
+                child: CircularProgressIndicator(),
+              );
             }
 
-            // Check if the status is accepted and skip rendering
             if (snapshot.data == "accepted" ||
                 snapshot.data == "should_confirm") {
               return SizedBox.shrink();
@@ -286,44 +287,43 @@ class ChatHeadTiles extends StatelessWidget {
       },
     );
   }
+}
 
-  Future<void> _showConfirmationDialog(BuildContext context, int currentUserID,
-      int userID, ChatHeadController chatHeadController) async {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Confirm Connection'),
-          content: const Text('Do you want to confirm this connection?'),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('No'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: const Text('Yes'),
-              onPressed: () {
-                chatHeadController.acceptRequest(userID);
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
+Future<void> _showConfirmationDialog(BuildContext context, int currentUserID,
+    int userID, ChatHeadController chatHeadController) async {
+  return showDialog<void>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text('Confirm Connection'),
+        content: const Text('Do you want to confirm this connection?'),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('No'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          TextButton(
+            child: const Text('Yes'),
+            onPressed: () {
+              chatHeadController.acceptRequest(userID);
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
 
-  Future<String?> _checkConnectionStatus(
-      int? listedUserID, chatHeadController) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? currentUserIDString = prefs.getString('user_id');
-    int currentUserID = int.parse(currentUserIDString!);
+Future<String?> _checkConnectionStatus(
+    int? listedUserID, chatHeadController) async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? currentUserIDString = prefs.getString('user_id');
+  int currentUserID = int.parse(currentUserIDString!);
 
-    return chatHeadController.checkConnectionStatus(
-        currentUserID, listedUserID!);
-  }
+  return chatHeadController.checkConnectionStatus(currentUserID, listedUserID!);
 }
 
 Widget personProfileImage(String profileImage, bool online) {

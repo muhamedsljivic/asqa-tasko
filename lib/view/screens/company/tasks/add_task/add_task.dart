@@ -1,4 +1,3 @@
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/constant/app_colors.dart';
@@ -115,32 +114,6 @@ class AddTask extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 3),
-                      child: GestureDetector(
-                        onTap: () async {
-                          // Handle user selection
-                        },
-                        child: DottedBorder(
-                          borderType: BorderType.RRect,
-                          radius: const Radius.circular(100),
-                          color: kSecondaryColor,
-                          child: const ClipRRect(
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(100)),
-                            child: SizedBox(
-                              height: 38,
-                              width: 38,
-                              child: Icon(
-                                Icons.add,
-                                size: 30,
-                                color: kSecondaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                     Expanded(
                       child: Obx(() => Wrap(
                             spacing: 8.0,

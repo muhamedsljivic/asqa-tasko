@@ -79,7 +79,7 @@ class _TasksState extends State<Tasks> {
                             data.description,
                             data.status,
                             widget.projectId!,
-                            data.assigneTo);
+                            data.assignee);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -135,7 +135,7 @@ class _TasksState extends State<Tasks> {
               children: [
                 Expanded(
                   child: Text(
-                    taskName,
+                    "a",
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.black,
                       fontSize: 16,
