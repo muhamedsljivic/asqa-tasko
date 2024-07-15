@@ -57,16 +57,16 @@ class NotificationController extends GetxController {
           List<NotificationModel> newNotifications = responseData
               .map((json) => NotificationModel.fromJson(json))
               .toList();
-          
+
           bool hasNewNotifications = checkForNewNotifications(newNotifications);
-          
+
           notifications.value = newNotifications;
           print('Notifikacije uspješno dohvaćene: ${notifications.length}');
-          
+
           if (hasNewNotifications) {
             playNotificationSound();
           }
-          
+
           checkForUnreadNotifications();
         } else if (responseData is Map && responseData.containsKey('message')) {
           print('No unread notifications: ${responseData['message']}');
@@ -81,7 +81,6 @@ class NotificationController extends GetxController {
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
-      Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
 
@@ -105,12 +104,14 @@ class NotificationController extends GetxController {
   }
 
   void checkForUnreadNotifications() {
-    hasUnreadNotifications.value = notifications.any((notification) => notification.read == false);
+    hasUnreadNotifications.value =
+        notifications.any((notification) => notification.read == false);
   }
 
   Future<void> playNotificationSound() async {
     try {
-      await audioPlayer.play(AssetSource('sounds/notification_sound.mp3')); // Make sure the path is correct
+      await audioPlayer.play(AssetSource(
+          'sounds/notification_sound.mp3')); // Make sure the path is correct
     } catch (e) {
       print('Error playing notification sound: $e');
     }
@@ -145,7 +146,6 @@ class NotificationController extends GetxController {
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
-      Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
   }
@@ -179,7 +179,6 @@ class NotificationController extends GetxController {
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
-      Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
   }
@@ -213,7 +212,6 @@ class NotificationController extends GetxController {
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
-      Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
   }

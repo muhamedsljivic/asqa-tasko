@@ -281,7 +281,6 @@ class ChatHeadController extends GetxController {
         print('Tijelo odgovora: ${response.body}');
       }
     } else {
-      Get.snackbar('Greška', 'Token nedostaje');
       print('Token nedostaje');
     }
   }
