@@ -34,7 +34,6 @@ const Map<String, double> statusProgressMap = {
   // Dodajte ostale statuse po potrebi
 };
 
-
 // ignore: must_be_immutable
 class TasKWidget extends StatelessWidget {
   final ProjectModel project;
@@ -57,6 +56,7 @@ class TasKWidget extends StatelessWidget {
         shadowColor: kBlackColor.withOpacity(0.2),
         child: InkWell(
           onTap: () => {
+            print(project.ownerID),
             Get.to(
               () => TaskDashBoard(
                 id: project.id,
@@ -66,6 +66,7 @@ class TasKWidget extends StatelessWidget {
                 urgentProject: project.statuses == 'starting',
                 indicatorProgress: project.indicatorProgress,
                 assignees: project.assignees,
+                ownerID: project.ownerID,
               ),
             ),
           },

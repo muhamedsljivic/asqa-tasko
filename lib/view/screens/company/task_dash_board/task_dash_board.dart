@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/company/projects/update_project/update_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
@@ -24,9 +25,11 @@ class TaskDashBoard extends StatefulWidget {
     this.indicatorProgress,
     this.haveRequestToJoin = false,
     this.assignees,
+    this.ownerID,
   }) : super(key: key);
 
   final int? id;
+  final int? ownerID;
   final String? projectTitle;
   final String? projectDesc;
   final bool? urgentProject;
@@ -43,11 +46,20 @@ class TaskDashBoard extends StatefulWidget {
 class _TaskDashBoardState extends State<TaskDashBoard>
     with SingleTickerProviderStateMixin {
   final ProjectController _projectController = Get.put(ProjectController());
+  int? userId;
 
   @override
   void initState() {
     super.initState();
+    _loadUserId();
     // _projectController.fetchProject(widget.id!);
+  }
+
+  Future<void> _loadUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      userId = int.parse(prefs.getString('user_id')!);
+    });
   }
 
   @override
@@ -71,69 +83,72 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                       color: kBlackColor2,
                     ),
                     actions: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 5),
-                        child: PopupMenuButton(
-                          itemBuilder: (context) {
-                            return [
-                              PopupMenuItem(
-                                onTap: () async {
-                                  Get.to(() => UpdateProject(
-                                        projectID: widget.id!,
-                                      ));
+                      widget.ownerID == userId
+                          ? Padding(
+                              padding: const EdgeInsets.only(right: 5),
+                              child: PopupMenuButton(
+                                itemBuilder: (context) {
+                                  return [
+                                    PopupMenuItem(
+                                      onTap: () async {
+                                        Get.to(() => UpdateProject(
+                                              projectID: widget.id!,
+                                            ));
+                                      },
+                                      child: MyText(
+                                        text: 'Edit Project',
+                                        size: 12,
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return AlertDialog(
+                                              title: Text('Confirm Delete'),
+                                              content: Text(
+                                                  'Are you sure you want to delete the project?'),
+                                              actions: <Widget>[
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: Text('No'),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () {
+                                                    _projectController
+                                                        .deleteProject(
+                                                            widget.id!);
+                                                    Navigator.of(context).pop();
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: Text('Yes'),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: MyText(
+                                        text: 'Delete Project',
+                                        size: 12,
+                                      ),
+                                    ),
+                                  ];
                                 },
-                                child: MyText(
-                                  text: 'Edit Project',
-                                  size: 12,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(
+                                  Icons.more_vert,
+                                  color: kSecondaryColor,
+                                  size: 30,
                                 ),
                               ),
-                              PopupMenuItem(
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return AlertDialog(
-                                        title: Text('Confirm Delete'),
-                                        content: Text(
-                                            'Are you sure you want to delete the project?'),
-                                        actions: <Widget>[
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).pop();
-                                            },
-                                            child: Text('No'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              _projectController
-                                                  .deleteProject(widget.id!);
-                                              Navigator.of(context).pop();
-                                              Navigator.of(context).pop();
-                                            },
-                                            child: Text('Yes'),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-                                child: MyText(
-                                  text: 'Delete Project',
-                                  size: 12,
-                                ),
-                              ),
-                            ];
-                          },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.more_vert,
-                            color: kSecondaryColor,
-                            size: 30,
-                          ),
-                        ),
-                      ),
+                            )
+                          : SizedBox(),
                     ],
                     expandedHeight: 340,
                     flexibleSpace: ListView(

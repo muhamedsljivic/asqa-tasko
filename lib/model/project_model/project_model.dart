@@ -15,11 +15,13 @@ class ProjectModel {
   final String? bucketStatus;
   final List<TaskModel> tasks;
   final int userCount;
+  final int? ownerID;
 
   ProjectModel({
     this.id,
     required this.projectName,
     required this.projectDesc,
+    this.ownerID,
     this.statuses,
     this.assignees = const [],
     this.indicatorProgress = 0.0,
@@ -45,8 +47,8 @@ class ProjectModel {
       tasks = (json['tasks'] as List)
           .map((taskJson) => TaskModel.fromJson(taskJson))
           .toList();
+      print(json);
     }
-
     return ProjectModel(
       id: json['id'] ?? 0,
       projectName: json['project_name'],
@@ -67,6 +69,7 @@ class ProjectModel {
       bucketStatus: json['bucket_status'],
       tasks: tasks,
       userCount: json['user_count'] ?? 0,
+      ownerID: json['owner_id'],
     );
   }
 

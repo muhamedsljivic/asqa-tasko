@@ -78,7 +78,8 @@ class _TasksState extends State<Tasks> {
                             data.comments,
                             data.description,
                             data.status,
-                            widget.projectId!);
+                            widget.projectId!,
+                            data.assigneTo);
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -99,7 +100,8 @@ class _TasksState extends State<Tasks> {
       List<CommentModel> comments,
       String taskDesc,
       String taskStatus,
-      int projectID) {
+      int projectID,
+      int assigneTo) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -108,11 +110,12 @@ class _TasksState extends State<Tasks> {
             Get.to(() => DetailedTask(
                   taskTitle: taskName,
                   id: taskID,
-                  projectID: projectID,
                   taskDesc: taskDesc,
                   urgentTask: true,
                   comments: comments,
                   taskStatus: taskStatus,
+                  projectID: projectID,
+                  assigneTo: assigneTo,
                 ));
           },
           child: Container(

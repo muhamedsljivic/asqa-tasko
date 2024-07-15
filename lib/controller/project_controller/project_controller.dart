@@ -158,14 +158,12 @@ class ProjectController extends GetxController {
 
         if (responseData.containsKey('data') && responseData['data'] != null) {
           Map<String, dynamic> data = responseData['data'];
-
           String projectName = data['project_name'] ?? '';
           String projectDesc = data['project_desc'] ?? '';
           String statuses = data['statuses'] ?? '';
           bool isPublic = data['is_public'] ?? false;
           String bucketStatus = data['bucket_status'] ?? '';
           int userCount = data['user_count'] ?? 0; // Dodali smo userCount
-
           ProjectModel project = ProjectModel(
             projectName: projectName,
             projectDesc: projectDesc,

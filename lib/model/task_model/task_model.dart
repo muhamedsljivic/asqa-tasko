@@ -17,6 +17,7 @@ class TaskModel {
     this.personsWorking,
     this.indicatorProgress = 0.0,
     this.isSelected = false,
+    this.assigneTo = -1,
     this.comments = const [],
   });
 
@@ -36,6 +37,7 @@ class TaskModel {
   bool isSelected;
   int assigneeId;
   List<CommentModel> comments;
+  int assigneTo;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
@@ -56,6 +58,7 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
+      assigneTo: json['assignee_to_id'],
       assigneeId: json['assignee_to_id'],
       comments: json['comments'] != null
           ? (json['comments'] as List)
