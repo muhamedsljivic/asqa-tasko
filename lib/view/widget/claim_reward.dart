@@ -50,10 +50,11 @@ class RewardDialogController extends GetxController {
       rewardedAd!.setImmersiveMode(true);
       rewardedAd!.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) async {
-          Get.find<LoginController>().userCredits.value += 50;
+          final profileController = Get.find<ProfileController>();
+          profileController.userCredits.value += 50; // Update credits live
+          print("User credits ${profileController.userCredits.value}");
           try {
-            await Get.find<ProfileController>()
-                .addCredits(50); // ispravljeni poziv metode
+            await profileController.addCredits(50); // Persist on server
           } catch (e) {
             Get.snackbar('Error', 'Failed to add credits: $e');
           }

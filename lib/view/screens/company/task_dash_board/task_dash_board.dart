@@ -193,14 +193,6 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                             ),
                           ],
                         ),
-                        child: Center(
-                          child: MyText(
-                            text: 'Tasks',
-                            color: kPrimaryColor,
-                            size: 16,
-                            weight: FontWeight.w500,
-                          ),
-                        ),
                       ),
                     ))
               ];
@@ -241,6 +233,14 @@ class TaskDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String statusFormatted = "";
+    if (projectStatus == "in_progress") {
+      statusFormatted = "In Progress";
+    } else if (projectStatus == "starting") {
+      statusFormatted = "Starting";
+    } else if (projectStatus == "completed") {
+      statusFormatted = "Completed";
+    }
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -262,7 +262,7 @@ class TaskDetails extends StatelessWidget {
               ),
               child: Center(
                 child: MyText(
-                  text: projectStatus,
+                  text: statusFormatted,
                   size: 10,
                   color: kSecondaryColor,
                 ),
@@ -451,5 +451,12 @@ class TaskDetails extends StatelessWidget {
       progressBarColor = kGreenColor;
     }
     return progressBarColor;
+  }
+}
+
+extension StringCapitalization on String {
+  String get capitalizeFirst {
+    if (this.isEmpty) return '';
+    return this[0].toUpperCase() + substring(1);
   }
 }

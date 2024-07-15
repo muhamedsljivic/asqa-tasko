@@ -1,4 +1,4 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
@@ -17,7 +17,7 @@ class CompletedTasks extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: CustomAppBar(
-            title: 'Completed Task',
+            title: 'Completed Projects',
           ),
           body: Obx(() {
             if (controller.isLoading.value) {
@@ -35,7 +35,9 @@ class CompletedTasks extends StatelessWidget {
               );
             }
 
-            var completedTasks = controller.projects.where((project) => project.statuses == 'completed').toList();
+            var completedTasks = controller.projects
+                .where((project) => project.statuses == 'completed')
+                .toList();
 
             return ListView.builder(
               padding: DEFAULT_PADDING,
