@@ -100,27 +100,27 @@ class _DetailedTaskState extends State<DetailedTask>
                     color: kBlackColor2,
                   ),
                   actions: [
-                    widget.assigneTo == userId
-                        ? Padding(
-                            padding: const EdgeInsets.only(right: 5),
-                            child: PopupMenuButton(
-                              itemBuilder: (context) {
-                                return [
-                                  PopupMenuItem(
-                                    onTap: () {
-                                      Future.delayed(
-                                        const Duration(),
-                                        () => Get.to(() => EditTaskScreen(
-                                            taskId: taskId,
-                                            projectId: widget.projectID!)),
-                                      );
-                                    },
-                                    child: MyText(
-                                      text: 'Edit Task',
-                                      size: 12,
-                                    ),
-                                  ),
-                                  PopupMenuItem(
+                    Padding(
+                      padding: const EdgeInsets.only(right: 5),
+                      child: PopupMenuButton(
+                        itemBuilder: (context) {
+                          return [
+                            PopupMenuItem(
+                              onTap: () {
+                                Future.delayed(
+                                  const Duration(),
+                                  () => Get.to(() => EditTaskScreen(
+                                      taskId: taskId,
+                                      projectId: widget.projectID!)),
+                                );
+                              },
+                              child: MyText(
+                                text: 'Edit Task',
+                                size: 12,
+                              ),
+                            ),
+                            widget.assigneTo == userId
+                                ? PopupMenuItem(
                                     onTap: () {
                                       showDialog(
                                         context: context,
@@ -153,18 +153,22 @@ class _DetailedTaskState extends State<DetailedTask>
                                       text: 'Delete Task',
                                       size: 12,
                                     ),
-                                  ),
-                                ];
-                              },
-                              shape: RadiusHandler.roundedRadius10,
-                              child: const Icon(
-                                Icons.more_vert,
-                                color: kSecondaryColor,
-                                size: 30,
-                              ),
-                            ),
-                          )
-                        : SizedBox(),
+                                  )
+                                : PopupMenuItem(
+                                    child: SizedBox(
+                                    width: 0,
+                                    height: 0,
+                                  )),
+                          ];
+                        },
+                        shape: RadiusHandler.roundedRadius10,
+                        child: const Icon(
+                          Icons.more_vert,
+                          color: kSecondaryColor,
+                          size: 30,
+                        ),
+                      ),
+                    )
                   ],
                   expandedHeight: 270,
                   flexibleSpace: ListView(
@@ -328,6 +332,14 @@ class TaskDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String statusFormatted = "";
+    if (taskStatus == "in_progress") {
+      statusFormatted = "In Progress";
+    } else if (taskStatus == "starting") {
+      statusFormatted = "Starting";
+    } else if (taskStatus == "completed") {
+      statusFormatted = "Completed";
+    }
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -349,7 +361,7 @@ class TaskDetails extends StatelessWidget {
               ),
               child: Center(
                 child: MyText(
-                  text: taskStatus,
+                  text: statusFormatted,
                   size: 10,
                   color: kSecondaryColor,
                 ),

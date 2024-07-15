@@ -1,4 +1,4 @@
-import 'package:task_management_app/controller/project_controller/project_controller.dart';  // Import ProjectController
+import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
@@ -17,7 +17,7 @@ class RunningTasks extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: CustomAppBar(
-            title: 'In Progress Tasks',
+            title: 'In Progress Projects',
           ),
           body: Obx(() {
             if (controller.isLoading.value) {
@@ -35,7 +35,9 @@ class RunningTasks extends StatelessWidget {
               );
             }
 
-            var runningTasks = controller.projects.where((project) => project.statuses == 'in_progress').toList();
+            var runningTasks = controller.projects
+                .where((project) => project.statuses == 'in_progress')
+                .toList();
 
             return ListView.builder(
               padding: DEFAULT_PADDING,

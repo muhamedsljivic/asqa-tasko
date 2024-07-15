@@ -35,7 +35,6 @@ class NotificationController extends GetxController {
 
   Future<void> fetchNotifications() async {
     isLoading.value = true;
-    print('Početak dohvaćanja notifikacija');
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -49,10 +48,8 @@ class NotificationController extends GetxController {
         },
       );
 
-      print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
-        print('Response Data: $responseData');
         if (responseData is List) {
           List<NotificationModel> newNotifications = responseData
               .map((json) => NotificationModel.fromJson(json))
@@ -61,7 +58,6 @@ class NotificationController extends GetxController {
           bool hasNewNotifications = checkForNewNotifications(newNotifications);
 
           notifications.value = newNotifications;
-          print('Notifikacije uspješno dohvaćene: ${notifications.length}');
 
           if (hasNewNotifications) {
             playNotificationSound();
@@ -69,7 +65,6 @@ class NotificationController extends GetxController {
 
           checkForUnreadNotifications();
         } else if (responseData is Map && responseData.containsKey('message')) {
-          print('No unread notifications: ${responseData['message']}');
           notifications.clear();
         } else {
           print('Unexpected response format: $responseData');
@@ -85,7 +80,6 @@ class NotificationController extends GetxController {
     }
 
     isLoading.value = false;
-    print('Kraj dohvaćanja notifikacija');
   }
 
   bool checkForNewNotifications(List<NotificationModel> newNotifications) {
@@ -123,7 +117,6 @@ class NotificationController extends GetxController {
     String url =
         'https://app.asqa-tasko.com/api/v1/notifications/$notificationId/read';
 
-    print('URL: $url');
     if (token != null) {
       final response = await http.put(
         Uri.parse(url),
@@ -133,7 +126,6 @@ class NotificationController extends GetxController {
         },
       );
 
-      print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
         notifications
             .removeWhere((notification) => notification.id == notificationId);

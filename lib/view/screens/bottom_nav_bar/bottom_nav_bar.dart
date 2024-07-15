@@ -1,3 +1,4 @@
+import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
 import 'package:task_management_app/view/screens/chat/chat_head.dart';
 import 'package:task_management_app/view/screens/company/c_home/c_home.dart';
 import 'package:task_management_app/view/screens/company/tasks/add_task/add_task.dart';
@@ -28,18 +29,20 @@ class _BottomNavBarState extends State<BottomNavBar> {
   var currentIndex = 0;
   final List<Widget> employeeScreens = const [
     EHome(),
-      ENotifications(),
+    ENotifications(),
     Tasks(),
     ChatHead(),
     EProfile(),
   ];
   final List<Widget> companyScreen = const [
     CHome(),
- 
     SizedBox(),
     ChatHead(),
     Tasks(),
   ];
+
+  final NotificationController notificationController =
+      Get.put(NotificationController());
 
   @override
   Widget build(BuildContext context) {
@@ -113,16 +116,20 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   });
                 },
               ),
-              BottomNavBarItem(
-                icon: kNotificationIcon,
-                label: 'Notification',
-                isSelected: currentIndex == 1,
-                onTap: () {
-                  setState(() {
-                    currentIndex = 1;
-                  });
-                },
-              ),
+              Obx(() {
+                return BottomNavBarItem(
+                  icon: notificationController.hasUnreadNotifications.value
+                      ? kNotificationUnreadIcon
+                      : kNotificationIcon,
+                  label: 'Notification',
+                  isSelected: currentIndex == 1,
+                  onTap: () {
+                    setState(() {
+                      currentIndex = 1;
+                    });
+                  },
+                );
+              }),
               Container(),
               BottomNavBarItem(
                 icon: kMessageIcon,

@@ -95,6 +95,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         SizedBox(height: 10),
                         TextField(
                           controller: _taskTitleController,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelText: 'Task Title',
                             border: OutlineInputBorder(
@@ -105,6 +106,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         SizedBox(height: 10),
                         TextField(
                           controller: _taskDescController,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelText: 'Task Description',
                             border: OutlineInputBorder(
