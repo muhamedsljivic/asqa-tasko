@@ -9,6 +9,7 @@ class TaskModel {
     required this.status,
     this.dueDate,
     this.priority,
+    this.assigneeId = -1,
     this.assignee,
     this.projectTitle,
     this.urgentProject = false,
@@ -33,6 +34,7 @@ class TaskModel {
   bool urgentProject;
   double indicatorProgress;
   bool isSelected;
+  int assigneeId;
   List<CommentModel> comments;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +56,7 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
+      assigneeId: json['assignee_to_id'],
       comments: json['comments'] != null
           ? (json['comments'] as List)
               .map((commentJson) => CommentModel.fromJson(commentJson))

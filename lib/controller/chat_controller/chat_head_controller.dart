@@ -194,7 +194,7 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
-
+      print(token);
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
         List<ChatHeadModel> acceptedConnections = [];
