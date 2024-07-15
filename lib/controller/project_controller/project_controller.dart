@@ -238,6 +238,27 @@ class ProjectController extends GetxController {
     }
   }
 
+  Future<void> updateProjectProgress(int projectId) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse(
+          'https://app.asqa-tasko.com/api/v1/projects/$projectId/update-progress'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      print('Project progress updated successfully');
+    } else {
+      print(
+          'Failed to update project progress. Status code: ${response.statusCode}');
+    }
+  }
+
   Future<void> deleteProject(int id) async {
     isLoading.value = true;
 

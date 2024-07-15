@@ -40,7 +40,8 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
     if (task != null) {
       _taskTitleController.text = task.name;
       _taskDescController.text = task.description;
-      _selectedAssigneeId.value = task.assignee?.id ?? 0; // Dodao sam proveru za assignee
+      _selectedAssigneeId.value =
+          task.assignee?.id ?? 0; // Dodao sam proveru za assignee
       _taskController.selectedStatus.value = task.status;
     }
   }
@@ -197,6 +198,8 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         assigneeId: _selectedAssigneeId.value,
                         status: _taskController.selectedStatus.value,
                       );
+                      await _projectController
+                          .updateProjectProgress(widget.projectId);
                       Get.snackbar('Success', 'Task updated successfully',
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.green,
