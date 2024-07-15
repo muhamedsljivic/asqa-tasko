@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/editTask.dart';
@@ -162,11 +161,6 @@ class _DetailedTaskState extends State<DetailedTask>
                           ];
                         },
                         shape: RadiusHandler.roundedRadius10,
-                        child: const Icon(
-                          Icons.more_vert,
-                          color: kSecondaryColor,
-                          size: 30,
-                        ),
                       ),
                     )
                   ],
@@ -430,24 +424,24 @@ class TaskDetails extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Image.asset(
-                        kClock,
-                        height: 15,
-                      ),
-                      MyText(
-                        text: 'EST. Time',
-                        size: 12,
-                        paddingLeft: 10,
-                      )
+                      // Image.asset(
+                      //   kClock,
+                      //   height: 15,
+                      // ),
+                      // MyText(
+                      //   text: 'EST. Time',
+                      //   size: 12,
+                      //   paddingLeft: 10,
+                      // )
                     ],
                   ),
-                  MyText(
-                    paddingTop: 5,
-                    text: '$timeLeft',
-                    weight: FontWeight.w500,
-                    color: kBlackColor2,
-                    size: 12,
-                  )
+                  // MyText(
+                  //   paddingTop: 5,
+                  //   text: '$timeLeft',
+                  //   weight: FontWeight.w500,
+                  //   color: kBlackColor2,
+                  //   size: 12,
+                  // )
                 ],
               ),
             ),
