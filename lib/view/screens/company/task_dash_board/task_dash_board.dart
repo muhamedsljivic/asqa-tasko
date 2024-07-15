@@ -278,7 +278,7 @@ class TaskDetails extends StatelessWidget {
           collapseText: 'see less',
           maxLines: 2,
           linkEllipsis: true,
-          textAlign: TextAlign.start,
+          textAlign: TextAlign.left,
           linkColor: kSecondaryColor,
           style: const TextStyle(
             fontSize: 12,

@@ -68,8 +68,7 @@ class TaskController extends GetxController {
     });
   }
 
- 
-void fetchTasks(int? projectId) async {
+  void fetchTasks(int? projectId) async {
     isLoading.value = true;
 
     try {
@@ -77,7 +76,8 @@ void fetchTasks(int? projectId) async {
       String? token = prefs.getString('token');
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks?project_id=$projectId'),
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/projects/${projectId}/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -92,7 +92,8 @@ void fetchTasks(int? projectId) async {
 
           tasks.value = data.map((json) => TaskModel.fromJson(json)).toList();
         } else {
-          print('Error: Expected a list, but got ${responseData['data'].runtimeType}');
+          print(
+              'Error: Expected a list, but got ${responseData['data'].runtimeType}');
           tasks.value = [];
         }
       }
@@ -102,7 +103,6 @@ void fetchTasks(int? projectId) async {
       isLoading.value = false;
     }
   }
-
 
   Future<bool> addTask(String title, String description, int projectId,
       int asigneeID, String? status) async {
