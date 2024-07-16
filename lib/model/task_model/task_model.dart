@@ -9,6 +9,7 @@ class TaskModel {
     required this.status,
     this.dueDate,
     this.priority,
+    this.assigneeId, // Dodano polje
     this.assignee,
     this.projectTitle,
     this.urgentProject = false,
@@ -26,6 +27,7 @@ class TaskModel {
   DateTime? dueDate;
   String status;
   String? priority;
+  int? assigneeId; // Dodano polje
   User? assignee;
   String? projectTitle;
   String? timeLeft;
@@ -43,6 +45,7 @@ class TaskModel {
           json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
       status: json['status'] ?? 'No status',
       priority: json['priority'],
+      assigneeId: json['assignee_to_id'], // Dodano polje
       assignee: json['assignee_to'] != null
           ? User.fromJson(json['assignee_to'])
           : null,

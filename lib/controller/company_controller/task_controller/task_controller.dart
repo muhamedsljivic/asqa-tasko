@@ -77,7 +77,7 @@ void fetchTasks(int? projectId) async {
       String? token = prefs.getString('token');
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks?project_id=$projectId'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectId/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
