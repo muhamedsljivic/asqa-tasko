@@ -120,46 +120,46 @@ class _DetailedTaskState extends State<DetailedTask>
                               size: 12,
                             ),
                           ),
-                          widget.assigneTo == userId
-                              ? PopupMenuItem(
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text('Confirm Delete'),
-                                          content: Text(
-                                              'Are you sure you want to delete the task?'),
-                                          actions: <Widget>[
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text('No'),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                _taskController
-                                                    .deleteTask(taskId);
-                                                Get.to(() => BottomNavBar());
-                                              },
-                                              child: Text('Yes'),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  },
-                                  child: MyText(
-                                    text: 'Delete Task',
-                                    size: 12,
-                                  ),
-                                )
-                              : PopupMenuItem(
-                                  child: SizedBox(
-                                  width: 0,
-                                  height: 0,
-                                )),
+                          // widget.assigneTo == userId
+                          //     ?
+                          PopupMenuItem(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text('Confirm Delete'),
+                                    content: Text(
+                                        'Are you sure you want to delete the task?'),
+                                    actions: <Widget>[
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: Text('No'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          _taskController.deleteTask(taskId);
+                                          Get.to(() => BottomNavBar());
+                                        },
+                                        child: Text('Yes'),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
+                            child: MyText(
+                              text: 'Delete Task',
+                              size: 12,
+                            ),
+                          )
+                          // : PopupMenuItem(
+                          //     child: SizedBox(
+                          //     width: 0,
+                          //     height: 0,
+                          //   )),
                         ];
                       },
                       shape: RadiusHandler.roundedRadius10,
