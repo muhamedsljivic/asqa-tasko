@@ -72,14 +72,15 @@ class _TasksState extends State<Tasks> {
                       (context, index) {
                         var data = controller.getTasks[index];
                         return tasksTiles(
-                            data.name,
-                            data.isSelected,
-                            data.taskID,
-                            data.comments,
-                            data.description,
-                            data.status,
-                            widget.projectId!,
-                            data.assigneTo);
+                          data.name,
+                          data.isSelected,
+                          data.taskID,
+                          data.comments,
+                          data.description,
+                          data.status,
+                          widget.projectId!,
+                          data.assigneeId ?? 0, // Provjera null vrijednosti
+                        );
                       },
                       childCount: controller.getTasks.length,
                     ),
@@ -94,14 +95,15 @@ class _TasksState extends State<Tasks> {
   }
 
   Widget tasksTiles(
-      String taskName,
-      bool isSelected,
-      int taskID,
-      List<CommentModel> comments,
-      String taskDesc,
-      String taskStatus,
-      int projectID,
-      int assigneTo) {
+    String taskName,
+    bool isSelected,
+    int taskID,
+    List<CommentModel> comments,
+    String taskDesc,
+    String taskStatus,
+    int projectID,
+    int assigneeId,
+  ) {
     return GetBuilder<TaskController>(
       init: TaskController(),
       builder: (controller) {
@@ -115,7 +117,7 @@ class _TasksState extends State<Tasks> {
                   comments: comments,
                   taskStatus: taskStatus,
                   projectID: projectID,
-                  assigneTo: assigneTo,
+                  assigneTo: assigneeId,
                 ));
           },
           child: Container(

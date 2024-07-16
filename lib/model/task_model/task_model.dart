@@ -9,7 +9,7 @@ class TaskModel {
     required this.status,
     this.dueDate,
     this.priority,
-    this.assigneeId = -1,
+    this.assigneeId, // Dodano polje
     this.assignee,
     this.projectTitle,
     this.urgentProject = false,
@@ -17,7 +17,6 @@ class TaskModel {
     this.personsWorking,
     this.indicatorProgress = 0.0,
     this.isSelected = false,
-    this.assigneTo = -1,
     this.comments = const [],
   });
 
@@ -28,6 +27,7 @@ class TaskModel {
   DateTime? dueDate;
   String status;
   String? priority;
+  int? assigneeId; // Dodano polje
   User? assignee;
   String? projectTitle;
   String? timeLeft;
@@ -35,9 +35,7 @@ class TaskModel {
   bool urgentProject;
   double indicatorProgress;
   bool isSelected;
-  int assigneeId;
   List<CommentModel> comments;
-  int assigneTo;
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
@@ -47,6 +45,7 @@ class TaskModel {
           json['due_date'] != null ? DateTime.parse(json['due_date']) : null,
       status: json['status'] ?? 'No status',
       priority: json['priority'],
+      assigneeId: json['assignee_to_id'], // Dodano polje
       assignee: json['assignee_to'] != null
           ? User.fromJson(json['assignee_to'])
           : null,
@@ -58,8 +57,6 @@ class TaskModel {
       isSelected: false,
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
-      assigneTo: json['assignee_to_id'],
-      assigneeId: json['assignee_to_id'],
       comments: json['comments'] != null
           ? (json['comments'] as List)
               .map((commentJson) => CommentModel.fromJson(commentJson))

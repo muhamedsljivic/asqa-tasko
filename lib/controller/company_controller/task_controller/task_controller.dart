@@ -76,8 +76,7 @@ class TaskController extends GetxController {
       String? token = prefs.getString('token');
 
       final response = await http.get(
-        Uri.parse(
-            'https://app.asqa-tasko.com/api/v1/projects/${projectId}/tasks'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectId/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
