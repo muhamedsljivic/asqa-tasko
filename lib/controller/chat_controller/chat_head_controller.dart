@@ -39,8 +39,6 @@ class ChatHeadController extends GetxController {
         },
       );
 
-      print(response.statusCode);
-
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body)['data'];
         chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {

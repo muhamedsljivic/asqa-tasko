@@ -34,14 +34,13 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
 
   void fetchData() async {
     await _projectController.fetchProject(widget.projectId);
-    await _taskController.fetchTaskDetails(widget.taskId);
-    TaskModel? task = _taskController.tasks
+    // await _taskController.fetchTaskDetails(widget.taskId);
+    TaskModel? task = await _taskController.tasks
         .firstWhereOrNull((task) => task.taskID == widget.taskId);
     if (task != null) {
       _taskTitleController.text = task.name;
       _taskDescController.text = task.description;
-      _selectedAssigneeId.value =
-          task.assignee?.id ?? 0; // Dodao sam proveru za assignee
+      _selectedAssigneeId.value = task.assigneTo ?? 0;
       _taskController.selectedStatus.value = task.status;
     }
   }
@@ -162,6 +161,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         ),
                         SizedBox(height: 10),
                         Obx(() {
+                          print("Selected ${_selectedAssigneeId.value}");
                           return DropdownButton<int>(
                             isExpanded: true,
                             value: _selectedAssigneeId.value == 0
@@ -191,15 +191,19 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                             (user) => user.id == _selectedAssigneeId.value);
 
                     if (selectedUser != null) {
+                      print(widget.taskId);
+                      print(_taskTitleController.text);
+                      print(_selectedAssigneeId.value);
+                      print(_taskController.selectedStatus);
                       await _taskController.updateTask(
                         widget.taskId,
                         _taskTitleController.text,
                         _taskDescController.text,
-                        assigneeId: _selectedAssigneeId.value,
-                        status: _taskController.selectedStatus.value,
+                        _selectedAssigneeId.value,
+                        _taskController.selectedStatus.value,
                       );
-                      await _projectController
-                          .updateProjectProgress(widget.projectId);
+                      // await _projectController
+                      //     .updateProjectProgress(widget.projectId);
                       Get.snackbar('Success', 'Task updated successfully',
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.green,

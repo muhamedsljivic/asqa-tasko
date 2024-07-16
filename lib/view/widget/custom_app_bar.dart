@@ -46,6 +46,7 @@ class _CustomAppBarWithLogoState extends State<CustomAppBarWithLogo> {
   @override
   void initState() {
     super.initState();
+    profileController.fetchUserProfile();
   }
 
   void handleTap() {

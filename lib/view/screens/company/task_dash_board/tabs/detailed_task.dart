@@ -99,69 +99,70 @@ class _DetailedTaskState extends State<DetailedTask>
                     color: kBlackColor2,
                   ),
                   actions: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5),
-                      child: PopupMenuButton(
-                        itemBuilder: (context) {
-                          return [
-                            PopupMenuItem(
-                              onTap: () {
-                                Future.delayed(
-                                  const Duration(),
-                                  () => Get.to(() => EditTaskScreen(
-                                      taskId: taskId,
-                                      projectId: widget.projectID!)),
-                                );
-                              },
-                              child: MyText(
-                                text: 'Edit Task',
-                                size: 12,
-                              ),
-                            ),
-                            widget.assigneTo == userId
-                                ? PopupMenuItem(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return AlertDialog(
-                                            title: Text('Confirm Delete'),
-                                            content: Text(
-                                                'Are you sure you want to delete the task?'),
-                                            actions: <Widget>[
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text('No'),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  _taskController
-                                                      .deleteTask(taskId);
-                                                  Get.to(() => BottomNavBar());
-                                                },
-                                                child: Text('Yes'),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: MyText(
-                                      text: 'Delete Task',
-                                      size: 12,
-                                    ),
-                                  )
-                                : PopupMenuItem(
-                                    child: SizedBox(
-                                    width: 0,
-                                    height: 0,
-                                  )),
-                          ];
-                        },
-                        shape: RadiusHandler.roundedRadius10,
+                    PopupMenuButton(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: kSecondaryColor,
                       ),
+                      itemBuilder: (context) {
+                        return [
+                          PopupMenuItem(
+                            onTap: () {
+                              Future.delayed(
+                                const Duration(),
+                                () => Get.to(() => EditTaskScreen(
+                                    taskId: taskId,
+                                    projectId: widget.projectID!)),
+                              );
+                            },
+                            child: MyText(
+                              text: 'Edit Task',
+                              size: 12,
+                            ),
+                          ),
+                          widget.assigneTo == userId
+                              ? PopupMenuItem(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: Text('Confirm Delete'),
+                                          content: Text(
+                                              'Are you sure you want to delete the task?'),
+                                          actions: <Widget>[
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text('No'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () {
+                                                _taskController
+                                                    .deleteTask(taskId);
+                                                Get.to(() => BottomNavBar());
+                                              },
+                                              child: Text('Yes'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: MyText(
+                                    text: 'Delete Task',
+                                    size: 12,
+                                  ),
+                                )
+                              : PopupMenuItem(
+                                  child: SizedBox(
+                                  width: 0,
+                                  height: 0,
+                                )),
+                        ];
+                      },
+                      shape: RadiusHandler.roundedRadius10,
                     )
                   ],
                   expandedHeight: 270,

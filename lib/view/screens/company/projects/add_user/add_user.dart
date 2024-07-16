@@ -56,10 +56,20 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
           ),
           Expanded(
             child: Obx(() {
+              if (controller.searchResultsProject.isEmpty) {
+                return Center(child: Text('No connections found'));
+              }
+
               return ListView.builder(
                 itemCount: controller.searchResultsProject.length,
                 itemBuilder: (context, index) {
+                  if (index >= controller.searchResultsProject.length) {
+                    return SizedBox
+                        .shrink(); // Return an empty widget if index is out of bounds
+                  }
+
                   var data = controller.searchResultsProject[index];
+
                   return GestureDetector(
                     onTap: () {
                       controller.toggleUserSelection(data.userID);

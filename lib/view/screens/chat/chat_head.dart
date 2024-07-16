@@ -48,7 +48,7 @@ class ChatHead extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       var data = controller.searchResults[index];
-                      print(data);
+                      print("DATA RES ${data}");
                       return ChatHeadTiles(
                         name: data.name,
                         lastName: data.lastName,
