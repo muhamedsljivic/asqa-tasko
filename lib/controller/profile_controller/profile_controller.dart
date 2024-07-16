@@ -38,7 +38,7 @@ class ProfileController extends GetxController {
         final responseData = json.decode(response.body);
 
         // Print the entire response data
-        print('Response Data: $responseData');
+        // print('Response Data: $responseData');
 
         nameController.text = responseData['data']['name'];
         lastNameController.text = responseData['data']['last_name'];
@@ -47,6 +47,7 @@ class ProfileController extends GetxController {
         id.value = responseData['data']['id'];
 
         // Pretvorba u double ako je potrebno
+        print("KREDITI ${responseData['data']}");
         userCredits.value = (responseData['data']['credit'] as num).toDouble();
 
         // Print specific values
@@ -73,7 +74,8 @@ class ProfileController extends GetxController {
 
       if (token != null) {
         final response = await http.patch(
-          Uri.parse('https://app.asqa-tasko.com/api/v1/users/${id.value}/credit'),
+          Uri.parse(
+              'https://app.asqa-tasko.com/api/v1/users/${id.value}/credit'),
           headers: {
             "Accept": "application/json",
             'Authorization': 'Bearer $token',
@@ -87,7 +89,8 @@ class ProfileController extends GetxController {
         if (response.statusCode == 200) {
           // Assuming the response contains the updated credit value
           final responseData = json.decode(response.body);
-          userCredits.value = (responseData['data']['credit'] as num).toDouble();
+          userCredits.value =
+              (responseData['data']['credit'] as num).toDouble();
           Get.snackbar('Success', 'Credits added successfully');
         } else {
           Get.snackbar('Error', 'Failed to add credits');

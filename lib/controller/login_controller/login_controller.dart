@@ -59,6 +59,7 @@ class LoginController extends GetxController {
       final responseData = json.decode(response.body);
       final token = responseData['token'];
       final userId = responseData['user_id'];
+      print('token ${token}');
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', token);

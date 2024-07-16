@@ -198,7 +198,7 @@ class ProjectController extends GetxController {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-
+      print(token);
       if (token == null) {
         print('Error: No token found');
         throw Exception('No token found');
@@ -233,8 +233,29 @@ class ProjectController extends GetxController {
       }
     } catch (e) {
       print('Error: $e');
-      Get.snackbar('Error', 'Failed to update project: $e');
+      // Get.snackbar('Error', 'Failed to update project: $e');
       throw e;
+    }
+  }
+
+  Future<void> updateProjectProgress(int projectId) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse(
+          'https://app.asqa-tasko.com/api/v1/projects/$projectId/update-progress'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      print('Project progress updated successfully');
+    } else {
+      print(
+          'Failed to update project progress. Status code: ${response.statusCode}');
     }
   }
 

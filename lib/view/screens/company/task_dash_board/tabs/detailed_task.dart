@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/comments.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/editTask.dart';
@@ -100,74 +99,70 @@ class _DetailedTaskState extends State<DetailedTask>
                     color: kBlackColor2,
                   ),
                   actions: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5),
-                      child: PopupMenuButton(
-                        itemBuilder: (context) {
-                          return [
-                            PopupMenuItem(
-                              onTap: () {
-                                Future.delayed(
-                                  const Duration(),
-                                  () => Get.to(() => EditTaskScreen(
-                                      taskId: taskId,
-                                      projectId: widget.projectID!)),
-                                );
-                              },
-                              child: MyText(
-                                text: 'Edit Task',
-                                size: 12,
-                              ),
-                            ),
-                            widget.assigneTo == userId
-                                ? PopupMenuItem(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return AlertDialog(
-                                            title: Text('Confirm Delete'),
-                                            content: Text(
-                                                'Are you sure you want to delete the task?'),
-                                            actions: <Widget>[
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text('No'),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  _taskController
-                                                      .deleteTask(taskId);
-                                                  Get.to(() => BottomNavBar());
-                                                },
-                                                child: Text('Yes'),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: MyText(
-                                      text: 'Delete Task',
-                                      size: 12,
-                                    ),
-                                  )
-                                : PopupMenuItem(
-                                    child: SizedBox(
-                                    width: 0,
-                                    height: 0,
-                                  )),
-                          ];
-                        },
-                        shape: RadiusHandler.roundedRadius10,
-                        child: const Icon(
-                          Icons.more_vert,
-                          color: kSecondaryColor,
-                          size: 30,
-                        ),
+                    PopupMenuButton(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: kSecondaryColor,
                       ),
+                      itemBuilder: (context) {
+                        return [
+                          PopupMenuItem(
+                            onTap: () {
+                              Future.delayed(
+                                const Duration(),
+                                () => Get.to(() => EditTaskScreen(
+                                    taskId: taskId,
+                                    projectId: widget.projectID!)),
+                              );
+                            },
+                            child: MyText(
+                              text: 'Edit Task',
+                              size: 12,
+                            ),
+                          ),
+                          widget.assigneTo == userId
+                              ? PopupMenuItem(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: Text('Confirm Delete'),
+                                          content: Text(
+                                              'Are you sure you want to delete the task?'),
+                                          actions: <Widget>[
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text('No'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () {
+                                                _taskController
+                                                    .deleteTask(taskId);
+                                                Get.to(() => BottomNavBar());
+                                              },
+                                              child: Text('Yes'),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: MyText(
+                                    text: 'Delete Task',
+                                    size: 12,
+                                  ),
+                                )
+                              : PopupMenuItem(
+                                  child: SizedBox(
+                                  width: 0,
+                                  height: 0,
+                                )),
+                        ];
+                      },
+                      shape: RadiusHandler.roundedRadius10,
                     )
                   ],
                   expandedHeight: 270,
@@ -378,7 +373,7 @@ class TaskDetails extends StatelessWidget {
           collapseText: 'see less',
           maxLines: 2,
           linkEllipsis: true,
-          textAlign: TextAlign.start,
+          textAlign: TextAlign.left,
           linkColor: kSecondaryColor,
           style: const TextStyle(
             fontSize: 12,
@@ -430,24 +425,24 @@ class TaskDetails extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Image.asset(
-                        kClock,
-                        height: 15,
-                      ),
-                      MyText(
-                        text: 'EST. Time',
-                        size: 12,
-                        paddingLeft: 10,
-                      )
+                      // Image.asset(
+                      //   kClock,
+                      //   height: 15,
+                      // ),
+                      // MyText(
+                      //   text: 'EST. Time',
+                      //   size: 12,
+                      //   paddingLeft: 10,
+                      // )
                     ],
                   ),
-                  MyText(
-                    paddingTop: 5,
-                    text: '$timeLeft',
-                    weight: FontWeight.w500,
-                    color: kBlackColor2,
-                    size: 12,
-                  )
+                  // MyText(
+                  //   paddingTop: 5,
+                  //   text: '$timeLeft',
+                  //   weight: FontWeight.w500,
+                  //   color: kBlackColor2,
+                  //   size: 12,
+                  // )
                 ],
               ),
             ),

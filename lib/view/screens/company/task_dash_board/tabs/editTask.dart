@@ -152,22 +152,25 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                           ),
                         ),
                         SizedBox(height: 10),
-                        DropdownButton<int>(
-                          isExpanded: true,
-                          value: _selectedAssigneeId,
-                          items: _projectController.assignees.map((user) {
-                            return DropdownMenuItem<int>(
-                              value: user.id,
-                              child: Text(user.name),
-                            );
-                          }).toList(),
-                          onChanged: (int? userId) {
-                            setState(() {
-                              _selectedAssigneeId = userId;
-                            });
-                          },
-                          hint: Text('Select Assignee'),
-                        ),
+                        Obx(() {
+                          print("Selected ${_selectedAssigneeId.value}");
+                          return DropdownButton<int>(
+                            isExpanded: true,
+                            value: _selectedAssigneeId.value == 0
+                                ? null
+                                : _selectedAssigneeId.value,
+                            items: _projectController.assignees.map((user) {
+                              return DropdownMenuItem<int>(
+                                value: user.id,
+                                child: Text(user.name),
+                              );
+                            }).toList(),
+                            onChanged: (int? userId) {
+                              _selectedAssigneeId.value = userId ?? 0;
+                            },
+                            hint: Text('Select Assignee'),
+                          );
+                        }),
                       ],
                     ),
                   ),
@@ -182,6 +185,23 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     print(_taskTitleController.text);
 
                     if (selectedUser != null) {
+                      print(widget.taskId);
+                      print(_taskTitleController.text);
+                      print(_selectedAssigneeId.value);
+                      print(_taskController.selectedStatus);
+                      await _taskController.updateTask(
+                        widget.taskId,
+                        _taskTitleController.text,
+                        _taskDescController.text,
+                        _selectedAssigneeId.value,
+                        _taskController.selectedStatus.value,
+                      );
+                      // await _projectController
+                      //     .updateProjectProgress(widget.projectId);
+                      Get.snackbar('Success', 'Task updated successfully',
+                          snackPosition: SnackPosition.BOTTOM,
+                          backgroundColor: Colors.green,
+                          colorText: Colors.white);
                       _taskController.updateTask(widget.taskId,
                           _taskTitleController.text, _taskDescController.text,
                           assigneeId: _selectedAssigneeId,

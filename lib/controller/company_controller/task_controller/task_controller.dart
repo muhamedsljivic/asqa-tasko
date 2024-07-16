@@ -68,8 +68,7 @@ class TaskController extends GetxController {
     });
   }
 
- 
-void fetchTasks(int? projectId) async {
+  void fetchTasks(int? projectId) async {
     isLoading.value = true;
 
     try {
@@ -92,7 +91,8 @@ void fetchTasks(int? projectId) async {
 
           tasks.value = data.map((json) => TaskModel.fromJson(json)).toList();
         } else {
-          print('Error: Expected a list, but got ${responseData['data'].runtimeType}');
+          print(
+              'Error: Expected a list, but got ${responseData['data'].runtimeType}');
           tasks.value = [];
         }
       }
@@ -102,7 +102,6 @@ void fetchTasks(int? projectId) async {
       isLoading.value = false;
     }
   }
-
 
   Future<bool> addTask(String title, String description, int projectId,
       int asigneeID, String? status) async {
@@ -272,6 +271,7 @@ void fetchTasks(int? projectId) async {
       selectedStatus.value = responseData['data']['status'] == null
           ? 'starting'
           : responseData['data']['status'];
+      print("Single task");
       int index = tasks.indexWhere((task) => task.taskID == taskId);
       if (index != -1) {
         tasks[index] = updatedTask;
@@ -286,48 +286,52 @@ void fetchTasks(int? projectId) async {
   }
 
   Future<void> updateTask(int taskId, String title, String description,
-      {int? assigneeId, String? status}) async {
-    isLoading.value = true;
+      int assigneeId, String status) async {
+    try {
+      isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    String dueDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+      String dueDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    final response = await http.put(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: json.encode({
-        'name': title,
-        'description': description,
-        'due_date': dueDate,
-        "assignee_to_id": assigneeId,
-        'status': status,
-      }),
-    );
+      final response = await http.put(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({
+          'name': title,
+          'description': description,
+          'due_date': dueDate,
+          "assignee_to_id": assigneeId,
+          'status': status,
+        }),
+      );
 
-    print('Status Code: ${response.statusCode}');
-    print('Response Body: ${response.body}');
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
 
-    if (response.statusCode == 202) {
-      var responseData = json.decode(response.body);
-      var updatedTask = TaskModel.fromJson(responseData['data']);
-      int index = tasks.indexWhere((task) => task.taskID == taskId);
-      if (index != -1) {
-        tasks[index] = updatedTask;
-        update();
-        Get.back();
-        Get.snackbar('Success', 'Task updated successfully');
+      if (response.statusCode == 202) {
+        var responseData = json.decode(response.body);
+        var updatedTask = TaskModel.fromJson(responseData['data']);
+        int index = tasks.indexWhere((task) => task.taskID == taskId);
+        if (index != -1) {
+          tasks[index] = updatedTask;
+          update();
+          Get.back();
+          Get.snackbar('Success', 'Task updated successfully');
+          isLoading.value = false;
+        }
+      } else {
+        Get.snackbar('Error', 'Failed to update task');
+        isLoading.value = false;
       }
-    } else {
-      Get.snackbar('Error', 'Failed to update task');
+    } catch (error) {
+      isLoading.value = false;
     }
-
-    isLoading.value = false;
   }
 
   String getReadableStatus(String status) {

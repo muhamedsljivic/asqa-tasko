@@ -5,6 +5,7 @@ import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/model/chat_model/chat_head_model.dart';
 import 'package:task_management_app/view/screens/company/projects/add_user/add_user.dart';
 import 'package:task_management_app/view/widget/claim_reward.dart';
 
@@ -111,14 +112,13 @@ class _AddProjectState extends State<AddProject> {
                       child: Wrap(
                         spacing: 8.0,
                         children: assignedUserIds.map((userId) {
-                          final user = chatHeadController.chatHeads
+                          final user = chatHeadController.usersOnProject
                               .firstWhere((user) => user.userID == userId);
                           return Chip(
                             avatar: CircleAvatar(
                               backgroundImage: user.profileImage != null
                                   ? NetworkImage(user.profileImage!)
-                                  : AssetImage(
-                                          'assets/images/default_profile.png')
+                                  : AssetImage('assets/images/user.png')
                                       as ImageProvider,
                             ),
                             label: Text('${user.name} ${user.lastName}'),

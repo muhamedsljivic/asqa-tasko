@@ -3,7 +3,6 @@ import 'package:task_management_app/controller/project_controller/project_contro
 import 'package:task_management_app/view/screens/company/projects/update_project/update_project.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -279,7 +278,7 @@ class TaskDetails extends StatelessWidget {
           collapseText: 'see less',
           maxLines: 2,
           linkEllipsis: true,
-          textAlign: TextAlign.start,
+          textAlign: TextAlign.left,
           linkColor: kSecondaryColor,
           style: const TextStyle(
             fontSize: 12,
@@ -339,24 +338,24 @@ class TaskDetails extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Image.asset(
-                        kClock,
-                        height: 15,
-                      ),
-                      MyText(
-                        text: 'EST. Times',
-                        size: 12,
-                        paddingLeft: 10,
-                      )
+                      // Image.asset(
+                      //   kClock,
+                      //   height: 15,
+                      // ),
+                      // MyText(
+                      //   text: 'EST. Times',
+                      //   size: 12,
+                      //   paddingLeft: 10,
+                      // )
                     ],
                   ),
-                  MyText(
-                    paddingTop: 5,
-                    text: '$timeLeft',
-                    weight: FontWeight.w500,
-                    color: kBlackColor2,
-                    size: 12,
-                  )
+                  // MyText(
+                  //   paddingTop: 5,
+                  //   text: '$timeLeft',
+                  //   weight: FontWeight.w500,
+                  //   color: kBlackColor2,
+                  //   size: 12,
+                  // )
                 ],
               ),
             ),
