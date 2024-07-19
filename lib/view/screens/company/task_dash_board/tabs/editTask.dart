@@ -34,7 +34,15 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
 
   void fetchData() async {
     await _projectController.fetchProject(widget.projectId);
-    await _taskController.fetchTaskDetails(widget.taskId);
+    // await _taskController.fetchTaskDetails(widget.taskId);
+    TaskModel? task = await _taskController.tasks
+        .firstWhereOrNull((task) => task.taskID == widget.taskId);
+    if (task != null) {
+      _taskTitleController.text = task.name;
+      _taskDescController.text = task.description;
+      _selectedAssigneeId = task.assigneeId ?? 0;
+      _taskController.selectedStatus.value = task.status;
+    }
   }
 
   @override
@@ -98,6 +106,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         SizedBox(height: 10),
                         TextFormField(
                           controller: _taskDescController,
+                          readOnly: true,
                           decoration: InputDecoration(
                             labelText: 'Task Description',
                             border: OutlineInputBorder(
@@ -200,6 +209,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                 ),
                 SizedBox(height: 16),
                 ElevatedButton(
+                  onPressed: () async {
                   onPressed: () async {
                     // Find the selected user from _projectController.assignees
                     User? selectedUser = _projectController.assignees
