@@ -37,28 +37,13 @@ class ProfileController extends GetxController {
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
 
-        // Print the entire response data
-        // print('Response Data: $responseData');
-
         nameController.text = responseData['data']['name'];
         lastNameController.text = responseData['data']['last_name'];
         emailController.text = responseData['data']['email'];
-        print("User id ${responseData['data']['id']}");
         id.value = responseData['data']['id'];
-
-        // Pretvorba u double ako je potrebno
-        print("KREDITI ${responseData['data']}");
         userCredits.value = (responseData['data']['credit'] as num).toDouble();
-
-        // Print specific values
-        print('Name: ${responseData['data']['name']}');
-        print('Last Name: ${responseData['data']['last_name']}');
-        print('Email: ${responseData['data']['email']}');
-        print('Credits: ${responseData['data']['credit']}');
       } else {
         Get.snackbar('Error', 'Failed to fetch user info');
-        print('Failed to fetch user info. Status code: ${response.statusCode}');
-        print('Response body: ${response.body}');
       }
     } else {
       print('Token or userId is null');
@@ -87,21 +72,17 @@ class ProfileController extends GetxController {
         );
 
         if (response.statusCode == 200) {
-          // Assuming the response contains the updated credit value
           final responseData = json.decode(response.body);
           userCredits.value =
               (responseData['data']['credit'] as num).toDouble();
           Get.snackbar('Success', 'Credits added successfully');
         } else {
           Get.snackbar('Error', 'Failed to add credits');
-          print('Failed to add credits. Status code: ${response.statusCode}');
-          print('Response body: ${response.body}');
         }
       } else {
         print('Token is null');
       }
     } catch (error) {
-      print('Error adding credits: $error');
       Get.snackbar('Error', 'Error adding credits: $error');
     } finally {
       isLoading.value = false;
@@ -140,5 +121,10 @@ class ProfileController extends GetxController {
     }
 
     isLoading.value = false;
+  }
+
+  // New method to refresh user credits
+  Future<void> refreshUserCredits() async {
+    await fetchUserProfile(); // Re-fetch the user profile to update credits
   }
 }

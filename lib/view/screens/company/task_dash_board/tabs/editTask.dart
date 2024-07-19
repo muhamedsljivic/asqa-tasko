@@ -24,7 +24,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   final ProjectController _projectController = Get.put(ProjectController());
   final TextEditingController _taskTitleController = TextEditingController();
   final TextEditingController _taskDescController = TextEditingController();
-  int? _selectedAssigneeId;
+  RxInt? _selectedAssigneeId = 0.obs;
 
   @override
   void initState() {
@@ -85,7 +85,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                           ),
                         ),
                         SizedBox(height: 10),
-                        TextField(
+                        TextFormField(
                           controller: _taskTitleController,
                           decoration: InputDecoration(
                             labelText: 'Task Title',
@@ -93,9 +93,10 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
+                          enabled: false,
                         ),
                         SizedBox(height: 10),
-                        TextField(
+                        TextFormField(
                           controller: _taskDescController,
                           decoration: InputDecoration(
                             labelText: 'Task Description',
@@ -104,35 +105,58 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                             ),
                           ),
                           maxLines: 4,
+                          enabled: false,
                         ),
                       ],
                     ),
                   ),
                 ),
                 SizedBox(height: 10),
-                Obx(() {
-                  if (_taskController.selectedStatus.value != "") {
-                    return DropdownButton<String>(
-                      isExpanded: true,
-                      underline: SizedBox(),
-                      value: _taskController.selectedStatus.value,
-                      items: ['starting', 'in_progress', 'completed']
-                          .map((status) => DropdownMenuItem(
-                                value: status,
-                                child: Text(
-                                    _taskController.getReadableStatus(status)),
-                              ))
-                          .toList(),
-                      onChanged: (String? value) {
-                        if (value != null) {
-                          _taskController.selectedStatus.value = value;
-                        }
-                      },
-                    );
-                  } else {
-                    return SizedBox();
-                  }
-                }),
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Task Status',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        Obx(() {
+                          if (_taskController.selectedStatus.value != "") {
+                            return DropdownButton<String>(
+                              isExpanded: true,
+                              underline: SizedBox(),
+                              value: _taskController.selectedStatus.value,
+                              items: ['starting', 'in_progress', 'completed']
+                                  .map((status) => DropdownMenuItem(
+                                        value: status,
+                                        child: Text(_taskController
+                                            .getReadableStatus(status)),
+                                      ))
+                                  .toList(),
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  _taskController.selectedStatus.value = value;
+                                }
+                              },
+                            );
+                          } else {
+                            return SizedBox();
+                          }
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
                 SizedBox(height: 16),
                 Card(
                   elevation: 4,
@@ -153,12 +177,11 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         ),
                         SizedBox(height: 10),
                         Obx(() {
-                          print("Selected ${_selectedAssigneeId.value}");
                           return DropdownButton<int>(
                             isExpanded: true,
-                            value: _selectedAssigneeId.value == 0
+                            value: _selectedAssigneeId?.value == 0
                                 ? null
-                                : _selectedAssigneeId.value,
+                                : _selectedAssigneeId?.value,
                             items: _projectController.assignees.map((user) {
                               return DropdownMenuItem<int>(
                                 value: user.id,
@@ -166,7 +189,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                               );
                             }).toList(),
                             onChanged: (int? userId) {
-                              _selectedAssigneeId.value = userId ?? 0;
+                              _selectedAssigneeId?.value = userId ?? 0;
                             },
                             hint: Text('Select Assignee'),
                           );
@@ -177,37 +200,25 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                 ),
                 SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     // Find the selected user from _projectController.assignees
                     User? selectedUser = _projectController.assignees
                         .firstWhereOrNull(
-                            (user) => user.id == _selectedAssigneeId);
-                    print(_taskTitleController.text);
-
+                            (user) => user.id == _selectedAssigneeId?.value);
                     if (selectedUser != null) {
-                      print(widget.taskId);
-                      print(_taskTitleController.text);
-                      print(_selectedAssigneeId.value);
-                      print(_taskController.selectedStatus);
                       await _taskController.updateTask(
                         widget.taskId,
                         _taskTitleController.text,
                         _taskDescController.text,
-                        _selectedAssigneeId.value,
+                        _selectedAssigneeId?.value ?? 0,
                         _taskController.selectedStatus.value,
                       );
-                      // await _projectController
-                      //     .updateProjectProgress(widget.projectId);
                       Get.snackbar('Success', 'Task updated successfully',
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.green,
                           colorText: Colors.white);
-                      _taskController.updateTask(widget.taskId,
-                          _taskTitleController.text, _taskDescController.text,
-                          assigneeId: _selectedAssigneeId,
-                          status: _taskController.selectedStatus.value);
                     } else {
-                      Get.snackbar('Error', 'You have to select user');
+                      Get.snackbar('Error', 'You have to select a user');
                     }
                   },
                   child: Text('Save'),

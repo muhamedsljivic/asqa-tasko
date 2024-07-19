@@ -104,7 +104,7 @@ class TaskController extends GetxController {
   }
 
   Future<bool> addTask(String title, String description, int projectId,
-      int asigneeID, String? status) async {
+      int assigneeID, String? status) async {
     isLoading.value = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -122,7 +122,7 @@ class TaskController extends GetxController {
         'description': description,
         "status": status ?? "starting",
         'projects_id': projectId,
-        "assignee_to_id": asigneeID,
+        "assignee_to_id": assigneeID,
       }),
     );
 
@@ -321,15 +321,17 @@ class TaskController extends GetxController {
         if (index != -1) {
           tasks[index] = updatedTask;
           update();
-          Get.back();
+          Get.back(); // Close the current screen
           Get.snackbar('Success', 'Task updated successfully');
-          isLoading.value = false;
+        } else {
+          Get.snackbar('Error', 'Task not found');
         }
       } else {
         Get.snackbar('Error', 'Failed to update task');
-        isLoading.value = false;
       }
     } catch (error) {
+      Get.snackbar('Error', 'Failed to update task');
+    } finally {
       isLoading.value = false;
     }
   }
