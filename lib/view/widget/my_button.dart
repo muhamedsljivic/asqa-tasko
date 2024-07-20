@@ -16,7 +16,7 @@ class MyButton extends StatelessWidget {
     this.haveRoundedEdges = false,
     this.haveCustomElevation = false,
     this.textColor = kPrimaryColor,
-    this.btnBgColor = kSecondaryColor,
+    this.btnBgColor = kButtonColorLogin,
     this.height = 50,
     this.elevation = 0,
     this.radius = 10.0,

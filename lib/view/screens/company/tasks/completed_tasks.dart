@@ -15,6 +15,10 @@ class CompletedTasks extends StatelessWidget {
     return GetBuilder<ProjectController>(
       init: ProjectController(),
       builder: (controller) {
+        var completedTasks = controller.projects
+            .where((project) => project.statuses == 'completed')
+            .toList();
+        print(completedTasks);
         return Scaffold(
           appBar: CustomAppBar(
             title: 'Completed Projects',
@@ -24,20 +28,16 @@ class CompletedTasks extends StatelessWidget {
               return Center(child: CircularProgressIndicator());
             }
 
-            if (controller.projects.isEmpty) {
+            if (completedTasks.isEmpty) {
               return Center(
                 child: MyText(
-                  text: 'No task available',
+                  text: 'No projects available',
                   size: 18,
                   weight: FontWeight.w500,
-                  color: kLightPurpleColor,
+                  color: kSecondaryColor,
                 ),
               );
             }
-
-            var completedTasks = controller.projects
-                .where((project) => project.statuses == 'completed')
-                .toList();
 
             return ListView.builder(
               padding: DEFAULT_PADDING,

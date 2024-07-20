@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/view/screens/user/login/login.dart';
@@ -18,6 +21,10 @@ class LoginController extends GetxController {
   var userCredits = 0.0.obs;
   var lastName = ''.obs;
   var email = ''.obs;
+  var isSendingLink = false.obs;
+  var canResendLinkIn = 0.obs;
+  var isLoadingSendReset = false.obs;
+  Timer? _timer;
 
   @override
   void onInit() {
@@ -68,6 +75,9 @@ class LoginController extends GetxController {
       await getUserInfo(token, userId);
 
       await projectController.fetchProjects();
+      final ChatHeadController chatHeadController =
+          Get.find<ChatHeadController>();
+      await chatHeadController.fetchUsers();
 
       Get.off(
         () => BottomNavBar(),
@@ -77,6 +87,20 @@ class LoginController extends GetxController {
     }
 
     isLoading.value = false;
+  }
+
+  void startResendCountdown() {
+    canResendLinkIn.value = 60; // 60 seconds countdown
+    isSendingLink.value = true;
+
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (canResendLinkIn.value > 0) {
+        canResendLinkIn.value--;
+      } else {
+        isSendingLink.value = false;
+        _timer?.cancel();
+      }
+    });
   }
 
   Future<void> logout() async {
@@ -113,6 +137,7 @@ class LoginController extends GetxController {
   }
 
   Future<bool> sendResetLink() async {
+    isLoadingSendReset.value = true;
     final response = await http.post(
       Uri.parse('https://app.asqa-tasko.com/api/password/email'),
       headers: {
@@ -123,6 +148,11 @@ class LoginController extends GetxController {
       }),
     );
 
+    await Future.delayed(Duration(seconds: 2));
+    if (response.statusCode == 200) {
+      startResendCountdown();
+    }
+    isLoadingSendReset.value = false;
     return response.statusCode == 200;
   }
 }

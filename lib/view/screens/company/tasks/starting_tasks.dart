@@ -15,6 +15,9 @@ class StartingTasks extends StatelessWidget {
     return GetBuilder<ProjectController>(
       init: ProjectController(),
       builder: (controller) {
+        var startingTasks = controller.projects
+            .where((project) => project.statuses == 'starting')
+            .toList();
         return Scaffold(
           appBar: CustomAppBar(
             title: 'Starting Projects',
@@ -24,13 +27,13 @@ class StartingTasks extends StatelessWidget {
               return Center(child: CircularProgressIndicator());
             }
 
-            if (controller.projects.isEmpty) {
+            if (startingTasks.isEmpty) {
               return Center(
                 child: MyText(
-                  text: 'No task available',
+                  text: 'No projects available',
                   size: 18,
                   weight: FontWeight.w500,
-                  color: kLightPurpleColor,
+                  color: kSecondaryColor,
                 ),
               );
             }
@@ -38,10 +41,10 @@ class StartingTasks extends StatelessWidget {
             return ListView.builder(
               padding: DEFAULT_PADDING,
               shrinkWrap: true,
-              itemCount: controller.projects.length,
+              itemCount: startingTasks.length,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                var project = controller.projects[index];
+                var project = startingTasks[index];
                 return TasKWidget(
                   project: project,
                 );

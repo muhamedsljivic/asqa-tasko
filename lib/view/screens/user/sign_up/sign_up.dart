@@ -1,3 +1,4 @@
+import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/controller/sign_up_controller/sign_up_controller.dart';
 import 'package:task_management_app/view/widget/my_button.dart';
@@ -37,23 +38,54 @@ class SignUp extends StatelessWidget {
                 hintText: 'example@gmail.com',
                 controller: signUpController.emailController,
               ),
-              MyTextField(
-                labelText: 'Password',
-                hintText: '**********',
-                obSecure: true,
-                controller: signUpController.passwordController,
+              ValueListenableBuilder<bool>(
+                valueListenable: signUpController.isPasswordVisible,
+                builder: (context, isPasswordVisible, child) {
+                  return MyTextField(
+                    labelText: 'Password',
+                    hintText: '**********',
+                    obSecure: !isPasswordVisible,
+                    controller: signUpController.passwordController,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        isPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
+                      onPressed: () {
+                        signUpController.togglePasswordVisibility();
+                      },
+                    ),
+                  );
+                },
               ),
-              MyTextField(
-                labelText: 'Confirm Password',
-                hintText: '**********',
-                obSecure: true,
-                controller: signUpController.confirmPasswordController,
-                bottomPadding: 30,
+              ValueListenableBuilder<bool>(
+                valueListenable: signUpController.isConfirmPasswordVisible,
+                builder: (context, isConfirmPasswordVisible, child) {
+                  return MyTextField(
+                    labelText: 'Confirm Password',
+                    hintText: '**********',
+                    obSecure: !isConfirmPasswordVisible,
+                    controller: signUpController.confirmPasswordController,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        isConfirmPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
+                      onPressed: () {
+                        signUpController.toggleConfirmPasswordVisibility();
+                      },
+                    ),
+                    bottomPadding: 30,
+                  );
+                },
               ),
               Row(
                 children: [
                   Checkbox(
                     value: signUpController.haveTermsAccepted,
+                    activeColor: kSecondaryColor,
                     onChanged: (value) {
                       signUpController.termsHasBeenAccepted();
                     },

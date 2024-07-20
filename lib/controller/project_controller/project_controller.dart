@@ -99,7 +99,7 @@ class ProjectController extends GetxController {
       }
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',

@@ -54,7 +54,7 @@ class GetStarted extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       MyText(
-                        text: 'Manage Your Daily Task',
+                        text: 'Manage Your Daily Tasks',
                         size: 24,
                         weight: FontWeight.w500,
                         color: kPrimaryColor,

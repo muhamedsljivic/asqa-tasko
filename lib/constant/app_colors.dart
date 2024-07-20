@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 const kPrimaryColor = Color(0xffFFFFFF);
 const kSecondaryColor = Color.fromARGB(255, 85, 211, 228);
+const kButtonColorLogin = Color.fromARGB(255, 149, 228, 238);
 const kTertiaryColor = Color(0xffDED9EF);
 const kLightPurpleColor = Color(0xffE9E3FF);
 const kLightPurpleColor2 = Color(0xffC0C0ED);

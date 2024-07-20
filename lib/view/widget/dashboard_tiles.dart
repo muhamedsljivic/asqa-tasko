@@ -9,6 +9,7 @@ Widget dashBoardTiles(
   projects,
   Color bgColor,
   VoidCallback onTap,
+  bool isOneProject,
 ) {
   return SizedBox(
     height: 100,
@@ -47,7 +48,8 @@ Widget dashBoardTiles(
                         spacing: 10,
                         children: [
                           MyText(
-                            text: '$projects projects',
+                            text:
+                                '$projects ${isOneProject ? "project" : "projects"}',
                             color: kPrimaryColor,
                           ),
                           Image.asset(

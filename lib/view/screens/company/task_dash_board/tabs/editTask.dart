@@ -24,7 +24,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   final ProjectController _projectController = Get.put(ProjectController());
   final TextEditingController _taskTitleController = TextEditingController();
   final TextEditingController _taskDescController = TextEditingController();
-  int? _selectedAssigneeId;
+  RxInt _selectedAssigneeId = 0.obs;
 
   @override
   void initState() {
@@ -37,10 +37,12 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
     // await _taskController.fetchTaskDetails(widget.taskId);
     TaskModel? task = await _taskController.tasks
         .firstWhereOrNull((task) => task.taskID == widget.taskId);
+    print(task!.name);
+    // ignore: unnecessary_null_comparison
     if (task != null) {
       _taskTitleController.text = task.name;
       _taskDescController.text = task.description;
-      _selectedAssigneeId = task.assigneeId ?? 0;
+      _selectedAssigneeId.value = task.assigneeId ?? 0;
       _taskController.selectedStatus.value = task.status;
     }
   }
@@ -154,7 +156,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Assignees',
+                          'Assignee',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -162,12 +164,12 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         ),
                         SizedBox(height: 10),
                         Obx(() {
-                          print("Selected ${_selectedAssigneeId}");
+                          print("Selected ${_selectedAssigneeId.value}");
                           return DropdownButton<int>(
                             isExpanded: true,
-                            value: _selectedAssigneeId == 0
+                            value: _selectedAssigneeId.value == 0
                                 ? null
-                                : _selectedAssigneeId,
+                                : _selectedAssigneeId.value,
                             items: _projectController.assignees.map((user) {
                               return DropdownMenuItem<int>(
                                 value: user.id,
@@ -175,7 +177,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                               );
                             }).toList(),
                             onChanged: (int? userId) {
-                              _selectedAssigneeId = userId ?? 0;
+                              _selectedAssigneeId.value = userId ?? 0;
                             },
                             hint: Text('Select Assignee'),
                           );
@@ -190,19 +192,18 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                     // Find the selected user from _projectController.assignees
                     User? selectedUser = _projectController.assignees
                         .firstWhereOrNull(
-                            (user) => user.id == _selectedAssigneeId);
-                    print(_taskTitleController.text);
+                            (user) => user.id == _selectedAssigneeId.value);
 
                     if (selectedUser != null) {
                       print(widget.taskId);
                       print(_taskTitleController.text);
-                      print(_selectedAssigneeId);
+                      print(_selectedAssigneeId.value);
                       print(_taskController.selectedStatus);
                       await _taskController.updateTask(
                         widget.taskId,
                         _taskTitleController.text,
                         _taskDescController.text,
-                        _selectedAssigneeId!,
+                        _selectedAssigneeId.value,
                         _taskController.selectedStatus.value,
                       );
                       // await _projectController
@@ -211,12 +212,6 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.green,
                           colorText: Colors.white);
-                      _taskController.updateTask(
-                          widget.taskId,
-                          _taskTitleController.text,
-                          _taskDescController.text,
-                          _selectedAssigneeId!,
-                          _taskController.selectedStatus.value);
                     } else {
                       Get.snackbar('Error', 'You have to select user');
                     }

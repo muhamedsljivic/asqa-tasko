@@ -12,7 +12,19 @@ class SignUpController extends GetxController {
   var confirmPasswordController = TextEditingController();
   var isLoading = false.obs;
 
+  final ValueNotifier<bool> isPasswordVisible = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> isConfirmPasswordVisible =
+      ValueNotifier<bool>(false);
+
   bool? haveTermsAccepted = false;
+
+  void togglePasswordVisibility() {
+    isPasswordVisible.value = !isPasswordVisible.value;
+  }
+
+  void toggleConfirmPasswordVisibility() {
+    isConfirmPasswordVisible.value = !isConfirmPasswordVisible.value;
+  }
 
   void termsHasBeenAccepted() {
     haveTermsAccepted = !haveTermsAccepted!;

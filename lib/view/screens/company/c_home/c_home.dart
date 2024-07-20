@@ -1,12 +1,7 @@
 import 'package:task_management_app/controller/project_controller/project_controller.dart'; // Import ProjectController
-import 'package:task_management_app/view/screens/company/tasks/cancel_tasks.dart';
-import 'package:task_management_app/view/screens/company/tasks/completed_tasks.dart';
-import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
-import 'package:task_management_app/view/screens/company/tasks/starting_tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
-import 'package:task_management_app/view/widget/dashboard_tiles.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/task_widget.dart'; // Import TasKWidget
 import 'package:flutter/material.dart';
@@ -38,55 +33,55 @@ class CHome extends StatelessWidget {
                 color: kDarkPurpleColor,
                 paddingBottom: 20,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: dashBoardTiles(
-                      'Starting',
-                      '12',
-                      kBlueColor,
-                      () => Get.to(() => const StartingTasks()),
-                    ),
-                  ),
-                  const SizedBox(
-                    width: 15,
-                  ),
-                  Expanded(
-                    child: dashBoardTiles(
-                      'Running',
-                      '18',
-                      kYellowColor,
-                      () => Get.to(() => const RunningTasks()),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 15,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: dashBoardTiles(
-                      'Completed',
-                      '26',
-                      kGreenColor,
-                      () => Get.to(() => const CompletedTasks()),
-                    ),
-                  ),
-                  const SizedBox(
-                    width: 15,
-                  ),
-                  Expanded(
-                    child: dashBoardTiles(
-                      'Cancel',
-                      '0',
-                      kRedColor,
-                      () => Get.to(() => const CancelTasks()),
-                    ),
-                  ),
-                ],
-              ),
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       child: dashBoardTiles(
+              //         'Starting',
+              //         '12',
+              //         kBlueColor,
+              //         () => Get.to(() => const StartingTasks()),
+              //       ),
+              //     ),
+              //     const SizedBox(
+              //       width: 15,
+              //     ),
+              //     Expanded(
+              //       child: dashBoardTiles(
+              //         'Running',
+              //         '18',
+              //         kYellowColor,
+              //         () => Get.to(() => const RunningTasks()),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              // const SizedBox(
+              //   height: 15,
+              // ),
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       child: dashBoardTiles(
+              //         'Completed',
+              //         '26',
+              //         kGreenColor,
+              //         () => Get.to(() => const CompletedTasks()),
+              //       ),
+              //     ),
+              //     const SizedBox(
+              //       width: 15,
+              //     ),
+              //     Expanded(
+              //       child: dashBoardTiles(
+              //         'Cancel',
+              //         '0',
+              //         kRedColor,
+              //         () => Get.to(() => const CancelTasks()),
+              //       ),
+              //     ),
+              //   ],
+              // ),
               MyText(
                 text: 'My latest projects',
                 size: 16,

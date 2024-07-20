@@ -367,20 +367,23 @@ class TaskDetails extends StatelessWidget {
         const SizedBox(
           height: 10,
         ),
-        ExpandableText(
-          description!,
-          expandText: 'see more',
-          collapseText: 'see less',
-          maxLines: 2,
-          linkEllipsis: true,
-          textAlign: TextAlign.left,
-          linkColor: kSecondaryColor,
-          style: const TextStyle(
-            fontSize: 12,
-            color: kDarkPurpleColor,
+        Container(
+          alignment: Alignment.centerLeft,
+          child: ExpandableText(
+            description!,
+            expandText: 'see more',
+            collapseText: 'see less',
+            maxLines: 2,
+            linkEllipsis: true,
+            textAlign: TextAlign.left,
+            linkColor: kSecondaryColor,
+            style: const TextStyle(
+              fontSize: 12,
+              color: kDarkPurpleColor,
+            ),
+            animation: true,
+            collapseOnTextTap: true,
           ),
-          animation: true,
-          collapseOnTextTap: true,
         ),
         const SizedBox(
           height: 25,

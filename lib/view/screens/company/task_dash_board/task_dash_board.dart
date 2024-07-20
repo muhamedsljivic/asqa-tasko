@@ -71,129 +71,112 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                 (BuildContext context, bool innerBoxIsScrolled) {
               return [
                 SliverAppBar(
-                    backgroundColor: kPrimaryColor,
-                    centerTitle: true,
-                    pinned: true,
-                    leading: backButton(),
-                    title: MyText(
-                      text: 'Project Details',
-                      weight: FontWeight.w500,
-                      size: 14,
-                      color: kBlackColor2,
-                    ),
-                    actions: [
-                      widget.ownerID == userId
-                          ? Padding(
-                              padding: const EdgeInsets.only(right: 5),
-                              child: PopupMenuButton(
-                                itemBuilder: (context) {
-                                  return [
-                                    PopupMenuItem(
-                                      onTap: () async {
-                                        Get.to(() => UpdateProject(
-                                              projectID: widget.id!,
-                                            ));
-                                      },
-                                      child: MyText(
-                                        text: 'Edit Project',
-                                        size: 12,
-                                      ),
+                  backgroundColor: kPrimaryColor,
+                  centerTitle: true,
+                  pinned: true,
+                  leading: backButton(),
+                  title: MyText(
+                    text: 'Project Details',
+                    weight: FontWeight.w500,
+                    size: 14,
+                    color: kBlackColor2,
+                  ),
+                  actions: [
+                    widget.ownerID == userId
+                        ? Padding(
+                            padding: const EdgeInsets.only(right: 5),
+                            child: PopupMenuButton(
+                              itemBuilder: (context) {
+                                return [
+                                  PopupMenuItem(
+                                    onTap: () async {
+                                      Get.to(() => UpdateProject(
+                                            projectID: widget.id!,
+                                          ));
+                                    },
+                                    child: MyText(
+                                      text: 'Edit Project',
+                                      size: 12,
                                     ),
-                                    PopupMenuItem(
-                                      onTap: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return AlertDialog(
-                                              title: Text('Confirm Delete'),
-                                              content: Text(
-                                                  'Are you sure you want to delete the project?'),
-                                              actions: <Widget>[
-                                                TextButton(
-                                                  onPressed: () {
-                                                    Navigator.of(context).pop();
-                                                  },
-                                                  child: Text('No'),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () {
-                                                    _projectController
-                                                        .deleteProject(
-                                                            widget.id!);
-                                                    Navigator.of(context).pop();
-                                                    Navigator.of(context).pop();
-                                                  },
-                                                  child: Text('Yes'),
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                        );
-                                      },
-                                      child: MyText(
-                                        text: 'Delete Project',
-                                        size: 12,
-                                      ),
+                                  ),
+                                  PopupMenuItem(
+                                    onTap: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: Text('Confirm Delete'),
+                                            content: Text(
+                                                'Are you sure you want to delete the project?'),
+                                            actions: <Widget>[
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                child: Text('No'),
+                                              ),
+                                              TextButton(
+                                                onPressed: () {
+                                                  _projectController
+                                                      .deleteProject(
+                                                          widget.id!);
+                                                  Navigator.of(context).pop();
+                                                  Navigator.of(context).pop();
+                                                },
+                                                child: Text('Yes'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: MyText(
+                                      text: 'Delete Project',
+                                      size: 12,
                                     ),
-                                  ];
-                                },
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.more_vert,
-                                  color: kSecondaryColor,
-                                  size: 30,
-                                ),
+                                  ),
+                                ];
+                              },
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                            )
-                          : SizedBox(),
-                    ],
-                    expandedHeight: 340,
-                    flexibleSpace: ListView(
-                      shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 110),
-                          child: TaskDetails(
-                            projectTitle: widget.projectTitle,
-                            projectDesc: widget.projectDesc,
-                            urgentProject: widget.urgentProject,
-                            projectProgress: widget.projectProgress,
-                            indicatorProgress: widget.indicatorProgress,
-                            projectStatus:
-                                widget.projectStatus, // Pass projectStatus here
-                            persons: const [
-                              'assets/images/user.png',
-                              'assets/images/user.png',
-                              'assets/images/user.png',
-                            ],
-                            description: widget.projectDesc,
-                            timeLeft: '4 d, 56 m, 45 s',
-                          ),
-                        ),
-                      ],
-                    ),
-                    bottom: PreferredSize(
-                      preferredSize: const Size(0, 55),
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 15),
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        decoration: BoxDecoration(
-                          color: kSecondaryColor,
-                          borderRadius: RadiusHandler.radius10,
-                          boxShadow: [
-                            BoxShadow(
-                              color: kBlackColor.withOpacity(0.04),
-                              offset: const Offset(2, 4),
-                              blurRadius: 6,
+                              child: const Icon(
+                                Icons.more_vert,
+                                color: kSecondaryColor,
+                                size: 30,
+                              ),
                             ),
+                          )
+                        : SizedBox(),
+                  ],
+                  expandedHeight: 270,
+                  flexibleSpace: ListView(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 110),
+                        child: TaskDetails(
+                          projectTitle: widget.projectTitle,
+                          projectDesc: widget.projectDesc,
+                          urgentProject: widget.urgentProject,
+                          projectProgress: widget.projectProgress,
+                          indicatorProgress: widget.indicatorProgress,
+                          projectStatus:
+                              widget.projectStatus, // Pass projectStatus here
+                          persons: const [
+                            'assets/images/user.png',
+                            'assets/images/user.png',
+                            'assets/images/user.png',
                           ],
+                          description: widget.projectDesc,
+                          timeLeft: '4 d, 56 m, 45 s',
                         ),
                       ),
-                    ))
+                    ],
+                  ),
+                )
               ];
             },
             body: Tasks(projectId: widget.id!),
@@ -272,20 +255,23 @@ class TaskDetails extends StatelessWidget {
         const SizedBox(
           height: 10,
         ),
-        ExpandableText(
-          description!,
-          expandText: 'see more',
-          collapseText: 'see less',
-          maxLines: 2,
-          linkEllipsis: true,
-          textAlign: TextAlign.left,
-          linkColor: kSecondaryColor,
-          style: const TextStyle(
-            fontSize: 12,
-            color: kDarkPurpleColor,
+        Container(
+          alignment: Alignment.centerLeft,
+          child: ExpandableText(
+            description!,
+            expandText: 'see more',
+            collapseText: 'see less',
+            maxLines: 2,
+            linkEllipsis: true,
+            textAlign: TextAlign.left,
+            linkColor: kSecondaryColor,
+            style: const TextStyle(
+              fontSize: 12,
+              color: kDarkPurpleColor,
+            ),
+            animation: true,
+            collapseOnTextTap: true,
           ),
-          animation: true,
-          collapseOnTextTap: true,
         ),
         const SizedBox(
           height: 25,

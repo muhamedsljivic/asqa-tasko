@@ -41,11 +41,11 @@ class _LoginState extends State<Login> {
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
             leading: SizedBox(),
-            centerTitle: true,
-            title: Image.asset(
-              'assets/images/tasko_logo.png',
-              height: 70, // Set the height of the logo
-            ),
+            // centerTitle: true,
+            // title: Image.asset(
+            //   'assets/images/tasko_logo.png',
+            //   height: 70, // Set the height of the logo
+            // ),
           ),
           body: Center(
             child: Column(
@@ -77,16 +77,14 @@ class _LoginState extends State<Login> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8),
                                 color: _currentIndex == index
-                                    ? kSecondaryColor
+                                    ? kButtonColorLogin
                                     : kTertiaryColor,
                               ),
                               child: Center(
                                 child: MyText(
                                   text: _tabs[index],
                                   size: 11.03,
-                                  color: _currentIndex == index
-                                      ? kPrimaryColor
-                                      : kSecondaryColor,
+                                  color: kPrimaryColor,
                                   weight: FontWeight.w600,
                                 ),
                               ),

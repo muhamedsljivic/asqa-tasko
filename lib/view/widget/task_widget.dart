@@ -56,7 +56,6 @@ class TasKWidget extends StatelessWidget {
         shadowColor: kBlackColor.withOpacity(0.2),
         child: InkWell(
           onTap: () => {
-            print(project.ownerID),
             Get.to(
               () => TaskDashBoard(
                 id: project.id,

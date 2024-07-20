@@ -6,7 +6,6 @@ import 'package:task_management_app/view/widget/my_button.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:task_management_app/config/routes/routes.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({Key? key}) : super(key: key);
@@ -35,21 +34,45 @@ class ForgotPasswordScreen extends StatelessWidget {
               controller: loginController.emailController,
             ),
             SizedBox(height: 20),
-            MyButton(
-              onPressed: () async {
-                bool success = await loginController.sendResetLink();
-                if (success) {
-                  Get.snackbar('Success', 'Reset link sent to your email');
-                  Get.offNamed(
-                      AppLinks.login); // Preusmjeravanje na login ekran
-                } else {
-                  Get.snackbar('Error', 'Failed to send reset link');
-                }
-              },
-              text: 'Send Reset Link',
-              textSize: 14,
-              haveRoundedEdges: true,
-            ),
+            Obx(() {
+              return Column(
+                children: [
+                  loginController.isLoadingSendReset.value
+                      ? CircularProgressIndicator()
+                      : MyButton(
+                          onPressed: () async {
+                            bool success =
+                                await loginController.sendResetLink();
+                            if (success) {
+                              Get.snackbar(
+                                  'Success', 'Reset link sent to your email');
+                              // Get.offNamed(AppLinks.login);
+                            } else {
+                              Get.snackbar(
+                                  'Error', 'Failed to send reset link');
+                            }
+                          },
+                          text: 'Send Reset Link',
+                          textSize: 14,
+                          haveRoundedEdges: true,
+                          // child: loginController.isSendingLink.value
+                          //     ? CircularProgressIndicator(
+                          //         valueColor: AlwaysStoppedAnimation<Color>(
+                          //             Colors.white),
+                          //       )
+                          //     : null,
+                        ),
+                  if (loginController.isSendingLink.value)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Text(
+                        'Next resend link in ${loginController.canResendLinkIn.value} seconds',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                ],
+              );
+            }),
           ],
         ),
       ),

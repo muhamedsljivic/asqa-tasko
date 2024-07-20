@@ -45,7 +45,7 @@ class _EHomeState extends State<EHome> {
             physics: const BouncingScrollPhysics(),
             children: [
               MyText(
-                text: 'My projects',
+                text: 'My Projects',
                 size: 18,
                 weight: FontWeight.w500,
               ),
@@ -56,22 +56,22 @@ class _EHomeState extends State<EHome> {
                 children: [
                   Expanded(
                     child: dashBoardTiles(
-                      'Starting',
-                      '$startingTasksCount',
-                      kBlueColor,
-                      () => Get.to(() => const StartingTasks()),
-                    ),
+                        'Starting',
+                        '$startingTasksCount',
+                        kBlueColor,
+                        () => Get.to(() => const StartingTasks()),
+                        startingTasksCount > 1 ? false : true),
                   ),
                   const SizedBox(
                     width: 15,
                   ),
                   Expanded(
                     child: dashBoardTiles(
-                      'In Progress',
-                      '$runningTasksCount',
-                      kYellowColor,
-                      () => Get.to(() => const RunningTasks()),
-                    ),
+                        'In Progress',
+                        '$runningTasksCount',
+                        kYellowColor,
+                        () => Get.to(() => const RunningTasks()),
+                        runningTasksCount > 1 ? false : true),
                   ),
                 ],
               ),
@@ -82,27 +82,23 @@ class _EHomeState extends State<EHome> {
                 children: [
                   Expanded(
                     child: dashBoardTiles(
-                      'Completed',
-                      '$completedTasksCount',
-                      kGreenColor,
-                      () => Get.to(() => const CompletedTasks()),
-                    ),
+                        'Completed',
+                        '$completedTasksCount',
+                        kGreenColor,
+                        () => Get.to(() => const CompletedTasks()),
+                        completedTasksCount != 1 ? false : true),
                   ),
                   const SizedBox(
                     width: 15,
                   ),
                   Expanded(
-                    child: dashBoardTiles(
-                      'Create',
-                      'New',
-                      kRedColor,
-                      () => Get.to(() => AddProject()),
-                    ),
+                    child: dashBoardTiles('Create', 'New', kRedColor,
+                        () => Get.to(() => AddProject()), true),
                   ),
                 ],
               ),
               MyText(
-                text: 'My recent projects',
+                text: 'My Recent Projects',
                 size: 16,
                 weight: FontWeight.w500,
                 paddingTop: 30,

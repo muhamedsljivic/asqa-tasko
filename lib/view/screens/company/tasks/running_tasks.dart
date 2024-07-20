@@ -20,24 +20,23 @@ class RunningTasks extends StatelessWidget {
             title: 'In Progress Projects',
           ),
           body: Obx(() {
+            var runningTasks = controller.projects
+                .where((project) => project.statuses == 'in_progress')
+                .toList();
             if (controller.isLoading.value) {
               return Center(child: CircularProgressIndicator());
             }
 
-            if (controller.projects.isEmpty) {
+            if (runningTasks.isEmpty) {
               return Center(
                 child: MyText(
-                  text: 'No task available',
+                  text: 'No projects available',
                   size: 18,
                   weight: FontWeight.w500,
-                  color: kLightPurpleColor,
+                  color: kSecondaryColor,
                 ),
               );
             }
-
-            var runningTasks = controller.projects
-                .where((project) => project.statuses == 'in_progress')
-                .toList();
 
             return ListView.builder(
               padding: DEFAULT_PADDING,

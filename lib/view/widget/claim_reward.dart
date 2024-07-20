@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:task_management_app/constant/app_images.dart';
-import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/view/screens/advertisement/ad_mob_service.dart';
 
