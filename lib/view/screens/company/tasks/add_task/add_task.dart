@@ -165,7 +165,7 @@ class AddTask extends StatelessWidget {
                 if (loginController.userCredits.value < 250) {
                   showClaimReward(context);
                 } else {
-                  taskController.addTask(
+                  bool success = await taskController.addTask(
                     taskNameController.text,
                     taskDescriptionController.text,
                     selectedProjectId.value,
@@ -173,7 +173,10 @@ class AddTask extends StatelessWidget {
                     selectedStatus.value,
                   );
 
-                  Get.snackbar('Success', 'Task is created');
+                  if (success) {
+                    Get.snackbar('Success', 'Task is created');
+                    Get.back(); // Close the current screen
+                  }
                 }
               },
               text: 'Create Task',
