@@ -10,7 +10,6 @@ import 'tasks_tabs/all.dart';
 import 'tasks_tabs/ongoing.dart';
 import 'tasks_tabs/urgent.dart';
 
-
 class Tasks extends StatefulWidget {
   const Tasks({Key? key}) : super(key: key);
 
@@ -63,7 +62,7 @@ class _TasksState extends State<Tasks> with SingleTickerProviderStateMixin {
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         centerTitle: true,
-        leading: backButton(),
+        leading: backButton(context),
         title: MyText(
           text: 'Task',
           weight: FontWeight.w500,

@@ -18,7 +18,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       centerTitle: true,
-      leading: backButton(),
+      leading: backButton(context),
       title: MyText(
         text: title ?? '',
         weight: FontWeight.w500,

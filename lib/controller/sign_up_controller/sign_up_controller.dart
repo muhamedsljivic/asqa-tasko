@@ -57,8 +57,7 @@ class SignUpController extends GetxController {
       Get.snackbar('Success', 'User registered successfully');
       Get.offAll(() => Login());
     } else {
-      final responseData = json.decode(response.body);
-      Get.snackbar('Error', responseData['errors'].toString());
+      Get.snackbar('Error', 'Fill the fields');
     }
 
     isLoading.value = false;

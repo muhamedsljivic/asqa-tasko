@@ -21,7 +21,7 @@ class GetEmployeeAccount extends StatelessWidget {
               toolbarHeight: 60,
               centerTitle: true,
               pinned: true,
-              leading: backButton(),
+              leading: backButton(context),
               title: MyText(
                 text: 'Employee account',
                 weight: FontWeight.w500,

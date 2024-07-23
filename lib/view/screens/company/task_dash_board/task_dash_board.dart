@@ -64,133 +64,121 @@ class _TaskDashBoardState extends State<TaskDashBoard>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          NestedScrollView(
-            headerSliverBuilder:
-                (BuildContext context, bool innerBoxIsScrolled) {
-              return [
-                SliverAppBar(
-                  backgroundColor: kPrimaryColor,
-                  centerTitle: true,
-                  pinned: true,
-                  leading: backButton(),
-                  title: MyText(
-                    text: 'Project Details',
-                    weight: FontWeight.w500,
-                    size: 14,
-                    color: kBlackColor2,
-                  ),
-                  actions: [
-                    widget.ownerID == userId
-                        ? Padding(
-                            padding: const EdgeInsets.only(right: 5),
-                            child: PopupMenuButton(
-                              itemBuilder: (context) {
-                                return [
-                                  PopupMenuItem(
-                                    onTap: () async {
-                                      Get.to(() => UpdateProject(
-                                            projectID: widget.id!,
-                                          ));
-                                    },
-                                    child: MyText(
-                                      text: 'Edit Project',
-                                      size: 12,
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return AlertDialog(
-                                            title: Text('Confirm Delete'),
-                                            content: Text(
-                                                'Are you sure you want to delete the project?'),
-                                            actions: <Widget>[
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text('No'),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  _projectController
-                                                      .deleteProject(
-                                                          widget.id!);
-                                                  Navigator.of(context).pop();
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text('Yes'),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: MyText(
-                                      text: 'Delete Project',
-                                      size: 12,
-                                    ),
-                                  ),
-                                ];
-                              },
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.more_vert,
-                                color: kSecondaryColor,
-                                size: 30,
-                              ),
-                            ),
-                          )
-                        : SizedBox(),
-                  ],
-                  expandedHeight: 270,
-                  flexibleSpace: ListView(
-                    shrinkWrap: true,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 110),
-                        child: TaskDetails(
-                          projectTitle: widget.projectTitle,
-                          projectDesc: widget.projectDesc,
-                          urgentProject: widget.urgentProject,
-                          projectProgress: widget.projectProgress,
-                          indicatorProgress: widget.indicatorProgress,
-                          projectStatus:
-                              widget.projectStatus, // Pass projectStatus here
-                          persons: const [
-                            'assets/images/user.png',
-                            'assets/images/user.png',
-                            'assets/images/user.png',
-                          ],
-                          description: widget.projectDesc,
-                          timeLeft: '4 d, 56 m, 45 s',
+      appBar: AppBar(
+        backgroundColor: kPrimaryColor,
+        centerTitle: true,
+        leading: backButton(context),
+        title: MyText(
+          text: 'Project Details',
+          weight: FontWeight.w500,
+          size: 14,
+          color: kBlackColor2,
+        ),
+        actions: [
+          widget.ownerID == userId
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 5),
+                  child: PopupMenuButton(
+                    itemBuilder: (context) {
+                      return [
+                        PopupMenuItem(
+                          onTap: () async {
+                            Get.to(() => UpdateProject(
+                                  projectID: widget.id!,
+                                ));
+                          },
+                          child: MyText(
+                            text: 'Edit Project',
+                            size: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                        PopupMenuItem(
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  title: Text('Confirm Delete'),
+                                  content: Text(
+                                      'Are you sure you want to delete the project?'),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Text('No'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        _projectController
+                                            .deleteProject(widget.id!);
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Text('Yes'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          child: MyText(
+                            text: 'Delete Project',
+                            size: 12,
+                          ),
+                        ),
+                      ];
+                    },
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.more_vert,
+                      color: kSecondaryColor,
+                      size: 30,
+                    ),
                   ),
                 )
-              ];
-            },
-            body: Tasks(projectId: widget.id!),
-          ),
-          // widget.haveRequestToJoin == true
-          //     ? _buildAcceptRequestToJoin()
-          //     : const SizedBox(),
+              : SizedBox(),
         ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(15.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding:
+                  const EdgeInsets.only(top: 20), // Adjust padding as needed
+              child: TaskDetails(
+                projectTitle: widget.projectTitle,
+                projectDesc: widget.projectDesc,
+                urgentProject: widget.urgentProject,
+                projectProgress: widget.projectProgress,
+                indicatorProgress: widget.indicatorProgress,
+                projectStatus: widget.projectStatus,
+                persons: const [
+                  'assets/images/user.png',
+                  'assets/images/user.png',
+                  'assets/images/user.png',
+                ],
+                description: widget.projectDesc,
+                timeLeft: '4 d, 56 m, 45 s',
+              ),
+            ),
+            Expanded(
+              child: Tasks(
+                  projectId:
+                      widget.id!), // Ensure you pass the required parameter
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-// ignore: must_be_immutable
+//ignore: must_be_immutable
 class TaskDetails extends StatelessWidget {
   TaskDetails({
     Key? key,

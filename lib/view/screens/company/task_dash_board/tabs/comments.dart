@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -19,7 +20,8 @@ class CommentsCards extends StatelessWidget {
     this.peopleWhoReply,
   }) : super(key: key);
 
-  String? profileImage, name, status, comment, time;
+  String? profileImage, name, status, comment;
+  DateTime? time;
   bool? haveMedia, haveReplies;
   int? totalReplies;
   final List<String>? mediaImages;
@@ -51,7 +53,7 @@ class CommentsCards extends StatelessWidget {
               size: 10,
             ),
             trailing: MyText(
-              text: '$time',
+              text: '${formatDate(time)}',
               size: 10,
             ),
           ),
@@ -123,5 +125,12 @@ class CommentsCards extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String formatDate(DateTime? date) {
+    if (date == null) return '';
+    final DateFormat formatter =
+        DateFormat('dd.MM.yyyy HH:mm'); // Updated pattern
+    return formatter.format(date);
   }
 }

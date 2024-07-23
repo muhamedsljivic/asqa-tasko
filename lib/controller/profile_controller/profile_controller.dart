@@ -114,6 +114,7 @@ class ProfileController extends GetxController {
 
       if (response.statusCode == 200) {
         Get.snackbar('Success', 'Profile updated successfully');
+        fetchUserProfile();
         Get.off(() => BottomNavBar());
       } else {
         Get.snackbar('Error', 'Failed to update profile');

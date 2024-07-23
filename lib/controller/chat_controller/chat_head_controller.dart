@@ -13,6 +13,10 @@ class ChatHeadController extends GetxController {
   var isSearching = false.obs;
   var selectedUserIds = <int>[].obs;
 
+  var currentPage = 1.obs;
+  var totalPages = 1.obs;
+  var usersPerPage = 20;
+
   @override
   void onInit() {
     super.onInit();
@@ -27,12 +31,14 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  Future<void> fetchUsers() async {
+  // Method to fetch users with pagination
+  Future<void> fetchUsers({int page = 1, int limit = 20}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/users'),
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/users?page=$page&limit=$limit'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -40,26 +46,43 @@ class ChatHeadController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        var responseData = json.decode(response.body)['data'];
-        chatHeads.assignAll(List<ChatHeadModel>.from(responseData.map((user) {
+        var responseData = json.decode(response.body);
+        var usersData = responseData['data'];
+        totalPages.value = responseData['total_pages'] ??
+            1; // Assuming API returns total pages
+
+        if (page == 1) {
+          chatHeads.clear();
+        }
+
+        chatHeads.addAll(List<ChatHeadModel>.from(usersData.map((user) {
           return ChatHeadModel(
-            profileImage:
-                user['profile_picture'] ?? 'assets/images/default_profile.png',
-            name: user['name'] ?? '',
-            lastName: user['last_name'] ?? '',
-            userID: user['id'],
-            msg: 'Hi !!!',
-            time: 'Just now',
-            unreadMsg: false,
-            connectionStatus: user['connection_status'] ?? 'connect',
-          );
+              profileImage: user['profile_picture'] ??
+                  'assets/images/default_profile.png',
+              name: user['name'] ?? '',
+              lastName: user['last_name'] ?? '',
+              userID: user['id'],
+              msg: 'Hi !!!',
+              time: 'Just now',
+              unreadMsg: false,
+              connectionStatus: user['connection_status'] ?? 'connect',
+              email: user['email']);
         })));
-        searchResults.assignAll(chatHeads); // Initially, show all users
+        searchResults.assignAll(chatHeads); // Update search results as well
       } else {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
+      Get.snackbar('Error', 'An error occurred while fetching users');
       print(error);
+    }
+  }
+
+  // Method to load more users
+  void loadMoreUsers() {
+    if (currentPage.value < totalPages.value) {
+      currentPage.value++;
+      fetchUsers(page: currentPage.value, limit: usersPerPage);
     }
   }
 
@@ -203,16 +226,16 @@ class ChatHeadController extends GetxController {
         for (var conn in connections) {
           if (conn['status'] == 'accepted') {
             acceptedConnections.add(ChatHeadModel(
-              profileImage:
-                  conn['profile_picture'] ?? 'assets/images/profile_icon.png',
-              name: conn['connection_name'] ?? '',
-              lastName: conn['last_name'] ?? '',
-              userID: conn['connection_id'],
-              msg: 'Hi !!!',
-              time: 'Just now',
-              unreadMsg: false,
-              connectionStatus: 'accepted',
-            ));
+                profileImage:
+                    conn['profile_picture'] ?? 'assets/images/profile_icon.png',
+                name: conn['connection_name'] ?? '',
+                lastName: conn['last_name'] ?? '',
+                userID: conn['connection_id'],
+                msg: 'Hi !!!',
+                time: 'Just now',
+                unreadMsg: false,
+                connectionStatus: 'accepted',
+                email: conn['email']));
           }
         }
         searchResultsProject.assignAll(acceptedConnections);

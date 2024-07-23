@@ -13,11 +13,20 @@ class ChatHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Initialize the controller if it's not already
-    Get.put(ChatHeadController());
+    final chatHeadController = Get.put(ChatHeadController());
+    final ScrollController _scrollController = ScrollController();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels ==
+          _scrollController.position.maxScrollExtent) {
+        chatHeadController.loadMoreUsers();
+      }
+    });
 
     return GetBuilder<ChatHeadController>(
       builder: (controller) {
         return CustomScrollView(
+          controller: _scrollController,
           physics: const BouncingScrollPhysics(),
           slivers: [
             SliverAppBar(
@@ -47,12 +56,15 @@ class ChatHead extends StatelessWidget {
                 return SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
+                      if (index >= controller.searchResults.length) {
+                        return null; // End of list
+                      }
                       var data = controller.searchResults[index];
-                      print("DATA RES ${data}");
                       return ChatHeadTiles(
                         name: data.name,
                         lastName: data.lastName,
                         userID: data.userID,
+                        email: data.email,
                       );
                     },
                     childCount: controller.searchResults.length,
@@ -150,6 +162,7 @@ class ChatHeadTiles extends StatelessWidget {
     Key? key,
     this.profileImage,
     this.name,
+    this.email,
     this.lastName,
     this.msg,
     this.time,
@@ -159,7 +172,7 @@ class ChatHeadTiles extends StatelessWidget {
     this.connectionStatus,
   }) : super(key: key);
 
-  final String? profileImage, name, lastName, msg, time;
+  final String? profileImage, name, lastName, msg, time, email;
   final int? userID;
   final bool? online, unreadMsg;
   final String? connectionStatus;
@@ -173,7 +186,7 @@ class ChatHeadTiles extends StatelessWidget {
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return Center(
-            child: CircularProgressIndicator(),
+            child: Container(),
           );
         }
 
@@ -190,12 +203,11 @@ class ChatHeadTiles extends StatelessWidget {
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return Center(
-                child: CircularProgressIndicator(),
+                child: Container(),
               );
             }
 
-            if (snapshot.data == "accepted" ||
-                snapshot.data == "should_confirm") {
+            if (snapshot.data == "accepted") {
               return SizedBox.shrink();
             }
 
@@ -253,7 +265,7 @@ class ChatHeadTiles extends StatelessWidget {
                     overFlow: TextOverflow.ellipsis,
                   ),
                   subtitle: MyText(
-                    text: msg ?? '',
+                    text: email ?? '',
                     size: 12,
                     maxLines: 1,
                     overFlow: TextOverflow.ellipsis,
@@ -270,7 +282,7 @@ class ChatHeadTiles extends StatelessWidget {
                           } else if (snapshot.data == 'should_confirm') {
                             _showConfirmationDialog(context, currentUserID,
                                 userID!, chatHeadController);
-                          }
+                          } else if (snapshot.data == 'pending') {}
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: buttonColor,

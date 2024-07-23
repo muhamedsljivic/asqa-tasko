@@ -76,7 +76,8 @@ class TaskController extends GetxController {
       String? token = prefs.getString('token');
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectId/tasks'),
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/projects/$projectId/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -132,7 +133,6 @@ class TaskController extends GetxController {
       var responseData = json.decode(response.body);
       var newTask = TaskModel.fromJson(responseData['data']);
       tasks.add(newTask);
-      Get.snackbar('Success', 'Task added successfully');
       return true;
     } else {
       Get.snackbar('Error', 'Failed to add task');
@@ -150,28 +150,30 @@ class TaskController extends GetxController {
   }
 
   void deleteTask(int? taskID) async {
-    isLoading.value = true;
+    try {
+      isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    final response = await http.delete(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/${taskID}'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
+      final response = await http.delete(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/${taskID}'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
 
-    if (response.statusCode == 204) {
-      fetchTasks(projectsId);
-      Get.snackbar("Success", "Task is deleted");
-    } else {
-      Get.snackbar('Error', 'Failed to load tasks');
+      if (response.statusCode == 204) {
+        fetchTasks(projectsId);
+        Get.snackbar("Success", "Task is deleted");
+      }
+
+      isLoading.value = false;
+    } catch (error) {
+      print(error);
     }
-
-    isLoading.value = false;
   }
 
   Future<void> addComment(int taskId, String content) async {

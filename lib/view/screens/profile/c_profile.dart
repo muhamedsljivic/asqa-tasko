@@ -18,7 +18,7 @@ class CProfile extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: backButton(),
+        leading: backButton(context),
         title: MyText(
           text: 'LOGO',
           size: 26,
@@ -120,7 +120,6 @@ class CProfile extends StatelessWidget {
             bgColor: kYellowColor,
             onTap: () {},
           ),
-          
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,

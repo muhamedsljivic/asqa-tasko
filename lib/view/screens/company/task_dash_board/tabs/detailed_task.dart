@@ -81,221 +81,181 @@ class _DetailedTaskState extends State<DetailedTask>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          NestedScrollView(
-            headerSliverBuilder:
-                (BuildContext context, bool innerBoxIsScrolled) {
+      appBar: AppBar(
+        backgroundColor: kPrimaryColor,
+        centerTitle: true,
+        leading: backButton(context),
+        title: MyText(
+          text: 'Task Details',
+          weight: FontWeight.w500,
+          size: 14,
+          color: kBlackColor2,
+        ),
+        actions: [
+          PopupMenuButton(
+            icon: Icon(
+              Icons.more_vert,
+              color: kSecondaryColor,
+            ),
+            itemBuilder: (context) {
               return [
-                SliverAppBar(
-                  backgroundColor: kPrimaryColor,
-                  centerTitle: true,
-                  pinned: true,
-                  leading: backButton(),
-                  title: MyText(
-                    text: 'Task Details',
-                    weight: FontWeight.w500,
-                    size: 14,
-                    color: kBlackColor2,
+                PopupMenuItem(
+                  onTap: () {
+                    Future.delayed(
+                      const Duration(),
+                      () => Get.to(() => EditTaskScreen(
+                          taskId: taskId, projectId: widget.projectID!)),
+                    );
+                  },
+                  child: MyText(
+                    text: 'Edit Task',
+                    size: 12,
                   ),
-                  actions: [
-                    PopupMenuButton(
-                      icon: Icon(
-                        Icons.more_vert,
-                        color: kSecondaryColor,
-                      ),
-                      itemBuilder: (context) {
-                        return [
-                          PopupMenuItem(
-                            onTap: () {
-                              Future.delayed(
-                                const Duration(),
-                                () => Get.to(() => EditTaskScreen(
-                                    taskId: taskId,
-                                    projectId: widget.projectID!)),
-                              );
-                            },
-                            child: MyText(
-                              text: 'Edit Task',
-                              size: 12,
+                ),
+                PopupMenuItem(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text('Confirm Delete'),
+                          content:
+                              Text('Are you sure you want to delete the task?'),
+                          actions: <Widget>[
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: Text('No'),
                             ),
-                          ),
-                          // widget.assigneTo == userId
-                          //     ?
-                          PopupMenuItem(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    title: Text('Confirm Delete'),
-                                    content: Text(
-                                        'Are you sure you want to delete the task?'),
-                                    actions: <Widget>[
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
-                                        child: Text('No'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          _taskController.deleteTask(taskId);
-                                          Get.to(() => BottomNavBar());
-                                        },
-                                        child: Text('Yes'),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                            },
-                            child: MyText(
-                              text: 'Delete Task',
-                              size: 12,
+                            TextButton(
+                              onPressed: () {
+                                _taskController.deleteTask(taskId);
+                                Get.to(() => BottomNavBar());
+                              },
+                              child: Text('Yes'),
                             ),
-                          )
-                          // : PopupMenuItem(
-                          //     child: SizedBox(
-                          //     width: 0,
-                          //     height: 0,
-                          //   )),
-                        ];
-                      },
-                      shape: RadiusHandler.roundedRadius10,
-                    )
-                  ],
-                  expandedHeight: 270,
-                  flexibleSpace: ListView(
-                    shrinkWrap: true,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 110),
-                        child: TaskDetails(
-                          taskTitle: widget.taskTitle,
-                          taskDesc: widget.taskDesc,
-                          urgentTask: widget.urgentTask,
-                          taskStatus: widget.taskStatus,
-                          persons: const [
-                            'assets/images/user.png',
-                            'assets/images/user.png',
-                            'assets/images/user.png',
                           ],
-                          description: widget.taskDesc,
-                          timeLeft: '4 d, 56 m, 45 s',
-                        ),
-                      ),
-                    ],
-                  ),
-                  bottom: PreferredSize(
-                    preferredSize: const Size(0, 55),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 15),
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      decoration: BoxDecoration(
-                        color: kPrimaryColor,
-                        borderRadius: RadiusHandler.radius10,
-                        boxShadow: [
-                          BoxShadow(
-                            color: kBlackColor.withOpacity(0.04),
-                            offset: const Offset(2, 4),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: MyText(
-                          color: kSecondaryColor,
-                          text: 'Comments',
-                          weight: FontWeight.w500,
-                          size: 16,
-                        ),
-                      ),
-                    ),
+                        );
+                      },
+                    );
+                  },
+                  child: MyText(
+                    text: 'Delete Task',
+                    size: 12,
                   ),
                 ),
               ];
             },
-            body: Column(
-              children: [
-                Expanded(
-                    child: Obx(() => CustomScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          slivers: [
-                            const SliverToBoxAdapter(
-                              child: SizedBox(
-                                height: 40,
-                              ),
-                            ),
-                            _taskController.comments.isEmpty
-                                ? SliverToBoxAdapter(
-                                    child: Center(
-                                      child: MyText(
-                                        text: 'No comments',
-                                        weight: FontWeight.w500,
-                                        size: 16,
-                                      ),
-                                    ),
-                                  )
-                                : SliverList(
-                                    delegate: SliverChildListDelegate(
-                                      _taskController.comments
-                                          .map((comment) => CommentsCards(
-                                                profileImage:
-                                                    'assets/images/user.png',
-                                                name: comment.user?.name ??
-                                                    'Unknown',
-                                                status: comment.user != null
-                                                    ? 'User'
-                                                    : 'Unassigned',
-                                                time: comment.createdAt
-                                                    .toString(),
-                                                haveMedia: false,
-                                                comment: comment.content,
-                                                haveReplies: false,
-                                              ))
-                                          .toList(),
-                                    ),
-                                  ),
-                          ],
-                        ))),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _commentController,
-                          decoration: InputDecoration(
-                            hintText: 'Type your comment...',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.send, color: kSecondaryColor),
-                        onPressed: () {
-                          if (loginController.userCredits.value < 50) {
-                            showClaimReward(context);
-                          } else {
-                            _taskController.addComment(
-                                taskId, _commentController.text);
-
-                            _commentController.clear();
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(15.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding:
+                  const EdgeInsets.only(top: 20), // Adjust padding as needed
+              child: TaskDetails(
+                taskTitle: widget.taskTitle,
+                taskDesc: widget.taskDesc,
+                urgentTask: widget.urgentTask,
+                taskStatus: widget.taskStatus,
+                persons: const [
+                  'assets/images/user.png',
+                  'assets/images/user.png',
+                  'assets/images/user.png',
+                ],
+                description: widget.taskDesc,
+                timeLeft: '4 d, 56 m, 45 s',
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                decoration: BoxDecoration(
+                  color: kPrimaryColor,
+                  borderRadius: RadiusHandler.radius10,
+                  boxShadow: [
+                    BoxShadow(
+                      color: kBlackColor.withOpacity(0.04),
+                      offset: const Offset(2, 4),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: MyText(
+                    color: kSecondaryColor,
+                    text: 'Comments',
+                    weight: FontWeight.w500,
+                    size: 16,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Obx(() => _taskController.comments.isEmpty
+                  ? Center(
+                      child: MyText(
+                        text: 'No comments',
+                        weight: FontWeight.w500,
+                        size: 16,
+                      ),
+                    )
+                  : ListView(
+                      children: _taskController.comments
+                          .map((comment) => CommentsCards(
+                                profileImage: 'assets/images/user.png',
+                                name:
+                                    '${comment.user?.name} ${comment.user?.lastName}',
+                                status: comment.user?.email,
+                                time: comment.createdAt,
+                                haveMedia: false,
+                                comment: comment.content,
+                                haveReplies: false,
+                              ))
+                          .toList(),
+                    )),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _commentController,
+                      decoration: InputDecoration(
+                        hintText: 'Type your comment...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.send, color: kSecondaryColor),
+                    onPressed: () {
+                      if (loginController.userCredits.value < 50) {
+                        showClaimReward(context);
+                      } else {
+                        _taskController.addComment(
+                            taskId, _commentController.text);
+                        _commentController.clear();
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

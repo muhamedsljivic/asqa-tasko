@@ -71,13 +71,13 @@ class EProfileEdit extends StatelessWidget {
             hintText: 'email123@gmail.com',
             controller: profileController.emailController,
           ),
-          CustomTextField(
-            labelText: 'Your password',
-            hintText: '**********',
-            obSecure: true,
-            controller: profileController.passwordController,
-            haveSuffixIcon: true,
-          ),
+          // CustomTextField(
+          //   labelText: 'Your password',
+          //   hintText: '**********',
+          //   obSecure: true,
+          //   controller: profileController.passwordController,
+          //   haveSuffixIcon: true,
+          // ),
         ],
       ),
       bottomNavigationBar: BottomAppBar(
@@ -88,11 +88,13 @@ class EProfileEdit extends StatelessWidget {
             child: SizedBox(
               width: Get.width * 0.8,
               child: Obx(() => MyButton(
-                haveCustomElevation: true,
-                onPressed: () => profileController.updateUserProfile(),
-                text: profileController.isLoading.value ? 'Saving...' : 'Save profile',
-                textSize: 14,
-              )),
+                    haveCustomElevation: true,
+                    onPressed: () => profileController.updateUserProfile(),
+                    text: profileController.isLoading.value
+                        ? 'Saving...'
+                        : 'Save profile',
+                    textSize: 14,
+                  )),
             ),
           ),
         ),

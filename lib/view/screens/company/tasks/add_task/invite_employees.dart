@@ -17,7 +17,7 @@ class InviteEmployee extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: AppBar(
-            leading: backButton(),
+            leading: backButton(context),
             title: searchBar(),
           ),
           body: ListView.builder(

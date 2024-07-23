@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/view/screens/launch/splash_screen.dart';
 
-Widget backButton() {
+Widget backButton(BuildContext context) {
   return Padding(
     padding: const EdgeInsets.only(left: 10),
     child: IconButton(
       padding: EdgeInsets.zero,
-      onPressed: () => Get.back(),
+      onPressed: () {
+        FocusScope.of(context).unfocus();
+
+        Get.back();
+      },
       icon: Container(
         height: 40,
         width: 40,

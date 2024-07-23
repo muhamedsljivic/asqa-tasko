@@ -34,7 +34,7 @@ class _UpdateProjectState extends State<UpdateProject> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Update Project',
+        title: 'Edit Project',
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -57,26 +57,26 @@ class _UpdateProjectState extends State<UpdateProject> {
                   controller: projectController.projectDescriptionController,
                   maxLines: 4,
                 ),
-                Obx(() {
-                  return DropdownButton<String>(
-                    isExpanded: true,
-                    underline: SizedBox(),
-                    value: projectController.selectedStatus.value,
-                    items: ['starting', 'in_progress', 'completed']
-                        .map((status) => DropdownMenuItem(
-                              value: status,
-                              child: Text(
-                                  projectController.getReadableStatus(status)),
-                            ))
-                        .toList(),
-                    onChanged: (String? value) {
-                      if (value != null) {
-                        projectController.selectedStatus.value = value;
-                        print(value);
-                      }
-                    },
-                  );
-                }),
+                // Obx(() {
+                //   return DropdownButton<String>(
+                //     isExpanded: true,
+                //     underline: SizedBox(),
+                //     value: projectController.selectedStatus.value,
+                //     items: ['starting', 'in_progress', 'completed']
+                //         .map((status) => DropdownMenuItem(
+                //               value: status,
+                //               child: Text(
+                //                   projectController.getReadableStatus(status)),
+                //             ))
+                //         .toList(),
+                //     onChanged: (String? value) {
+                //       if (value != null) {
+                //         projectController.selectedStatus.value = value;
+                //         print(value);
+                //       }
+                //     },
+                //   );
+                // }),
                 SizedBox(
                   height: 20,
                 ),
@@ -179,7 +179,6 @@ class _UpdateProjectState extends State<UpdateProject> {
                     return;
                   }
 
-                  print(assignedUserIds);
                   await projectController.updateProject(
                       widget.projectID,
                       projectController.projectNameController.text,
@@ -187,7 +186,7 @@ class _UpdateProjectState extends State<UpdateProject> {
                       projectController.selectedStatus.value,
                       assignedUserIds);
                 },
-                text: 'Update Project',
+                text: 'Edit Project',
               ),
             ),
           ),

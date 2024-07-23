@@ -31,7 +31,7 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: backButton(),
+        leading: backButton(context),
         title: Text(
           'Connected Users',
           style: TextStyle(color: Colors.blue),

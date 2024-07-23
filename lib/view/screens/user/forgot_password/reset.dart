@@ -16,7 +16,7 @@ class ForgotPasswordScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: backButton(),
+        leading: backButton(context),
         title: Text(
           'Forgot Password',
           style: TextStyle(color: kSecondaryColor, fontSize: 18),

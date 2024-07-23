@@ -58,7 +58,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: backButton(),
+        leading: backButton(context),
         title: Text('Edit Task'),
       ),
       body: Padding(

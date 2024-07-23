@@ -5,7 +5,6 @@ import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 
-import 'my_button.dart';
 import 'my_text.dart';
 
 class NotificationTiles extends StatelessWidget {
@@ -62,18 +61,31 @@ class NotificationTiles extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: MyButton(
-                    onPressed: () {
-                      if (connectionId != null) {
-                        controller.acceptRequest(connectionId!);
-                      } else {
-                        Get.snackbar('Error', 'Connection ID not found');
-                      }
-                    },
+                  child: Container(
                     height: 42,
-                    text: 'Accept',
-                    textSize: 14,
-                    weight: FontWeight.w400,
+                    decoration: BoxDecoration(
+                      color: kBorderColor,
+                      borderRadius: RadiusHandler.radius10,
+                      border: Border.all(
+                        color: kBorderColor,
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (connectionId != null) {
+                            controller.acceptRequest(connectionId!);
+                          } else {
+                            Get.snackbar('Error', 'Connection ID not found');
+                          }
+                        },
+                        child: MyText(
+                          text: 'Accept',
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(

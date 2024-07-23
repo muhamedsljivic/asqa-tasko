@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
@@ -175,7 +176,7 @@ class AddTask extends StatelessWidget {
 
                   if (success) {
                     Get.snackbar('Success', 'Task is created');
-                    Get.back(); // Close the current screen
+                    Get.offAllNamed(AppLinks.bottomNavBar);
                   }
                 }
               },

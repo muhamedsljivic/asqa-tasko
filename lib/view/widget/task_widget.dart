@@ -164,9 +164,7 @@ class TasKWidget extends StatelessWidget {
                           height: 15,
                         ),
                         Text(
-                          project.indicatorProgress == 1.0
-                              ? getDaysAgo(project.createdAt)
-                              : formatDate(project.createdAt),
+                          formatDate(project.createdAt),
                           style: TextStyle(
                             fontSize: 10,
                             fontStyle: FontStyle.italic,
@@ -230,7 +228,8 @@ class TasKWidget extends StatelessWidget {
 
   String formatDate(DateTime? date) {
     if (date == null) return '';
-    final DateFormat formatter = DateFormat('dd.MM.yyyy');
+    final DateFormat formatter =
+        DateFormat('dd.MM.yyyy HH:mm'); // Updated pattern
     return formatter.format(date);
   }
 }
