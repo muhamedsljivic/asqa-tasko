@@ -11,16 +11,27 @@ class ChatHeadController extends GetxController {
   var usersOnProject = <ChatHeadModel>[].obs;
   var connectedUsers = <ChatHeadModel>[].obs;
   var isSearching = false.obs;
+  var isSearchingConnections = false.obs;
   var selectedUserIds = <int>[].obs;
+  var connections = <ChatHeadModel>[].obs;
+  var connectionsSearch = <ChatHeadModel>[].obs;
 
   var currentPage = 1.obs;
   var totalPages = 1.obs;
   var usersPerPage = 20;
+  var currentPageConnections = 1.obs;
+  var totalPagesConnections = 1.obs;
+  var usersPerPageConnections = 20;
 
   @override
   void onInit() {
     super.onInit();
-    fetchUsers();
+    loadFunctions();
+  }
+
+  void loadFunctions() async {
+    await fetchUsers();
+    await fetchConnections();
   }
 
   void toggleUserSelection(int userId) {
@@ -31,7 +42,6 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  // Method to fetch users with pagination
   Future<void> fetchUsers({int page = 1, int limit = 20}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -47,6 +57,7 @@ class ChatHeadController extends GetxController {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
+        print(responseData);
         var usersData = responseData['data'];
         totalPages.value = responseData['total_pages'] ??
             1; // Assuming API returns total pages
@@ -68,13 +79,53 @@ class ChatHeadController extends GetxController {
               connectionStatus: user['connection_status'] ?? 'connect',
               email: user['email']);
         })));
-        searchResults.assignAll(chatHeads); // Update search results as well
+        searchResults.assignAll(chatHeads);
       } else {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching users');
       print(error);
+    }
+  }
+
+  Future<void> fetchConnections({int page = 1, int limit = 20}) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      var responseData = json.decode(response.body);
+      print(responseData);
+      // var usersData = responseData;
+      // totalPages.value =
+      //     responseData['total_pages'] ?? 1; // Assuming API returns total pages
+
+      // if (page == 1) {
+      //   connections.clear();
+      // }
+      // print(usersData);
+      connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
+        return ChatHeadModel(
+            profileImage:
+                user['profile_picture'] ?? 'assets/images/default_profile.png',
+            name: user['full_name'] ?? '',
+            userID: user['connection_id'],
+            msg: 'Hi !!!',
+            time: 'Just now',
+            unreadMsg: false,
+            connectionStatus: user['status'],
+            email: user['email']);
+      })));
+      connectionsSearch.assignAll(connections);
+    } else {
+      // Get.snackbar('Error', 'Failed to load users');
     }
   }
 
@@ -83,6 +134,13 @@ class ChatHeadController extends GetxController {
     if (currentPage.value < totalPages.value) {
       currentPage.value++;
       fetchUsers(page: currentPage.value, limit: usersPerPage);
+    }
+  }
+
+  void loadMoreMyConnections() {
+    if (currentPageConnections.value < totalPagesConnections.value) {
+      currentPageConnections.value++;
+      fetchConnections(page: currentPageConnections.value, limit: usersPerPage);
     }
   }
 
@@ -107,7 +165,7 @@ class ChatHeadController extends GetxController {
         return null;
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching user');
+      // Get.snackbar('Error', 'An error occurred while fetching user');
       return null;
     }
   }
@@ -178,7 +236,6 @@ class ChatHeadController extends GetxController {
           bool isAccepted = connections.any((conn) =>
               conn['status'] == 'accepted' &&
               conn['connection_id'] != currentUserId);
-          print(connections);
           if (isAccepted && user['id'] != currentUserId) {
             acceptedConnections.add(ChatHeadModel(
               profileImage:
@@ -200,7 +257,7 @@ class ChatHeadController extends GetxController {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching users');
+      // Get.snackbar('Error', 'An error occurred while fetching users');
     }
   }
 
@@ -215,11 +272,9 @@ class ChatHeadController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
-      print(token);
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
         List<ChatHeadModel> acceptedConnections = [];
-        print(responseData);
 
         // Extracting connections and filtering for accepted ones
         List connections = responseData ?? [];
@@ -244,7 +299,7 @@ class ChatHeadController extends GetxController {
         Get.snackbar('Error', 'Failed to load users');
       }
     } catch (error) {
-      Get.snackbar('Error', 'An error occurred while fetching users');
+      // Get.snackbar('Error', 'An error occurred while fetching users');
       usersOnProject.clear();
       searchResultsProject.clear();
       print(error);
@@ -273,6 +328,18 @@ class ChatHeadController extends GetxController {
       searchResults.assignAll(chatHeads.where((chatHead) {
         return chatHead.name.toLowerCase().contains(query.toLowerCase()) ||
             chatHead.lastName!.toLowerCase().contains(query.toLowerCase());
+      }).toList());
+    }
+  }
+
+  void searchChatHeadsConnections(String query) {
+    if (query.isEmpty) {
+      isSearchingConnections.value = false;
+      connectionsSearch.assignAll(connections);
+    } else {
+      isSearchingConnections.value = true;
+      connectionsSearch.assignAll(connections.where((chatHead) {
+        return chatHead.name.toLowerCase().contains(query.toLowerCase());
       }).toList());
     }
   }

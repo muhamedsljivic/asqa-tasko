@@ -10,7 +10,8 @@ Widget backButton(BuildContext context) {
     child: IconButton(
       padding: EdgeInsets.zero,
       onPressed: () {
-        FocusScope.of(context).unfocus();
+        // FocusScope.of(context).unfocus();
+        FocusManager.instance.primaryFocus?.unfocus();
 
         Get.back();
       },

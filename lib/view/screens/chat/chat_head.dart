@@ -7,12 +7,22 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ChatHead extends StatelessWidget {
+class ChatHead extends StatefulWidget {
   const ChatHead({Key? key}) : super(key: key);
 
   @override
+  State<ChatHead> createState() => _ChatHeadState();
+}
+
+class _ChatHeadState extends State<ChatHead> {
+  int _currentIndex = 0;
+  final List<String> _tabs = [
+    'Recommended',
+    'My Connections',
+  ];
+
+  @override
   Widget build(BuildContext context) {
-    // Initialize the controller if it's not already
     final chatHeadController = Get.put(ChatHeadController());
     final ScrollController _scrollController = ScrollController();
 
@@ -25,93 +35,182 @@ class ChatHead extends StatelessWidget {
 
     return GetBuilder<ChatHeadController>(
       builder: (controller) {
-        return CustomScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverAppBar(
-              automaticallyImplyLeading: false,
-              centerTitle: true,
-              toolbarHeight: 80,
-              leadingWidth: 75,
-              pinned: true,
-              title: MyText(
-                size: 14,
-                text: 'Connections',
-                weight: FontWeight.w500,
-              ),
-              bottom: PreferredSize(
-                preferredSize: const Size(0, 60),
+        return Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            centerTitle: true,
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(110), // Adjusted height
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    Container(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 15, vertical: 10),
+                      height: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9.31),
+                        color: kTertiaryColor,
+                      ),
+                      child: Row(
+                        children: List.generate(
+                          _tabs.length,
+                          (index) {
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _currentIndex = index;
+                                  });
+                                },
+                                child: Container(
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: _currentIndex == index
+                                        ? kButtonColorLogin
+                                        : kTertiaryColor,
+                                  ),
+                                  child: Center(
+                                    child: MyText(
+                                      text: _tabs[index],
+                                      size: 11.03,
+                                      color: kPrimaryColor,
+                                      weight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                     search(),
                   ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              sliver: Obx(() {
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (index >= controller.searchResults.length) {
-                        return null; // End of list
-                      }
-                      var data = controller.searchResults[index];
-                      return ChatHeadTiles(
-                        name: data.name,
-                        lastName: data.lastName,
-                        userID: data.userID,
-                        email: data.email,
-                      );
-                    },
-                    childCount: controller.searchResults.length,
-                  ),
-                );
-              }),
-            ),
-            const SliverToBoxAdapter(
-              child: SizedBox(
-                height: 70,
-              ),
-            ),
-          ],
+          ),
+          body: _currentIndex == 0
+              ? _buildRecommendedList(controller, _scrollController)
+              : _buildConnectionsList(controller, _scrollController),
         );
       },
     );
   }
-}
 
-Widget search() {
-  final controller = Get.find<ChatHeadController>();
-  return Padding(
-    padding: const EdgeInsets.only(left: 30, right: 30, bottom: 15),
-    child: TextFormField(
-      decoration: InputDecoration(
-        hintText: 'Search Connections...',
-        hintStyle: const TextStyle(
-          color: kLightPurpleColor2,
+  Widget _buildRecommendedList(
+      ChatHeadController controller, ScrollController scrollController) {
+    return CustomScrollView(
+      controller: scrollController,
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          sliver: Obx(() {
+            return SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index >= controller.searchResults.length) {
+                    return null;
+                  }
+                  var data = controller.searchResults[index];
+                  return ChatHeadTiles(
+                    name: data.name,
+                    lastName: data.lastName,
+                    userID: data.userID,
+                    email: data.email,
+                    isRecommendedList: true,
+                  );
+                },
+                childCount: controller.searchResults.length,
+              ),
+            );
+          }),
         ),
-        prefixIcon: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              kSearchIcon,
-              height: 18,
-              color: kPurpleColor,
-            ),
-          ],
+        const SliverToBoxAdapter(
+          child: SizedBox(
+            height: 70,
+          ),
         ),
-        enabledBorder: TextFieldStyling.noBorder,
-        focusedBorder: TextFieldStyling.noBorder,
+      ],
+    );
+  }
+
+  Widget _buildConnectionsList(
+      ChatHeadController controller, ScrollController scrollController) {
+    return CustomScrollView(
+      controller: scrollController,
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          sliver: Obx(() {
+            return SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  // if (index >= controller.connectionsSearch.length) {
+                  //   return null;
+                  // }
+                  var data = controller.connectionsSearch[index];
+                  print(data.userID);
+                  return ChatHeadTiles(
+                    name: data.name,
+                    lastName: '',
+                    userID: data.userID,
+                    email: data.email,
+                    isRecommendedList: false,
+                  );
+                },
+                childCount: controller.connectionsSearch.length,
+              ),
+            );
+          }),
+        ),
+        const SliverToBoxAdapter(
+          child: SizedBox(
+            height: 70,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget search() {
+    final controller = Get.find<ChatHeadController>();
+    return Padding(
+      padding: const EdgeInsets.only(left: 30, right: 30, bottom: 15),
+      child: TextFormField(
+        decoration: InputDecoration(
+          hintText: 'Search Connections...',
+          hintStyle: const TextStyle(
+            color: kLightPurpleColor2,
+          ),
+          prefixIcon: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                kSearchIcon,
+                height: 18,
+                color: kPurpleColor,
+              ),
+            ],
+          ),
+          enabledBorder: TextFieldStyling.noBorder,
+          focusedBorder: TextFieldStyling.noBorder,
+        ),
+        onChanged: (value) {
+          if (_currentIndex == 0) {
+            controller.searchChatHeads(value);
+          } else if (_currentIndex == 1) {
+            controller.searchChatHeadsConnections(value);
+          }
+        },
       ),
-      onChanged: (value) {
-        controller.searchChatHeads(value);
-      },
-    ),
-  );
+    );
+  }
 }
 
 Widget currentUser() {
@@ -170,11 +269,12 @@ class ChatHeadTiles extends StatelessWidget {
     this.online,
     this.userID,
     this.connectionStatus,
+    this.isRecommendedList,
   }) : super(key: key);
 
   final String? profileImage, name, lastName, msg, time, email;
   final int? userID;
-  final bool? online, unreadMsg;
+  final bool? online, unreadMsg, isRecommendedList;
   final String? connectionStatus;
 
   @override
@@ -207,7 +307,7 @@ class ChatHeadTiles extends StatelessWidget {
               );
             }
 
-            if (snapshot.data == "accepted") {
+            if (snapshot.data == "accepted" && isRecommendedList!) {
               return SizedBox.shrink();
             }
 
@@ -222,6 +322,9 @@ class ChatHeadTiles extends StatelessWidget {
             } else if (snapshot.data == 'should_confirm') {
               buttonText = "Confirm";
               buttonColor = Colors.green;
+            } else if (snapshot.data == 'accepted') {
+              buttonText = "Accepted";
+              buttonColor = Colors.blue;
             }
 
             return Container(
