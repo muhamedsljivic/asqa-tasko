@@ -18,6 +18,7 @@ void main() async {
     MobileAds.instance.initialize();
   }
 
+  // Initializing controllers
   Get.put(ChatHeadController());
   Get.put(ProjectController());
   Get.put(LoginController());
@@ -27,7 +28,6 @@ void main() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
   bool isFirstRun = prefs.getBool('isFirstRun') ?? true;
-
   if (isFirstRun) {
     await prefs.remove('token');
     await prefs.setBool('isFirstRun', false);

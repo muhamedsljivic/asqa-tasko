@@ -31,14 +31,15 @@ class SignUpController extends GetxController {
     update();
   }
 
-  Future<void> register() async {
-    if (!haveTermsAccepted!) {
-      Get.snackbar('Error', 'You must accept the terms and conditions');
-      return;
-    }
+ Future<void> register() async {
+  if (!haveTermsAccepted!) {
+    Get.snackbar('Error', 'You must accept the terms and conditions');
+    return;
+  }
 
-    isLoading.value = true;
+  isLoading.value = true;
 
+  try {
     final response = await http.post(
       Uri.parse('https://app.asqa-tasko.com/api/register'),
       headers: <String, String>{
@@ -57,9 +58,17 @@ class SignUpController extends GetxController {
       Get.snackbar('Success', 'User registered successfully');
       Get.offAll(() => Login());
     } else {
-      Get.snackbar('Error', 'Fill the fields');
+      // Log response body to debug the issue
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      Get.snackbar('Error', 'Registration failed: ${response.body}');
     }
-
+  } catch (e) {
+    print('Error: $e');
+    Get.snackbar('Error', 'An unexpected error occurred');
+  } finally {
     isLoading.value = false;
   }
+}
+
 }

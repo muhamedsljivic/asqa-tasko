@@ -43,8 +43,10 @@ class LoginController extends GetxController {
       // Navigate to main application screen
       Get.off(() => BottomNavBar());
     } else {
-      // Navigate to login screen if no token is found
+          WidgetsBinding.instance?.addPostFrameCallback((_) {
       Get.off(() => Login());
+    });
+
     }
   }
 
