@@ -21,7 +21,7 @@ void main() async {
   // Initializing controllers
   Get.put(ChatHeadController());
   Get.put(ProjectController());
-  Get.put(LoginController());
+  final loginController = Get.find<LoginController>();
   Get.put(ProfileController());
   Get.put(NotificationController());
 
@@ -41,7 +41,11 @@ void main() async {
     debugShowCheckedModeBanner: false,
     title: 'Tasko',
     theme: lightTheme,
-    initialRoute: token != null ? AppLinks.bottomNavBar : AppLinks.splashScreen,
+    initialRoute: token != null
+        ? loginController.emailVerified.value
+            ? AppLinks.bottomNavBar
+            : AppLinks.eProfile
+        : AppLinks.splashScreen,
     getPages: AppRoutes.pages,
     themeMode: ThemeMode.light,
     defaultTransition: Transition.fadeIn,

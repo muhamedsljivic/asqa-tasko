@@ -72,6 +72,15 @@ class EProfile extends StatelessWidget {
             text: loginController.email.value,
             size: 12,
           ),
+          MyText(
+            text: loginController.emailVerified.value
+                ? 'Verified'
+                : "Not verified",
+            align: TextAlign.center,
+            size: 10,
+            color:
+                loginController.emailVerified.value ? Colors.green : Colors.red,
+          ),
           const SizedBox(
             height: 30,
           ),

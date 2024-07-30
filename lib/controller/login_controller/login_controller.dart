@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
+import 'package:task_management_app/view/screens/profile/e_profile.dart';
 import 'package:task_management_app/view/screens/user/login/login.dart';
 
 class LoginController extends GetxController {
@@ -17,6 +18,7 @@ class LoginController extends GetxController {
   var passwordController = TextEditingController();
   var isLoading = false.obs;
   var userName = ''.obs;
+  var emailVerified = false.obs;
   var userId = 0.obs;
   var userCredits = 0.0.obs;
   var lastName = ''.obs;
@@ -43,10 +45,9 @@ class LoginController extends GetxController {
       // Navigate to main application screen
       Get.off(() => BottomNavBar());
     } else {
-          WidgetsBinding.instance?.addPostFrameCallback((_) {
-      Get.off(() => Login());
-    });
-
+      WidgetsBinding.instance?.addPostFrameCallback((_) {
+        Get.off(() => Login());
+      });
     }
   }
 
@@ -69,7 +70,6 @@ class LoginController extends GetxController {
       final token = responseData['token'];
       final userId = responseData['user_id'];
       print('token ${token}');
-
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', token);
       await prefs.setString('user_id', userId.toString());
@@ -80,10 +80,13 @@ class LoginController extends GetxController {
       final ChatHeadController chatHeadController =
           Get.find<ChatHeadController>();
       await chatHeadController.fetchUsers();
-
-      Get.off(
-        () => BottomNavBar(),
-      );
+      if (emailVerified.value) {
+        Get.off(
+          () => BottomNavBar(),
+        );
+      } else {
+        Get.off(() => EProfile());
+      }
     } else {
       Get.snackbar('Error', 'Login failed');
     }
@@ -115,6 +118,7 @@ class LoginController extends GetxController {
     userCredits.value = 0.0;
 
     // Navigate back to the login screen
+
     Get.to(() => Login());
   }
 
@@ -133,6 +137,9 @@ class LoginController extends GetxController {
       lastName.value = responseData['data']['last_name'];
       email.value = responseData['data']['email'];
       userCredits.value = responseData['data']['credit'].toDouble();
+      emailVerified.value = responseData['data']['email_verified_at'] != null;
+
+      ;
     } else {
       Get.snackbar('Error', 'Failed to fetch user info');
     }
