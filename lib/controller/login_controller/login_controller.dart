@@ -5,10 +5,9 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
-import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
-import 'package:task_management_app/view/screens/profile/e_profile.dart';
 import 'package:task_management_app/view/screens/user/login/login.dart';
 
 class LoginController extends GetxController {
@@ -38,16 +37,21 @@ class LoginController extends GetxController {
   void checkLoginStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
+
     if (token != null) {
       String userId = prefs.getString('user_id') ?? '';
       await getUserInfo(token, int.parse(userId));
-      await projectController.fetchProjects();
-      // Navigate to main application screen
-      Get.off(() => BottomNavBar());
-    } else {
-      WidgetsBinding.instance?.addPostFrameCallback((_) {
-        Get.off(() => Login());
+
+      // Wait for emailVerified to be set before navigating
+      ever(emailVerified, (isVerified) {
+        if (isVerified) {
+          Get.offNamed(AppLinks.bottomNavBar);
+        } else {
+          Get.offNamed(AppLinks.eProfile);
+        }
       });
+    } else {
+      Get.off(() => Login());
     }
   }
 
@@ -69,7 +73,7 @@ class LoginController extends GetxController {
       final responseData = json.decode(response.body);
       final token = responseData['token'];
       final userId = responseData['user_id'];
-      print('token ${token}');
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', token);
       await prefs.setString('user_id', userId.toString());
@@ -80,13 +84,14 @@ class LoginController extends GetxController {
       final ChatHeadController chatHeadController =
           Get.find<ChatHeadController>();
       await chatHeadController.fetchUsers();
-      if (emailVerified.value) {
-        Get.off(
-          () => BottomNavBar(),
-        );
-      } else {
-        Get.off(() => EProfile());
-      }
+
+      ever(emailVerified, (isVerified) {
+        if (isVerified) {
+          Get.offNamed(AppLinks.bottomNavBar);
+        } else {
+          Get.offNamed(AppLinks.eProfile);
+        }
+      });
     } else {
       Get.snackbar('Error', 'Login failed');
     }
