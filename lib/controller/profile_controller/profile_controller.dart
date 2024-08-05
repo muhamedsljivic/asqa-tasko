@@ -75,7 +75,6 @@ class ProfileController extends GetxController {
           final responseData = json.decode(response.body);
           userCredits.value =
               (responseData['data']['credit'] as num).toDouble();
-          Get.snackbar('Success', 'Credits added successfully');
         } else {
           Get.snackbar('Error', 'Failed to add credits');
         }

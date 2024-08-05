@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
 import 'package:task_management_app/constant/app_colors.dart';
@@ -50,6 +51,8 @@ class _DetailedTaskState extends State<DetailedTask>
   final TextEditingController _commentController = TextEditingController();
   final LoginController loginController = Get.find<LoginController>();
   int? userId;
+
+  final profileController = Get.find<ProfileController>();
 
   @override
   void initState() {
@@ -241,12 +244,15 @@ class _DetailedTaskState extends State<DetailedTask>
                   ),
                   IconButton(
                     icon: Icon(Icons.send, color: kSecondaryColor),
-                    onPressed: () {
+                    onPressed: () async {
                       if (loginController.userCredits.value < 50) {
                         showClaimReward(context);
                       } else {
                         _taskController.addComment(
                             taskId, _commentController.text);
+                        profileController.userCredits.value -= 10;
+
+                        await profileController.addCredits(-10);
                         _commentController.clear();
                       }
                     },
