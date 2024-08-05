@@ -100,7 +100,7 @@ class LoginController extends GetxController {
   }
 
   void startResendCountdown() {
-    canResendLinkIn.value = 60; // 60 seconds countdown
+    canResendLinkIn.value = 60;
     isSendingLink.value = true;
 
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
@@ -111,6 +111,12 @@ class LoginController extends GetxController {
         _timer?.cancel();
       }
     });
+  }
+
+  Future<void> resendVerificationLink() async {
+    await Future.delayed(Duration(seconds: 2)); // Simulate network delay
+
+    startResendCountdown();
   }
 
   Future<void> logout() async {
