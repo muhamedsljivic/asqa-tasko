@@ -51,7 +51,7 @@ class LoginController extends GetxController {
         }
       });
     } else {
-      Get.off(() => Login());
+      Get.offNamed(AppLinks.login);
     }
   }
 
