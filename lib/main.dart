@@ -1,15 +1,17 @@
+import 'dart:async';
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/config/theme/light_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
+import 'package:uni_links/uni_links.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +26,7 @@ void main() async {
   Get.put(LoginController());
   Get.put(ProfileController());
   Get.put(NotificationController());
-  final loginController = Get.find<LoginController>();
+  
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
   bool isFirstRun = prefs.getBool('isFirstRun') ?? true;
@@ -39,10 +41,42 @@ void main() async {
   runApp(MyApp(token: token));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final String? token;
 
   MyApp({required this.token});
+
+  @override
+  _MyAppState createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  StreamSubscription? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    initUniLinks();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> initUniLinks() async {
+    _sub = uriLinkStream.listen((Uri? uri) {
+      if (uri != null) {
+        if (uri.scheme == 'myapp' && uri.host == 'login') {
+          // Handle the deep link here, e.g., navigate to the login screen
+          Get.toNamed(AppLinks.login); // Replace AppLinks.login with your login route
+        }
+      }
+    }, onError: (Object err) {
+      // Handle error by showing an alert to the user
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +87,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Tasko',
       theme: lightTheme,
-      initialRoute: token != null
+      initialRoute: widget.token != null
           ? loginController.emailVerified.value
               ? AppLinks.bottomNavBar
               : AppLinks.eProfile
