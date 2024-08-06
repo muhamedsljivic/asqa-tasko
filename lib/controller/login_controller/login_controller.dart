@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
+import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
+import 'package:task_management_app/view/screens/profile/e_profile.dart';
 import 'package:task_management_app/view/screens/user/login/login.dart';
 
 class LoginController extends GetxController {
@@ -42,16 +44,13 @@ class LoginController extends GetxController {
       String userId = prefs.getString('user_id') ?? '';
       await getUserInfo(token, int.parse(userId));
 
-      // Wait for emailVerified to be set before navigating
-      ever(emailVerified, (isVerified) {
-        if (isVerified) {
-          Get.offNamed(AppLinks.bottomNavBar);
-        } else {
-          Get.offNamed(AppLinks.eProfile);
-        }
-      });
+      if (emailVerified.value) {
+        Get.to(() => AppLinks.bottomNavBar);
+      } else {
+        Get.to(() => AppLinks.eProfile);
+      }
     } else {
-       Get.offNamed(AppLinks.login); 
+      Get.to(() => AppLinks.login);
     }
   }
 
@@ -85,13 +84,15 @@ class LoginController extends GetxController {
           Get.find<ChatHeadController>();
       await chatHeadController.fetchUsers();
 
-      ever(emailVerified, (isVerified) {
-        if (isVerified) {
-          Get.offNamed(AppLinks.bottomNavBar);
-        } else {
-          Get.offNamed(AppLinks.eProfile);
-        }
-      });
+      if (emailVerified.value) {
+        Get.off(
+          () => BottomNavBar(),
+        );
+      } else {
+        Get.off(
+          () => EProfile(),
+        );
+      }
     } else {
       Get.snackbar('Error', 'Login failed');
     }

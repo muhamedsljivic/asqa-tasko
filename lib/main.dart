@@ -26,7 +26,7 @@ void main() async {
   Get.put(LoginController());
   Get.put(ProfileController());
   Get.put(NotificationController());
-  
+
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
   bool isFirstRun = prefs.getBool('isFirstRun') ?? true;
@@ -70,7 +70,8 @@ class _MyAppState extends State<MyApp> {
       if (uri != null) {
         if (uri.scheme == 'myapp' && uri.host == 'login') {
           // Handle the deep link here, e.g., navigate to the login screen
-          Get.toNamed(AppLinks.login); // Replace AppLinks.login with your login route
+          Get.toNamed(
+              AppLinks.login); // Replace AppLinks.login with your login route
         }
       }
     }, onError: (Object err) {
