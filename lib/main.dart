@@ -24,7 +24,7 @@ void main() async {
   Get.put(LoginController());
   Get.put(ProfileController());
   Get.put(NotificationController());
-
+  final loginController = Get.find<LoginController>();
   SharedPreferences prefs = await SharedPreferences.getInstance();
 
   bool isFirstRun = prefs.getBool('isFirstRun') ?? true;
