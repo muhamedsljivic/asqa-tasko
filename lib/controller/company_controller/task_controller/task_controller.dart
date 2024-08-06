@@ -207,7 +207,6 @@ class TaskController extends GetxController {
       task.comments.add(newComment);
       fetchComments(taskId);
       update();
-      Get.snackbar('Success', 'Comment added successfully');
     } else {
       Get.snackbar('Error', 'Failed to add comment');
     }

@@ -88,6 +88,31 @@ class EProfile extends StatelessWidget {
           const SizedBox(
             height: 30,
           ),
+          Obx(() => ProfileTiles(
+                icon: kDocumentIcon,
+                iconSize: 17,
+                title: 'Resend Verification',
+                bgColor: kSecondaryColor,
+                onTap: loginController.isSendingLink.value ||
+                        loginController.canResendLinkIn.value > 0
+                    ? null
+                    : () async {
+                        await loginController.resendVerificationLink();
+                      },
+              )),
+          Obx(() {
+            if (loginController.isSendingLink.value) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Text(
+                  'Next resend link in ${loginController.canResendLinkIn.value} seconds',
+                  style: TextStyle(color: Colors.red),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+            return SizedBox.shrink();
+          }),
           ProfileTiles(
             icon: kEditIcon,
             iconSize: 17,

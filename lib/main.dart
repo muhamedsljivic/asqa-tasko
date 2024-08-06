@@ -36,18 +36,31 @@ void main() async {
   String? token = prefs.getString('token');
   print("Token $token");
 
-  runApp(GetMaterialApp(
-    debugShowMaterialGrid: false,
-    debugShowCheckedModeBanner: false,
-    title: 'Tasko',
-    theme: lightTheme,
-    initialRoute: token != null
-        ? loginController.emailVerified.value
-            ? AppLinks.bottomNavBar
-            : AppLinks.eProfile
-        : AppLinks.splashScreen,
-    getPages: AppRoutes.pages,
-    themeMode: ThemeMode.light,
-    defaultTransition: Transition.fadeIn,
-  ));
+  runApp(MyApp(token: token));
+}
+
+class MyApp extends StatelessWidget {
+  final String? token;
+
+  MyApp({required this.token});
+
+  @override
+  Widget build(BuildContext context) {
+    final loginController = Get.find<LoginController>();
+
+    return GetMaterialApp(
+      debugShowMaterialGrid: false,
+      debugShowCheckedModeBanner: false,
+      title: 'Tasko',
+      theme: lightTheme,
+      initialRoute: token != null
+          ? loginController.emailVerified.value
+              ? AppLinks.bottomNavBar
+              : AppLinks.eProfile
+          : AppLinks.splashScreen,
+      getPages: AppRoutes.pages,
+      themeMode: ThemeMode.light,
+      defaultTransition: Transition.fadeIn,
+    );
+  }
 }
