@@ -51,11 +51,7 @@ class LoginController extends GetxController {
         }
       });
     } else {
-<<<<<<< Updated upstream
-      Get.offNamed(AppLinks.login);
-=======
        Get.offNamed(AppLinks.login); 
->>>>>>> Stashed changes
     }
   }
 
