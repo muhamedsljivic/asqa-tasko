@@ -70,7 +70,7 @@ class _MyAppState extends State<MyApp> {
       if (uri != null) {
         if (uri.scheme == 'myapp' && uri.host == 'login') {
           // Handle the deep link here, e.g., navigate to the login screen
-          Get.toNamed(AppLinks.login); // Replace AppLinks.login with your login route
+          Get.toNamed(AppLinks.login);
         }
       }
     }, onError: (Object err) {
