@@ -1,3 +1,4 @@
+import 'dart:developer'; 
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 
@@ -7,13 +8,13 @@ class ProjectModel {
   final String projectDesc;
   final String? statuses;
   final List<User> assignees;
-  final double indicatorProgress;
+  double indicatorProgress; // Uklonjen `final`
   final bool? isPublic;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
   final String? bucketStatus;
-  final List<TaskModel> tasks;
+  List<TaskModel> tasks; // Uklonjen `final`
   final int userCount;
   final int? ownerID;
 
@@ -47,15 +48,17 @@ class ProjectModel {
       tasks = (json['tasks'] as List)
           .map((taskJson) => TaskModel.fromJson(taskJson))
           .toList();
-      print(json);
     }
+
+    double progress = calculateTaskProgress(tasks);
+
     return ProjectModel(
       id: json['id'] ?? 0,
       projectName: json['project_name'],
       projectDesc: json['project_desc'],
       statuses: json['statuses'],
       assignees: assignees,
-      indicatorProgress: getStatusProgress(json['statuses']),
+      indicatorProgress: progress,
       isPublic: json['is_public'] == 'yes',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
@@ -73,16 +76,18 @@ class ProjectModel {
     );
   }
 
-  static double getStatusProgress(String? status) {
-    switch (status) {
-      case 'starting':
-        return 0.1;
-      case 'in_progress':
-        return 0.5;
-      case 'completed':
-        return 1.0;
-      default:
-        return 0.0;
+  static double calculateTaskProgress(List<TaskModel> tasks) {
+    if (tasks.isEmpty) {
+      log('No tasks found for the project.');
+      return 0.0;
     }
+
+    int completedTasks = tasks.where((task) => task.status == "completed").length;
+
+    // Loguj broj zadataka i broj završenih zadataka
+    log('Total tasks: ${tasks.length}');
+    log('Completed tasks: $completedTasks');
+
+    return completedTasks / tasks.length;
   }
 }

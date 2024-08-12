@@ -1,11 +1,9 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:task_management_app/config/routes/routes.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.dart';
@@ -27,6 +25,7 @@ class LoginController extends GetxController {
   var isSendingLink = false.obs;
   var canResendLinkIn = 0.obs;
   var isLoadingSendReset = false.obs;
+  var profilePictureUrl = ''.obs;
   Timer? _timer;
 
   @override
@@ -44,13 +43,17 @@ class LoginController extends GetxController {
       String userId = prefs.getString('user_id') ?? '';
       await getUserInfo(token, int.parse(userId));
 
-      if (emailVerified.value) {
-        Get.to(() => AppLinks.bottomNavBar);
-      } else {
-        Get.to(() => AppLinks.eProfile);
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (emailVerified.value) {
+          Get.to(() => BottomNavBar());
+        } else {
+          Get.to(() => EProfile());
+        }
+      });
     } else {
-      Get.to(() => AppLinks.login);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.to(() => Login());
+      });
     }
   }
 
@@ -150,8 +153,10 @@ class LoginController extends GetxController {
       email.value = responseData['data']['email'];
       userCredits.value = responseData['data']['credit'].toDouble();
       emailVerified.value = responseData['data']['email_verified_at'] != null;
+      profilePictureUrl.value = responseData['data']['profile_picture'] != null
+    ? 'https://app.asqa-tasko.com/${responseData['data']['profile_picture']}'
+    : '';
 
-      ;
     } else {
       Get.snackbar('Error', 'Failed to fetch user info');
     }

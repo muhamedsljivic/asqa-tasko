@@ -9,7 +9,7 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:percent_indicator/percent_indicator.dart';
+
 
 // ignore: must_be_immutable
 class TaskDashBoard extends StatefulWidget {
@@ -356,34 +356,34 @@ class TaskDetails extends StatelessWidget {
         const SizedBox(
           height: 10,
         ),
-        LinearPercentIndicator(
-          lineHeight: 7,
-          percent: indicatorProgress!,
-          alignment: MainAxisAlignment.center,
-          padding: EdgeInsets.zero,
-          barRadius: const Radius.circular(50),
-          widgetIndicator: Card(
-            shape: RadiusHandler.roundedRadius100,
-            margin: const EdgeInsets.only(bottom: 0),
-            color: kPrimaryColor,
-            elevation: 4,
-            shadowColor: kBlackColor.withOpacity(0.3),
-            child: Container(
-              width: 13,
-              height: 13,
-              decoration: BoxDecoration(
-                color: getProgressBarColor(indicatorProgress!),
-                border: Border.all(
-                  width: 2.0,
-                  color: kPrimaryColor,
-                ),
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-          ),
-          backgroundColor: const Color(0xffF4F4FF),
-          progressColor: getProgressBarColor(indicatorProgress!),
-        ),
+        // LinearPercentIndicator(
+        //   lineHeight: 7,
+        //   percent: indicatorProgress ?? 0.0,
+        //   alignment: MainAxisAlignment.center,
+        //   padding: EdgeInsets.zero,
+        //   barRadius: const Radius.circular(50),
+        //   widgetIndicator: Card(
+        //     shape: RadiusHandler.roundedRadius100,
+        //     margin: const EdgeInsets.only(bottom: 0),
+        //     color: kPrimaryColor,
+        //     elevation: 4,
+        //     shadowColor: kBlackColor.withOpacity(0.3),
+        //     child: Container(
+        //       width: 13,
+        //       height: 13,
+        //       decoration: BoxDecoration(
+        //         color: getProgressBarColor(indicatorProgress!),
+        //         border: Border.all(
+        //           width: 2.0,
+        //           color: kPrimaryColor,
+        //         ),
+        //         borderRadius: BorderRadius.circular(100),
+        //       ),
+        //     ),
+        //   ),
+        //   backgroundColor: const Color(0xffF4F4FF),
+        //   progressColor: getProgressBarColor(indicatorProgress!),
+        // ),
       ],
     );
   }

@@ -127,14 +127,24 @@ class _DetailedTaskState extends State<DetailedTask>
                           actions: <Widget>[
                             TextButton(
                               onPressed: () {
-                                Navigator.of(context).pop();
+                                Navigator.of(context)
+                                    .pop(); // Zatvori dijalog bez brisanja
                               },
                               child: Text('No'),
                             ),
                             TextButton(
-                              onPressed: () {
-                                _taskController.deleteTask(taskId);
-                                Get.to(() => BottomNavBar());
+                              onPressed: () async {
+                                Navigator.of(context)
+                                    .pop(); // Zatvori dijalog prije brisanja
+
+                                // Pozovi deleteTask metodu i sačekaj rezultat
+                                bool isDeleted =
+                                    await _taskController.deleteTask(taskId);
+
+                                if (isDeleted) {
+                                  // Vraćanje na početni ekran nakon uspješnog brisanja
+                                  Get.to(() => BottomNavBar());
+                                }
                               },
                               child: Text('Yes'),
                             ),
@@ -212,19 +222,39 @@ class _DetailedTaskState extends State<DetailedTask>
                         size: 16,
                       ),
                     )
-                  : ListView(
-                      children: _taskController.comments
-                          .map((comment) => CommentsCards(
-                                profileImage: 'assets/images/user.png',
-                                name:
-                                    '${comment.user?.name} ${comment.user?.lastName}',
-                                status: comment.user?.email,
-                                time: comment.createdAt,
-                                haveMedia: false,
-                                comment: comment.content,
-                                haveReplies: false,
-                              ))
-                          .toList(),
+                  : ListView.builder(
+                      reverse: true,
+                      itemCount: _taskController.comments.length +
+                          (_taskController.hasMoreComments.value ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index == _taskController.comments.length) {
+                          // Zadnji item - Load More gumb
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: ElevatedButton(
+                                onPressed: () =>
+                                    _taskController.loadMoreComments(taskId),
+                                child: _taskController.isLoadingMore.value
+                                    ? CircularProgressIndicator()
+                                    : Text('Load More'),
+                              ),
+                            ),
+                          );
+                        }
+
+                        final comment = _taskController.comments[index];
+                        return CommentsCards(
+                          profileImage: 'assets/images/user.png',
+                          name:
+                              '${comment.user?.name} ${comment.user?.lastName}',
+                          status: comment.user?.email,
+                          time: comment.createdAt,
+                          haveMedia: false,
+                          comment: comment.content,
+                          haveReplies: false,
+                        );
+                      },
                     )),
             ),
             Padding(
@@ -289,7 +319,7 @@ class TaskDetails extends StatelessWidget {
   Color? progressBarColor;
   List<String>? persons;
 
-  String? progress;
+  // String? progress;
 
   @override
   Widget build(BuildContext context) {

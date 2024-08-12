@@ -11,7 +11,10 @@ import 'package:task_management_app/model/task_model/task_model.dart';
 class TaskController extends GetxController {
   var tasks = <TaskModel>[].obs;
   var isLoading = false.obs;
+  var isLoadingMore = false.obs;
   var taskType = 0.obs;
+  var hasMoreComments = true.obs;
+  int currentPage = 1;
   var selectedStatus = "".obs;
   Timer? _timer;
   int? projectsId;
@@ -69,6 +72,7 @@ class TaskController extends GetxController {
   }
 
   void fetchTasks(int? projectId) async {
+    
     isLoading.value = true;
 
     try {
@@ -149,32 +153,40 @@ class TaskController extends GetxController {
     update();
   }
 
-  void deleteTask(int? taskID) async {
-    try {
-      isLoading.value = true;
+Future<bool> deleteTask(int taskID) async {
+  try {
+    isLoading.value = true;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString('token');
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
 
-      final response = await http.delete(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/${taskID}'),
-        headers: {
-          "Accept": "application/json",
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-      );
+    final response = await http.delete(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskID'),
+      headers: {
+        "Accept": "application/json",
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
 
-      if (response.statusCode == 204) {
-        fetchTasks(projectsId);
-        Get.snackbar("Success", "Task is deleted");
-      }
-
-      isLoading.value = false;
-    } catch (error) {
-      print(error);
+    if (response.statusCode == 204) { // HTTP status 204 znači da je uspješno obrisano bez sadržaja u odgovoru
+      tasks.removeWhere((task) => task.taskID == taskID);
+      update();
+      Get.snackbar("Success", "Task is deleted", snackPosition: SnackPosition.TOP);
+      return true;
+    } else {
+      Get.snackbar("Error", "Failed to delete task", snackPosition: SnackPosition.TOP);
+      return false;
     }
+  } catch (error) {
+    print("Error: $error");
+    Get.snackbar("Error", "An error occurred while deleting the task", snackPosition: SnackPosition.TOP);
+    return false;
+  } finally {
+    isLoading.value = false;
   }
+}
+
 
   Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -212,6 +224,60 @@ class TaskController extends GetxController {
     }
   }
 
+//load more comments
+  Future<void> loadMoreComments(int taskId) async {
+    if (isLoadingMore.value || !hasMoreComments.value) return;
+
+    isLoadingMore.value = true;
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
+
+      final response = await http.get(
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments?page=$currentPage'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+
+        if (responseData['data'] is List) {
+          var newComments = responseData['data'].map<CommentModel>((json) {
+            return CommentModel.fromJson(json);
+          }).toList();
+
+          if (newComments.isNotEmpty) {
+            comments.addAll(
+                newComments); // Dodaj novih 10 komentara u postojeću listu
+            currentPage++; // Inkrementiraj broj trenutne stranice
+          }
+
+          if (newComments.length < 10) {
+            hasMoreComments.value =
+                false; // Ako je broj učitanih komentara manji od 10, više nema za učitavanje
+          }
+        } else {
+          hasMoreComments.value = false;
+          Get.snackbar('Error', 'Unexpected response format.');
+        }
+      } else {
+        Get.snackbar('Error',
+            'Failed to load more comments. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'An error occurred while loading more comments');
+    } finally {
+      isLoadingMore.value = false;
+    }
+  }
+
+  //fetch comments
+
   Future<void> fetchComments(int taskId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -224,7 +290,8 @@ class TaskController extends GetxController {
       }
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments'),
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments?page=$currentPage'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -235,14 +302,20 @@ class TaskController extends GetxController {
         var responseData = json.decode(response.body);
 
         if (responseData is List) {
-          comments.assignAll(responseData
-              .map(
-                  (json) => CommentModel.fromJson(json as Map<String, dynamic>))
-              .toList());
+          var newComments = responseData.map<CommentModel>((json) {
+            return CommentModel.fromJson(json);
+          }).toList();
 
-          print("Comments: ${comments}");
+          comments.assignAll(newComments);
+
+          if (newComments.length < 10) {
+            hasMoreComments.value = false;
+          } else {
+            hasMoreComments.value = true;
+          }
         } else {
-          print('Unexpected response format: ${responseData['data']}');
+          hasMoreComments.value = false;
+          print('Unexpected response format: ${responseData}');
         }
       } else {
         print('Failed to fetch comments. Status code: ${response.statusCode}');
@@ -322,16 +395,36 @@ class TaskController extends GetxController {
         if (index != -1) {
           tasks[index] = updatedTask;
           update();
-          Get.back(); // Close the current screen
-          Get.snackbar('Success', 'Task updated successfully');
+
+          // Zatvorimo trenutni ekran (vraćamo se na prethodni)
+          Get.back();
+
+          // Prikazujemo poruku uspjeha na vrhu ekrana
+          Get.snackbar('Success', 'Task updated successfully',
+              snackPosition: SnackPosition.TOP);
         } else {
-          Get.snackbar('Error', 'Task not found');
+          // Zatvorimo trenutni ekran (vraćamo se na prethodni)
+          Get.back();
+
+          // Prikazujemo poruku o grešci na vrhu ekrana ako zadatak nije pronađen
+          Get.snackbar('Error', 'Task not found',
+              snackPosition: SnackPosition.TOP);
         }
       } else {
-        Get.snackbar('Error', 'Failed to update task');
+        // Zatvorimo trenutni ekran (vraćamo se na prethodni)
+        Get.back();
+
+        // Prikazujemo poruku o grešci na vrhu ekrana ako zadatak nije ažuriran
+        Get.snackbar('Error', 'Failed to update task',
+            snackPosition: SnackPosition.TOP);
       }
     } catch (error) {
-      Get.snackbar('Error', 'Failed to update task');
+      // Zatvorimo trenutni ekran (vraćamo se na prethodni)
+      Get.back();
+
+      // Prikazujemo poruku o grešci na vrhu ekrana u slučaju izuzetka
+      Get.snackbar('Error', 'Failed to update task',
+          snackPosition: SnackPosition.TOP);
     } finally {
       isLoading.value = false;
     }

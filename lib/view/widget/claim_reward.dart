@@ -5,6 +5,7 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/view/screens/advertisement/ad_mob_service.dart';
 
+
 class RewardDialogController extends GetxController {
   RewardedAd? rewardedAd;
   bool isLoading = false;

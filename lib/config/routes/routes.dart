@@ -97,7 +97,6 @@ class AppRoutes {
       projectTitle: Get.arguments['projectTitle'],
       projectDesc: Get.arguments['projectDesc'],
       urgentProject: Get.arguments['urgentProject'],
-      projectProgress: Get.arguments['projectProgress'],
       indicatorProgress: Get.arguments['indicatorProgress'],
       haveRequestToJoin: Get.arguments['haveRequestToJoin'],
    

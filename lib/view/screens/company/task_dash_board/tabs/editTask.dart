@@ -224,10 +224,10 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         _selectedAssigneeId?.value ?? 0,
                         _taskController.selectedStatus.value,
                       );
-                      Get.snackbar('Success', 'Task updated successfully',
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: Colors.green,
-                          colorText: Colors.white);
+                      // Get.snackbar('Success', 'Task updated successfully',
+                      //     snackPosition: SnackPosition.BOTTOM,
+                      //     backgroundColor: Colors.green,
+                      //     colorText: Colors.white);
                     } else {
                       Get.snackbar('Error', 'You have to select a user');
                     }

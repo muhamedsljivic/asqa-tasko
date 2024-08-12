@@ -80,7 +80,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final loginController = Get.find<LoginController>();
+    Get.find<LoginController>();
 
     return GetMaterialApp(
       debugShowMaterialGrid: false,
@@ -88,10 +88,8 @@ class _MyAppState extends State<MyApp> {
       title: 'Tasko',
       theme: lightTheme,
       initialRoute: widget.token != null
-          ? loginController.emailVerified.value
-              ? AppLinks.bottomNavBar
-              : AppLinks.eProfile
-          : AppLinks.splashScreen,
+          ? AppLinks.splashScreen // Use a splash screen to delay the choice
+          : AppLinks.login,
       getPages: AppRoutes.pages,
       themeMode: ThemeMode.light,
       defaultTransition: Transition.fadeIn,

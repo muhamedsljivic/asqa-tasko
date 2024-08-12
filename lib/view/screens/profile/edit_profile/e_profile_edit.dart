@@ -1,3 +1,4 @@
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
@@ -7,6 +8,7 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/my_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dart:io';
 
 class EProfileEdit extends StatelessWidget {
   const EProfileEdit({Key? key}) : super(key: key);
@@ -14,6 +16,7 @@ class EProfileEdit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.put(ProfileController());
+    final loginController = Get.find<LoginController>();
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -30,21 +33,62 @@ class EProfileEdit extends StatelessWidget {
           Center(
             child: Stack(
               children: [
-                ClipRRect(
-                  borderRadius: RadiusHandler.radius100,
-                  child: Image.asset(
-                    'assets/images/user.png',
-                    height: 100,
-                    width: 100,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+                Obx(() {
+                  // Prvo prikazujemo trenutnu profilnu sliku iz baze (ako postoji)
+                  String profilePictureUrl =
+                      loginController.profilePictureUrl.value;
+                  return ClipRRect(
+                    borderRadius: RadiusHandler.radius100,
+                    child: profilePictureUrl.isNotEmpty 
+                        ? Image.network(
+                            profilePictureUrl,
+                            height: 100,
+                            width: 100,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                'assets/images/user.png',
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                              );
+                            },
+                          )
+                        : (profileController.profilePicturePath.value.isNotEmpty
+                            ? Image.file(
+                                File(
+                                    profileController.profilePicturePath.value),
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/user.png',
+                                    height: 100,
+                                    width: 100,
+                                    fit: BoxFit.cover,
+                                  );
+                                },
+                              )
+                            : Image.asset(
+                                'assets/images/user.png',
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                              )),
+                  );
+                }),
                 Positioned(
                   bottom: 0,
                   right: 10,
-                  child: Image.asset(
-                    kAddButtonIcon,
-                    height: 18,
+                  child: GestureDetector(
+                    onTap: () {
+                      profileController.pickImage();
+                    },
+                    child: Image.asset(
+                      kAddButtonIcon,
+                      height: 18,
+                    ),
                   ),
                 ),
               ],
@@ -71,13 +115,6 @@ class EProfileEdit extends StatelessWidget {
             hintText: 'email123@gmail.com',
             controller: profileController.emailController,
           ),
-          // CustomTextField(
-          //   labelText: 'Your password',
-          //   hintText: '**********',
-          //   obSecure: true,
-          //   controller: profileController.passwordController,
-          //   haveSuffixIcon: true,
-          // ),
         ],
       ),
       bottomNavigationBar: BottomAppBar(
@@ -89,7 +126,11 @@ class EProfileEdit extends StatelessWidget {
               width: Get.width * 0.8,
               child: Obx(() => MyButton(
                     haveCustomElevation: true,
-                    onPressed: () => profileController.updateUserProfile(),
+                    onPressed: () {
+                      if (!profileController.isLoading.value) {
+                        profileController.updateUserProfile();
+                      }
+                    },
                     text: profileController.isLoading.value
                         ? 'Saving...'
                         : 'Save profile',

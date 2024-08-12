@@ -6,20 +6,18 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/profile_resuable_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:task_management_app/controller/login_controller/login_controller.dart'; // Dodano
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 
 class EProfile extends StatelessWidget {
   const EProfile({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final loginController =
-        Get.find<LoginController>(); // Dohvaćanje kontrolera
+    final loginController = Get.find<LoginController>();
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        // leading: backButton(),
         leading: Icon(Icons.abc),
         title: MyText(
           text: 'TASKO',
@@ -39,31 +37,40 @@ class EProfile extends StatelessWidget {
           Center(
             child: Stack(
               children: [
-                ClipRRect(
-                  borderRadius: RadiusHandler.radius100,
-                  child: Image.asset(
-                    'assets/images/user.png',
-                    height: 100,
-                    width: 100,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                // Positioned(
-                //   bottom: 0,
-                //   right: 10,
-                //   child: Image.asset(
-                //     kAddButtonIcon,
-                //     height: 18,
-                //   ),
-                // ),
+                Obx(() {
+                  String? profilePictureUrl = loginController.profilePictureUrl.value;
+                  return ClipRRect(
+                    borderRadius: RadiusHandler.radius100,
+                    child: profilePictureUrl.isNotEmpty
+                        ? Image.network(
+                            profilePictureUrl,
+                            height: 100,
+                            width: 100,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                'assets/images/user.png',
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            'assets/images/user.png',
+                            height: 100,
+                            width: 100,
+                            fit: BoxFit.cover,
+                          ),
+                  );
+                }),
               ],
             ),
           ),
           Obx(() => MyText(
                 paddingTop: 20,
                 align: TextAlign.center,
-                text:
-                    '${loginController.userName.value} ${loginController.lastName.value}',
+                text: '${loginController.userName.value} ${loginController.lastName.value}',
                 size: 16,
                 weight: FontWeight.w500,
               )),
@@ -72,46 +79,47 @@ class EProfile extends StatelessWidget {
             text: loginController.email.value,
             size: 12,
           ),
-          MyText(
-            text: loginController.emailVerified.value
-                ? 'Verified'
-                : "Not verified",
-            align: TextAlign.center,
-            size: 10,
-            color:
-                loginController.emailVerified.value ? Colors.green : Colors.red,
-          ),
-          const SizedBox(
-            height: 30,
-          ),
-
-          const SizedBox(
-            height: 30,
-          ),
-          Obx(() => ProfileTiles(
-                icon: kDocumentIcon,
-                iconSize: 17,
-                title: 'Resend Verification',
-                bgColor: kSecondaryColor,
-                onTap: loginController.isSendingLink.value ||
-                        loginController.canResendLinkIn.value > 0
-                    ? null
-                    : () async {
-                        await loginController.resendVerificationLink();
-                      },
+          Obx(() => MyText(
+                text: loginController.emailVerified.value ? 'Verified' : "Not verified",
+                align: TextAlign.center,
+                size: 10,
+                color: loginController.emailVerified.value ? Colors.green : Colors.red,
               )),
+          const SizedBox(
+            height: 30,
+          ),
+          const SizedBox(
+            height: 30,
+          ),
           Obx(() {
-            if (loginController.isSendingLink.value) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Text(
-                  'Next resend link in ${loginController.canResendLinkIn.value} seconds',
-                  style: TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
-                ),
+            if (!loginController.emailVerified.value) {
+              return Column(
+                children: [
+                  ProfileTiles(
+                    icon: kDocumentIcon,
+                    iconSize: 17,
+                    title: 'Resend Verification',
+                    bgColor: kSecondaryColor,
+                    onTap: loginController.isSendingLink.value || loginController.canResendLinkIn.value > 0
+                        ? null
+                        : () async {
+                            await loginController.resendVerificationLink();
+                          },
+                  ),
+                  if (loginController.isSendingLink.value)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Text(
+                        'Next resend link in ${loginController.canResendLinkIn.value} seconds',
+                        style: const TextStyle(color: Colors.red),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
               );
+            } else {
+              return SizedBox.shrink();
             }
-            return SizedBox.shrink();
           }),
           ProfileTiles(
             icon: kEditIcon,
@@ -120,28 +128,12 @@ class EProfile extends StatelessWidget {
             bgColor: kSecondaryColor,
             onTap: () => Get.toNamed(AppLinks.eProfileEdit),
           ),
-          // ProfileTiles(
-          //   icon: kReportIcon,
-          //   iconSize: 18,
-          //   title: 'Report',
-          //   bgColor: kGreenColor,
-          //   onTap: () => Get.toNamed(AppLinks.report),
-          // ),
-
-          // ProfileTiles(
-          //   icon: kAlarmClock,
-          //   iconSize: 19,
-          //   haveNotificationButton: true,
-          //   title: 'Notification settings',
-          //   bgColor: kYellowColor,
-          //   onTap: () {},
-          // ),
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,
             title: 'Log out',
             bgColor: kSecondaryColor,
-            onTap: () => loginController.logout(), // Call logout method here
+            onTap: () => loginController.logout(),
           ),
           const SizedBox(
             height: 80,
