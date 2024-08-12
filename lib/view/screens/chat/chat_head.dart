@@ -388,9 +388,9 @@ class ChatHeadTiles extends StatelessWidget {
                                 _showConfirmationDialog(context, currentUserID, userID!, chatHeadController);
                               } else if (snapshot.data == 'accepted') {
                                 if (connectionID != null) {
-                                  _showDisconnectConfirmationDialog(context, currentUserID, connectionID!, chatHeadController);  // Show disconnect dialog
+                                  _showDisconnectConfirmationDialog(context, currentUserID, connectionID!, chatHeadController);  
                                 } else {
-                                  // Opcionalno: Dodajte poruku ili log za debugging
+                              
                                   print("Connection ID is null, cannot disconnect.");
                                 }
                               }
