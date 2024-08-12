@@ -101,21 +101,23 @@ class ChatHeadController extends GetxController {
     },
   );
 
-  // Log the full response body
-  print('Response body: ${response.body}');
+  // Logovanje kompletnog odgovora kao String
+  print('Status code: ${response.statusCode}');
+  print('Response body as string: ${response.body}');
 
   if (response.statusCode == 200) {
     var responseData = json.decode(response.body);
     
-    // Log the parsed response data
+    // Logovanje parsiranih podataka
     print('Parsed response data: $responseData');
 
     connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
+      print('Mapping user: $user'); // Logovanje svakog korisnika pre mapiranja
       return ChatHeadModel(
         profileImage: user['profile_picture'] ?? 'assets/images/default_profile.png',
         name: user['full_name'] ?? '',
-        connectionID: user['id'],
-        userID: user['connection_id'],
+        connectionID: user['id'], // ID same konekcije
+        userID: user['connection_id'], // ID korisnika
         msg: 'Hi !!!',
         time: 'Just now',
         unreadMsg: false,
@@ -123,13 +125,16 @@ class ChatHeadController extends GetxController {
         email: user['email'],
       );
     })));
+
     connectionsSearch.assignAll(connections);
+    print('Total connections loaded: ${connections.length}');
   } else {
-    // Log an error message with the status code
-    print('Failed to load users. Status code: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    // Logovanje greške
+    print('Failed to load connections. Status code: ${response.statusCode}');
+    print('Response body on error: ${response.body}');
   }
 }
+
 
 
   // Method to load more users

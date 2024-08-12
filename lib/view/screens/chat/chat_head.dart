@@ -380,25 +380,24 @@ class ChatHeadTiles extends StatelessWidget {
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      ElevatedButton(
-                        onPressed: () async {
-                          if (snapshot.data == 'connect') {
-                            chatHeadController.sendConnection(currentUserID, userID!);
-                          } else if (snapshot.data == 'should_confirm') {
-                            _showConfirmationDialog(context, currentUserID, userID!, chatHeadController);
-                          } else if (snapshot.data == 'accepted') {
-                            if (connectionID != null) {
-                              _showDisconnectConfirmationDialog(context, currentUserID, connectionID!, chatHeadController);  // Show disconnect dialog
-                            } else {
-                              print("Connection ID is null, cannot disconnect.");
-                            }
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: buttonColor,
-                        ),
-                        child: Text(buttonText),
-                      ),
+                     ElevatedButton(
+                    onPressed: () async {
+                      if (snapshot.data == 'connect') {
+                        chatHeadController.sendConnection(currentUserID, userID!);
+                      } else if (snapshot.data == 'should_confirm') {
+                        _showConfirmationDialog(context, currentUserID, userID!, chatHeadController);
+                      } else if (snapshot.data == 'accepted') {
+                       
+                        int testConnectionID = 65; // Hardkodirani ID za testiranje
+                        _showDisconnectConfirmationDialog(context, currentUserID, testConnectionID, chatHeadController);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: buttonColor,
+                    ),
+                    child: Text(buttonText),
+                  ),
+
                     ],
                   ),
                 ),
@@ -410,9 +409,7 @@ class ChatHeadTiles extends StatelessWidget {
     );
   }
 }
-
-
-Future<void> _showDisconnectConfirmationDialog(BuildContext context, int currentUserID, int userID, ChatHeadController chatHeadController) async {
+Future<void> _showDisconnectConfirmationDialog(BuildContext context, int currentUserID, int connectionID, ChatHeadController chatHeadController) async {
   return showDialog<void>(
     context: context,
     builder: (BuildContext context) {
@@ -429,7 +426,7 @@ Future<void> _showDisconnectConfirmationDialog(BuildContext context, int current
           TextButton(
             child: const Text('Yes'),
             onPressed: () {
-              chatHeadController.removeConnection(userID);  // Pozovi funkciju za prekid konekcije
+              chatHeadController.removeConnection(connectionID);  // Pozovi funkciju za prekid konekcije koristeći connectionID
               Navigator.of(context).pop();
             },
           ),
