@@ -72,6 +72,7 @@ class ChatHeadController extends GetxController {
                   'assets/images/default_profile.png',
               name: user['name'] ?? '',
               lastName: user['last_name'] ?? '',
+              connectionID: user['id'],
               userID: user['id'],
               msg: 'Hi !!!',
               time: 'Just now',
@@ -88,46 +89,48 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  Future<void> fetchConnections({int page = 1, int limit = 20}) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
+ Future<void> fetchConnections({int page = 1, int limit = 20}) async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
+  final response = await http.get(
+    Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': 'Bearer $token',
+    },
+  );
 
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
-      print(responseData);
-      // var usersData = responseData;
-      // totalPages.value =
-      //     responseData['total_pages'] ?? 1; // Assuming API returns total pages
+  // Log the full response body
+  print('Response body: ${response.body}');
 
-      // if (page == 1) {
-      //   connections.clear();
-      // }
-      // print(usersData);
-      connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
-        return ChatHeadModel(
-            profileImage:
-                user['profile_picture'] ?? 'assets/images/default_profile.png',
-            name: user['full_name'] ?? '',
-            userID: user['connection_id'],
-            msg: 'Hi !!!',
-            time: 'Just now',
-            unreadMsg: false,
-            connectionStatus: user['status'],
-            email: user['email']);
-      })));
-      connectionsSearch.assignAll(connections);
-    } else {
-      // Get.snackbar('Error', 'Failed to load users');
-    }
+  if (response.statusCode == 200) {
+    var responseData = json.decode(response.body);
+    
+    // Log the parsed response data
+    print('Parsed response data: $responseData');
+
+    connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
+      return ChatHeadModel(
+        profileImage: user['profile_picture'] ?? 'assets/images/default_profile.png',
+        name: user['full_name'] ?? '',
+        connectionID: user['id'],
+        userID: user['connection_id'],
+        msg: 'Hi !!!',
+        time: 'Just now',
+        unreadMsg: false,
+        connectionStatus: user['status'],
+        email: user['email'],
+      );
+    })));
+    connectionsSearch.assignAll(connections);
+  } else {
+    // Log an error message with the status code
+    print('Failed to load users. Status code: ${response.statusCode}');
+    print('Response body: ${response.body}');
   }
+}
+
 
   // Method to load more users
   void loadMoreUsers() {
@@ -241,6 +244,7 @@ class ChatHeadController extends GetxController {
               profileImage:
                   user['profile_picture'] ?? 'assets/images/profile_icon.png',
               name: user['name'] ?? '',
+              connectionID: user['id'],
               lastName: user['last_name'] ?? '',
               userID: user['id'],
               msg: 'Hi !!!',
@@ -286,6 +290,7 @@ class ChatHeadController extends GetxController {
                 name: conn['connection_name'] ?? '',
                 lastName: conn['last_name'] ?? '',
                 userID: conn['connection_id'],
+                connectionID: conn['id'], 
                 msg: 'Hi !!!',
                 time: 'Just now',
                 unreadMsg: false,
@@ -400,6 +405,51 @@ class ChatHeadController extends GetxController {
       Get.snackbar('Error', 'Failed to send connection');
     }
   }
+
+  Future<void> removeConnection(int connectionID) async {
+  print('Attempting to delete connection with ID: $connectionID'); // Log the connection ID
+
+  try {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    // API endpoint for deleting the connection
+    final url = Uri.parse('https://app.asqa-tasko.com/api/connections/remove/$connectionID');
+
+    // Sending the DELETE request
+    final response = await http.delete(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    // Check the response status
+    if (response.statusCode == 200) {
+      // Connection successfully deleted
+      print('Connection successfully deleted: $connectionID');
+      
+      // Remove from local connections list
+      connections.removeWhere((connection) => connection.userID == connectionID);
+      connectionsSearch.removeWhere((connection) => connection.userID == connectionID);
+
+      update(); // Update the UI
+
+      Get.snackbar('Success', 'Connection successfully deleted');
+    } else {
+      // Error deleting connection
+      Get.snackbar('Error', 'Failed to delete connection');
+      print('Failed to delete connection. Status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+    }
+  } catch (error) {
+    // Handle the error
+    Get.snackbar('Error', 'An error occurred while deleting the connection');
+    print('Error: $error');
+  }
+}
+
 
   List<ChatHeadModel> get getChatHeads => chatHeads;
 }
