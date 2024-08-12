@@ -9,7 +9,7 @@ class ChatHeadModel {
   final bool? online;
   final bool? unreadMsg;
   String? connectionStatus;
-  final String? email;
+  final String? email; // Dodano
 
   ChatHeadModel({
     required this.userID,
@@ -22,7 +22,7 @@ class ChatHeadModel {
     this.online,
     this.unreadMsg,
     this.connectionStatus,
-    this.email,
+    this.email, // Dodano
   });
 
   ChatHeadModel copyWith({
@@ -36,7 +36,7 @@ class ChatHeadModel {
     bool? online,
     bool? unreadMsg,
     String? connectionStatus,
-    String? email,
+    String? email, // Dodano
   }) {
     return ChatHeadModel(
       userID: userID ?? this.userID,
@@ -49,14 +49,14 @@ class ChatHeadModel {
       online: online ?? this.online,
       unreadMsg: unreadMsg ?? this.unreadMsg,
       connectionStatus: connectionStatus ?? this.connectionStatus,
-      email: email ?? this.email,
+      email: email ?? this.email, // Dodano
     );
   }
 
   factory ChatHeadModel.fromJson(Map<String, dynamic> json) {
     return ChatHeadModel(
-      userID: json['user_id'], // Provjerite da li je ovo pravilno mapiranje
-      connectionID: json['connection_id'], // Dodano connectionID
+      userID: json['user_id'], // ID korisnika povezanog sa konekcijom
+      connectionID: json['id'], // ID same konekcije
       profileImage: json['profile_picture'],
       name: json['name'],
       lastName: json['last_name'],
@@ -65,7 +65,7 @@ class ChatHeadModel {
       online: json['online'],
       unreadMsg: json['unreadMsg'],
       connectionStatus: json['connectionStatus'],
-      email: json['email'],
+      email: json['email'], // Dodano
     );
   }
 }
