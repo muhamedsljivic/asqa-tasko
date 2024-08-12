@@ -327,7 +327,7 @@ class ChatHeadTiles extends StatelessWidget {
               buttonColor = Colors.green;
             } else if (snapshot.data == 'accepted') {
               buttonText = "Disconnect";
-              buttonColor = Colors.red; // This should trigger the red "Disconnect" button
+              buttonColor = Colors.red;
             }
 
             return Container(
@@ -380,27 +380,25 @@ class ChatHeadTiles extends StatelessWidget {
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                  ElevatedButton(
-                            onPressed: () async {
-                              if (snapshot.data == 'connect') {
-                                chatHeadController.sendConnection(currentUserID, userID!);
-                              } else if (snapshot.data == 'should_confirm') {
-                                _showConfirmationDialog(context, currentUserID, userID!, chatHeadController);
-                              } else if (snapshot.data == 'accepted') {
-                                if (connectionID != null) {
-                                  _showDisconnectConfirmationDialog(context, currentUserID, connectionID!, chatHeadController);  
-                                } else {
-                              
-                                  print("Connection ID is null, cannot disconnect.");
-                                }
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: buttonColor,
-                            ),
-                            child: Text(buttonText),
-                          )
-
+                      ElevatedButton(
+                        onPressed: () async {
+                          if (snapshot.data == 'connect') {
+                            chatHeadController.sendConnection(currentUserID, userID!);
+                          } else if (snapshot.data == 'should_confirm') {
+                            _showConfirmationDialog(context, currentUserID, userID!, chatHeadController);
+                          } else if (snapshot.data == 'accepted') {
+                            if (connectionID != null) {
+                              _showDisconnectConfirmationDialog(context, currentUserID, connectionID!, chatHeadController);  // Show disconnect dialog
+                            } else {
+                              print("Connection ID is null, cannot disconnect.");
+                            }
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: buttonColor,
+                        ),
+                        child: Text(buttonText),
+                      ),
                     ],
                   ),
                 ),
@@ -412,6 +410,7 @@ class ChatHeadTiles extends StatelessWidget {
     );
   }
 }
+
 
 Future<void> _showDisconnectConfirmationDialog(BuildContext context, int currentUserID, int userID, ChatHeadController chatHeadController) async {
   return showDialog<void>(
