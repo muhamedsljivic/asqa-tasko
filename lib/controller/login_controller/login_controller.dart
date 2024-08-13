@@ -118,9 +118,20 @@ class LoginController extends GetxController {
   }
 
   Future<void> resendVerificationLink() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    print(token);
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/email/resend'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+    print(response.body);
     await Future.delayed(Duration(seconds: 2)); // Simulate network delay
 
-    startResendCountdown();
+    // startResendCountdown();
   }
 
   Future<void> logout() async {
@@ -154,9 +165,8 @@ class LoginController extends GetxController {
       userCredits.value = responseData['data']['credit'].toDouble();
       emailVerified.value = responseData['data']['email_verified_at'] != null;
       profilePictureUrl.value = responseData['data']['profile_picture'] != null
-    ? 'https://app.asqa-tasko.com/${responseData['data']['profile_picture']}'
-    : '';
-
+          ? 'https://app.asqa-tasko.com/${responseData['data']['profile_picture']}'
+          : '';
     } else {
       Get.snackbar('Error', 'Failed to fetch user info');
     }
