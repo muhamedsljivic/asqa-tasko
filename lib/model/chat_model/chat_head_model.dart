@@ -9,6 +9,7 @@ class ChatHeadModel {
   final bool? online;
   final bool? unreadMsg;
   String? connectionStatus;
+  final List<Map<String, dynamic>>? connections;
   final String? email; // Dodano
 
   ChatHeadModel({
@@ -22,6 +23,7 @@ class ChatHeadModel {
     this.online,
     this.unreadMsg,
     this.connectionStatus,
+    this.connections,
     this.email, // Dodano
   });
 
@@ -37,6 +39,7 @@ class ChatHeadModel {
     bool? unreadMsg,
     String? connectionStatus,
     String? email, // Dodano
+    List<Map<String, dynamic>>? connections,
   }) {
     return ChatHeadModel(
       userID: userID ?? this.userID,
@@ -50,6 +53,7 @@ class ChatHeadModel {
       unreadMsg: unreadMsg ?? this.unreadMsg,
       connectionStatus: connectionStatus ?? this.connectionStatus,
       email: email ?? this.email, // Dodano
+      connections: connections ?? this.connections,
     );
   }
 
@@ -66,6 +70,15 @@ class ChatHeadModel {
       unreadMsg: json['unreadMsg'],
       connectionStatus: json['connectionStatus'],
       email: json['email'], // Dodano
+      connections:
+          List<Map<String, dynamic>>.from(json['connections']), // Add this line
+    );
+  }
+  Map<String, dynamic>? findConnection(int currentUserId, int connectionId) {
+    return connections?.firstWhere(
+      (connection) =>
+          connection['user_id'] == currentUserId &&
+          connection['connection_id'] == connectionId,
     );
   }
 }

@@ -280,9 +280,9 @@ class _DetailedTaskState extends State<DetailedTask>
                       } else {
                         _taskController.addComment(
                             taskId, _commentController.text);
-                        profileController.userCredits.value -= 10;
+                        profileController.userCredits.value -= 50;
 
-                        await profileController.addCredits(-10);
+                        await profileController.addCredits(-50);
                         _commentController.clear();
                       }
                     },
