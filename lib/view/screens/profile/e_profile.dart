@@ -96,11 +96,9 @@ class EProfile extends StatelessWidget {
               return Column(
                 children: [
               ProfileTiles(
-                  icon: Icons.refresh,  // You can use the refresh icon
+                   icon: kDocumentIcon,
                   iconSize: 20,  // Adjust the icon size
                   title: 'Resend Verification',
-                  textAlign: TextAlign.center,  // Center the text
-                  padding: EdgeInsets.symmetric(vertical: 15),  // Adjust padding for height
                   bgColor: kSecondaryColor,
                   onTap: loginController.isSendingLink.value || loginController.canResendLinkIn.value > 0
                       ? null

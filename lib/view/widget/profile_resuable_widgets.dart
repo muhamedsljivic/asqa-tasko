@@ -15,7 +15,7 @@ class ProfileTiles extends StatefulWidget {
     this.iconSize,
     this.bgColor,
     this.onTap,
-    this.haveNotificationButton = false, required TextAlign textAlign,
+    this.haveNotificationButton = false, 
   }) : super(key: key);
   String? icon, title;
   double? iconSize;
