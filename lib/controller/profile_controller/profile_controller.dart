@@ -24,8 +24,9 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     fetchUserProfile();
-     profilePictureUrl.value = loginController.profilePictureUrl.value;
-     if (profilePicturePath.value.isEmpty && profilePictureUrl.value.isNotEmpty) {
+    profilePictureUrl.value = loginController.profilePictureUrl.value;
+    if (profilePicturePath.value.isEmpty &&
+        profilePictureUrl.value.isNotEmpty) {
       profilePicturePath.value = profilePictureUrl.value;
     }
   }
@@ -51,9 +52,11 @@ class ProfileController extends GetxController {
           nameController.text = responseData['data']['name'];
           lastNameController.text = responseData['data']['last_name'];
           emailController.text = responseData['data']['email'];
-          profilePicturePath.value = responseData['data']['profile_picture'] ?? '';
+          profilePicturePath.value =
+              responseData['data']['profile_picture'] ?? '';
           id.value = responseData['data']['id'];
-          userCredits.value = (responseData['data']['credit'] as num).toDouble();
+          userCredits.value =
+              (responseData['data']['credit'] as num).toDouble();
         } else {
           Get.snackbar('Error', 'Failed to fetch user info');
         }
@@ -74,7 +77,8 @@ class ProfileController extends GetxController {
 
       if (token != null) {
         final response = await http.patch(
-          Uri.parse('https://app.asqa-tasko.com/api/v1/users/${id.value}/credit'),
+          Uri.parse(
+              'https://app.asqa-tasko.com/api/v1/users/${id.value}/credit'),
           headers: {
             "Accept": "application/json",
             'Authorization': 'Bearer $token',
@@ -87,7 +91,8 @@ class ProfileController extends GetxController {
 
         if (response.statusCode == 200) {
           final responseData = json.decode(response.body);
-          userCredits.value = (responseData['data']['credit'] as num).toDouble();
+          userCredits.value =
+              (responseData['data']['credit'] as num).toDouble();
         } else {
           Get.snackbar('Error', 'Failed to add credits');
         }
@@ -127,7 +132,7 @@ class ProfileController extends GetxController {
 
         if (response.statusCode == 200) {
           Get.snackbar('Success', 'Profile updated successfully');
-          await fetchUserProfile();  // Refresh user data after update
+          await fetchUserProfile(); // Refresh user data after update
           Get.off(() => BottomNavBar());
         } else {
           Get.snackbar('Error', 'Failed to update profile');
@@ -153,7 +158,8 @@ class ProfileController extends GetxController {
       if (token != null && userId != null) {
         var request = http.MultipartRequest(
           'POST',
-          Uri.parse('https://app.asqa-tasko.com/api/v1/users/$userId/profile-picture'),
+          Uri.parse(
+              'https://app.asqa-tasko.com/api/v1/users/$userId/profile-picture'),
         );
         request.headers['Authorization'] = 'Bearer $token';
 
@@ -169,7 +175,8 @@ class ProfileController extends GetxController {
           await fetchUserProfile(); // Refresh user profile to get new picture URL
         } else {
           final responseBody = await response.stream.bytesToString();
-          Get.snackbar('Error', 'Failed to update profile picture: $responseBody');
+          Get.snackbar(
+              'Error', 'Failed to update profile picture: $responseBody');
         }
       } else {
         Get.snackbar('Error', 'Token or User ID is missing');
@@ -183,7 +190,8 @@ class ProfileController extends GetxController {
 
   Future<void> pickImage() async {
     try {
-      final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final pickedFile =
+          await ImagePicker().pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         profilePicturePath.value = pickedFile.path;
         await updateProfilePicture(File(pickedFile.path));
@@ -196,4 +204,7 @@ class ProfileController extends GetxController {
   Future<void> refreshUserCredits() async {
     await fetchUserProfile();
   }
+
+
+
 }
