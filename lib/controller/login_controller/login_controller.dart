@@ -118,21 +118,23 @@ class LoginController extends GetxController {
   }
 
   Future<void> resendVerificationLink() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    print(token);
-    final response = await http.post(
-      Uri.parse('https://app.asqa-tasko.com/email/resend'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-    print(response.body);
-    await Future.delayed(Duration(seconds: 2)); // Simulate network delay
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
 
-    // startResendCountdown();
+  final response = await http.post(
+    Uri.parse('https://app.asqa-tasko.com/api/email/resend-verification'),
+    headers: {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+  );
+
+  if (response.statusCode == 200) {
+    startResendCountdown(); // Start countdown only after a successful response
+  } else {
+    Get.snackbar('Error', 'Failed to send verification link');
   }
+}
 
   Future<void> logout() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

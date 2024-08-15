@@ -95,17 +95,20 @@ class EProfile extends StatelessWidget {
             if (!loginController.emailVerified.value) {
               return Column(
                 children: [
-                  ProfileTiles(
-                    icon: kDocumentIcon,
-                    iconSize: 17,
-                    title: 'Resend Verification',
-                    bgColor: kSecondaryColor,
-                    onTap: loginController.isSendingLink.value || loginController.canResendLinkIn.value > 0
-                        ? null
-                        : () async {
-                            await loginController.resendVerificationLink();
-                          },
-                  ),
+              ProfileTiles(
+                  icon: Icons.refresh,  // You can use the refresh icon
+                  iconSize: 20,  // Adjust the icon size
+                  title: 'Resend Verification',
+                  textAlign: TextAlign.center,  // Center the text
+                  padding: EdgeInsets.symmetric(vertical: 15),  // Adjust padding for height
+                  bgColor: kSecondaryColor,
+                  onTap: loginController.isSendingLink.value || loginController.canResendLinkIn.value > 0
+                      ? null
+                      : () async {
+                          await loginController.resendVerificationLink();
+                        },
+                ),
+
                   if (loginController.isSendingLink.value)
                     Padding(
                       padding: const EdgeInsets.only(top: 20),

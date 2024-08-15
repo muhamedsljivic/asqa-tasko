@@ -92,7 +92,6 @@ class ChatHeadController extends GetxController {
     }
   }
 
-<<<<<<< Updated upstream
   Map<String, dynamic>? findConnection(int connectionID, int currentUserID) {
     for (var chatHead in chatHeads) {
       if (chatHead.userID == currentUserID) {
@@ -106,51 +105,6 @@ class ChatHeadController extends GetxController {
       }
     }
     return null;
-=======
- Future<void> fetchConnections({int page = 1, int limit = 20}) async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? token = prefs.getString('token');
-  final response = await http.get(
-    Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': 'Bearer $token',
-    },
-  );
-
-  // Logovanje kompletnog odgovora kao String u debug konzoli
-  print('Status code: ${response.statusCode}');
-  print('Response body as string: ${response.body}');
-
-  if (response.statusCode == 200) {
-    var responseData = json.decode(response.body);
-    
-    // Logovanje parsiranih podataka u debug konzoli
-    print('Parsed response data: $responseData');
-
-    connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
-      print('Mapping user: $user'); // Logovanje svakog korisnika pre mapiranja
-      return ChatHeadModel(
-        profileImage: user['profile_picture'] ?? 'assets/images/default_profile.png',
-        name: user['full_name'] ?? '',
-        connectionID: user['id'], // ID same konekcije
-        userID: user['connection_id'], // ID korisnika
-        msg: 'Hi !!!',
-        time: 'Just now',
-        unreadMsg: false,
-        connectionStatus: user['status'],
-        email: user['email'],
-      );
-    })));
-
-    connectionsSearch.assignAll(connections);
-    print('Total connections loaded: ${connections.length}');
-  } else {
-    // Logovanje greške u debug konzoli
-    print('Failed to load connections. Status code: ${response.statusCode}');
-    print('Response body on error: ${response.body}');
->>>>>>> Stashed changes
   }
 
   Future<void> fetchConnections({int page = 1, int limit = 20}) async {
@@ -520,5 +474,5 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  List<ChatHeadModel> get getChatHeads => chatHeads;
+  List<ChatHeadModel> get getChatHeads=>chatHeads;
 }
