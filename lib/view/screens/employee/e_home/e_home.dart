@@ -97,12 +97,14 @@ class _EHomeState extends State<EHome> {
                   ),
                 ],
               ),
-              MyText(
-                text: 'My Recent Projects',
-                size: 16,
-                weight: FontWeight.w500,
-                paddingTop: 30,
-              ),
+             MyText(
+              text: controller.projects.length == 1 
+                  ? 'My Recent Project' 
+                  : 'My Recent Projects',
+              size: 16,
+              weight: FontWeight.w500,
+              paddingTop: 30,
+            ),
               const SizedBox(
                 height: 30,
               ),
