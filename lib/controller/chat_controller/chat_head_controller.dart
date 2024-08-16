@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/chat_model/chat_head_model.dart';
@@ -21,7 +22,11 @@ class ChatHeadController extends GetxController {
   var usersPerPage = 20;
   var currentPageConnections = 1.obs;
   var totalPagesConnections = 1.obs;
-  var usersPerPageConnections = 20;
+  var usersPerPageConnections = 5;
+  var isLoadingMoreConnections = false.obs;
+  var connectionCooldowns = <int, DateTime>{}.obs;
+  var cooldowns = <int, Timer>{}.obs;
+  var cooldownTimers = <int, int>{}.obs;
 
   @override
   void onInit() {
@@ -99,6 +104,7 @@ class ChatHeadController extends GetxController {
           print(connection);
           if (connection['connection_id'] == connectionID) {
             print(connection['id']);
+            
             return connection;
           }
         }
@@ -159,10 +165,14 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  void loadMoreMyConnections() {
-    if (currentPageConnections.value < totalPagesConnections.value) {
+  void loadMoreMyConnections() async {
+    if (currentPageConnections.value < totalPagesConnections.value &&
+        !isLoadingMoreConnections.value) {
+      isLoadingMoreConnections.value = true;
       currentPageConnections.value++;
-      fetchConnections(page: currentPageConnections.value, limit: usersPerPage);
+      await fetchConnections(
+          page: currentPageConnections.value, limit: usersPerPageConnections);
+      isLoadingMoreConnections.value = false;
     }
   }
 
@@ -397,6 +407,34 @@ class ChatHeadController extends GetxController {
     }
   }
 
+  // Future<void> sendConnection(int userID, int connectionID) async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? token = prefs.getString('token');
+
+  //   final response = await http.post(
+  //     Uri.parse('https://app.asqa-tasko.com/api/connections/send'),
+  //     headers: {
+  //       "Accept": "application/json",
+  //       'Authorization': 'Bearer $token',
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: json.encode({
+  //       'user_id': userID,
+  //       'connection_id': connectionID,
+  //     }),
+  //   );
+
+  //   if (response.statusCode == 201) {
+  //     var chatHead =
+  //         chatHeads.firstWhere((element) => element.userID == connectionID);
+  //     chatHead.connectionStatus = 'pending';
+  //     update();
+  //     Get.snackbar('Success', 'Connection sent successfully');
+  //   } else {
+  //     Get.snackbar('Error', 'Failed to send connection');
+  //   }
+  // }
+
   Future<void> sendConnection(int userID, int connectionID) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -474,5 +512,57 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  List<ChatHeadModel> get getChatHeads=>chatHeads;
+    Future<void> cancelConnection(int connectionID) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('https://app.asqa-tasko.com/api/connections/cancel/$connectionID'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      // Ukloni konekciju lokalno koristeći connectionID
+      connections.removeWhere((connection) => connection.connectionID == connectionID);
+      connectionsSearch.removeWhere((connection) => connection.connectionID == connectionID);
+
+      // Postavi cooldown od 5 minuta
+      connectionCooldowns[connectionID] = DateTime.now().add(Duration(minutes: 5));
+      Get.snackbar('Success', 'Connection request canceled. You can send a new request after 5 minutes.');
+      update(); // Ažuriraj UI
+    } else {
+      Get.snackbar('Error', 'Failed to cancel connection request');
+    }
+  }
+
+
+
+ bool isCooldownActive(int connectionID) {
+  return cooldownTimers.containsKey(connectionID);
+}
+
+int? getRemainingCooldownTime(int connectionID) {
+  return cooldownTimers[connectionID];
+}
+
+ void startCooldown(int connectionID, Duration duration) {
+  int seconds = duration.inSeconds;
+  cooldownTimers[connectionID] = seconds;
+
+  Timer.periodic(Duration(seconds: 1), (timer) {
+    if (cooldownTimers[connectionID]! > 0) {
+      cooldownTimers[connectionID] = cooldownTimers[connectionID]! - 1;
+      update(); // Ažuriraj UI
+    } else {
+      cooldownTimers.remove(connectionID);
+      timer.cancel(); // Zaustavi timer
+      update(); // Ponovo ažuriraj UI kad tajmer istekne
+    }
+  });
+}
+
+  List<ChatHeadModel> get getChatHeads => chatHeads;
 }

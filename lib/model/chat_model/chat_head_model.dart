@@ -73,7 +73,9 @@ class ChatHeadModel {
       connections:
           List<Map<String, dynamic>>.from(json['connections']), // Add this line
     );
+    
   }
+  
   Map<String, dynamic>? findConnection(int currentUserId, int connectionId) {
     return connections?.firstWhere(
       (connection) =>
@@ -81,4 +83,5 @@ class ChatHeadModel {
           connection['connection_id'] == connectionId,
     );
   }
+  
 }

@@ -5,6 +5,7 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:get/get.dart';
 
 class ChatHead extends StatefulWidget {
@@ -25,6 +26,7 @@ class _ChatHeadState extends State<ChatHead> {
   Widget build(BuildContext context) {
     final chatHeadController = Get.put(ChatHeadController());
     final ScrollController _scrollController = ScrollController();
+    
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels ==
@@ -124,6 +126,7 @@ class _ChatHeadState extends State<ChatHead> {
                     email: data.email,
                     isRecommendedList: true,
                     connectionID: data.userID,
+                    profileImage: data.profileImage,
                   );
                 },
                 childCount: controller.searchResults.length,
@@ -152,9 +155,9 @@ class _ChatHeadState extends State<ChatHead> {
             return SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
-                  // if (index >= controller.connectionsSearch.length) {
-                  //   return null;
-                  // }
+                  if (index >= controller.connectionsSearch.length) {
+                    return null;
+                  }
                   var data = controller.connectionsSearch[index];
                   return ChatHeadTiles(
                     name: data.name,
@@ -162,6 +165,7 @@ class _ChatHeadState extends State<ChatHead> {
                     userID: data.userID,
                     email: data.email,
                     isRecommendedList: false,
+                    profileImage: data.profileImage,
                     connectionID: data.connectionID,
                   );
                 },
@@ -170,10 +174,12 @@ class _ChatHeadState extends State<ChatHead> {
             );
           }),
         ),
-        const SliverToBoxAdapter(
-          child: SizedBox(
-            height: 70,
-          ),
+        SliverToBoxAdapter(
+          child: Obx(() {
+            return controller.isLoadingMoreConnections.value
+                ? Center(child: CircularProgressIndicator())
+                : SizedBox(height: 70);
+          }),
         ),
       ],
     );
@@ -282,7 +288,7 @@ class ChatHeadTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ChatHeadController chatHeadController = Get.put(ChatHeadController());
-
+   final loginController = Get.find<LoginController>();
     return FutureBuilder<SharedPreferences>(
       future: SharedPreferences.getInstance(),
       builder: (context, snapshot) {
@@ -352,15 +358,38 @@ class ChatHeadTiles extends StatelessWidget {
                   tileColor: kPrimaryColor,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  leading: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      personProfileImage(
-                        profileImage ?? 'assets/images/user.png',
-                        online ?? false,
-                      ),
-                    ],
-                  ),
+              leading: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: RadiusHandler.radius100,
+                          child: profileImage != null && profileImage!.isNotEmpty
+                              ? Image.network(
+                                  profileImage!,
+                                  height: 50,
+                                  width: 50,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      'assets/images/user.png',
+                                      height: 50,
+                                      width: 50,
+                                      fit: BoxFit.cover,
+                                    );
+                                  },
+                                )
+                              : Image.asset(
+                                  'assets/images/user.png',
+                                  height: 50,
+                                  width: 50,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
+                      ],
+                    ),
+
+
+
                   title: MyText(
                     text: '${name ?? ''} ${lastName ?? ''}',
                     weight: FontWeight.w500,
@@ -380,42 +409,39 @@ class ChatHeadTiles extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ElevatedButton(
-                        onPressed: () async {
-                          if (snapshot.data == 'connect') {
-                            chatHeadController.sendConnection(
-                                currentUserID, userID!);
-                          } else if (snapshot.data == 'should_confirm') {
-                            print(currentUserID);
-                            print(connectionID);
-
-                            var connection = chatHeadController.findConnection(
-                                currentUserID, connectionID!);
-
-                            if (connection != null) {
-                              int connectionDbId = connection['id'];
-                              _showConfirmationDialog(context, currentUserID,
-                                  connectionDbId, chatHeadController);
-                            } else {
-                              print("Connection not found");
-                            }
-                          } else if (snapshot.data == 'accepted') {
-                            if (connectionID != null) {
-                              print(connectionID);
-                              _showDisconnectConfirmationDialog(
-                                  context,
-                                  currentUserID,
-                                  connectionID!,
-                                  chatHeadController); // Show disconnect dialog
-                            } else {
-                              print(
-                                  "Connection ID is null, cannot disconnect.");
-                            }
-                          }
-                        },
+                        onPressed: chatHeadController
+                                .isCooldownActive(connectionID!)
+                            ? null
+                            : () async {
+                                if (snapshot.data == 'connect') {
+                                  await chatHeadController.sendConnection(
+                                      currentUserID, userID!);
+                                } else if (snapshot.data == 'pending') {
+                                  var connection =
+                                      chatHeadController.findConnection(
+                                          connectionID!, currentUserID);
+                                  if (connection != null) {
+                                    int connectionDbId = connection['id'];
+                                    await chatHeadController
+                                        .cancelConnection(connectionDbId);
+                                    chatHeadController.startCooldown(
+                                        connectionDbId, Duration(minutes: 5));
+                                  }
+                                }
+                              },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: buttonColor,
+                          backgroundColor:
+                              chatHeadController.isCooldownActive(connectionID!)
+                                  ? Colors.grey
+                                  : buttonColor,
                         ),
-                        child: Text(buttonText),
+                        child: chatHeadController
+                                .isCooldownActive(connectionID!)
+                            ? Text(
+                                "Wait ${chatHeadController.getRemainingCooldownTime(connectionID!)}s")
+                            : Text(snapshot.data == 'pending'
+                                ? 'Cancel Request'
+                                : buttonText),
                       ),
                     ],
                   ),
