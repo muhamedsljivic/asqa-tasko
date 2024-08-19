@@ -5,7 +5,6 @@ import 'package:task_management_app/constant/app_images.dart';
 import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
-import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:get/get.dart';
 
 class ChatHead extends StatefulWidget {
@@ -26,7 +25,6 @@ class _ChatHeadState extends State<ChatHead> {
   Widget build(BuildContext context) {
     final chatHeadController = Get.put(ChatHeadController());
     final ScrollController _scrollController = ScrollController();
-    
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels ==
@@ -288,7 +286,6 @@ class ChatHeadTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ChatHeadController chatHeadController = Get.put(ChatHeadController());
-   final loginController = Get.find<LoginController>();
     return FutureBuilder<SharedPreferences>(
       future: SharedPreferences.getInstance(),
       builder: (context, snapshot) {
@@ -334,6 +331,9 @@ class ChatHeadTiles extends StatelessWidget {
               buttonText = "Disconnect";
               buttonColor = Colors.red;
             }
+            String imageURL = profileImage != null && profileImage!.isNotEmpty
+                ? profileImage!
+                : 'assets/images/user.png';
 
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -358,38 +358,27 @@ class ChatHeadTiles extends StatelessWidget {
                   tileColor: kPrimaryColor,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              leading: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ClipRRect(
+                  leading: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ClipRRect(
                           borderRadius: RadiusHandler.radius100,
-                          child: profileImage != null && profileImage!.isNotEmpty
-                              ? Image.network(
-                                  profileImage!,
-                                  height: 50,
-                                  width: 50,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Image.asset(
-                                      'assets/images/user.png',
-                                      height: 50,
-                                      width: 50,
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
-                                )
-                              : Image.asset(
-                                  'assets/images/user.png',
-                                  height: 50,
-                                  width: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
-                      ],
-                    ),
-
-
-
+                          child: Image.network(
+                            'https://app.asqa-tasko.com/${imageURL}',
+                            height: 50,
+                            width: 50,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                'assets/images/user.png',
+                                height: 50,
+                                width: 50,
+                                fit: BoxFit.cover,
+                              );
+                            },
+                          )),
+                    ],
+                  ),
                   title: MyText(
                     text: '${name ?? ''} ${lastName ?? ''}',
                     weight: FontWeight.w500,

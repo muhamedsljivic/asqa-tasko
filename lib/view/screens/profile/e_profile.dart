@@ -38,7 +38,10 @@ class EProfile extends StatelessWidget {
             child: Stack(
               children: [
                 Obx(() {
-                  String? profilePictureUrl = loginController.profilePictureUrl.value;
+                  String? profilePictureUrl =
+                      loginController.profilePictureUrl.value;
+
+                  print("PIC URL ${profilePictureUrl}");
                   return ClipRRect(
                     borderRadius: RadiusHandler.radius100,
                     child: profilePictureUrl.isNotEmpty
@@ -70,7 +73,8 @@ class EProfile extends StatelessWidget {
           Obx(() => MyText(
                 paddingTop: 20,
                 align: TextAlign.center,
-                text: '${loginController.userName.value} ${loginController.lastName.value}',
+                text:
+                    '${loginController.userName.value} ${loginController.lastName.value}',
                 size: 16,
                 weight: FontWeight.w500,
               )),
@@ -80,10 +84,14 @@ class EProfile extends StatelessWidget {
             size: 12,
           ),
           Obx(() => MyText(
-                text: loginController.emailVerified.value ? 'Verified' : "Not verified",
+                text: loginController.emailVerified.value
+                    ? 'Verified'
+                    : "Not verified",
                 align: TextAlign.center,
                 size: 10,
-                color: loginController.emailVerified.value ? Colors.green : Colors.red,
+                color: loginController.emailVerified.value
+                    ? Colors.green
+                    : Colors.red,
               )),
           const SizedBox(
             height: 30,
@@ -95,18 +103,18 @@ class EProfile extends StatelessWidget {
             if (!loginController.emailVerified.value) {
               return Column(
                 children: [
-              ProfileTiles(
-                   icon: kDocumentIcon,
-                  iconSize: 20,  // Adjust the icon size
-                  title: 'Resend Verification',
-                  bgColor: kSecondaryColor,
-                  onTap: loginController.isSendingLink.value || loginController.canResendLinkIn.value > 0
-                      ? null
-                      : () async {
-                          await loginController.resendVerificationLink();
-                        },
-                ),
-
+                  ProfileTiles(
+                    icon: kDocumentIcon,
+                    iconSize: 20, // Adjust the icon size
+                    title: 'Resend Verification',
+                    bgColor: kSecondaryColor,
+                    onTap: loginController.isSendingLink.value ||
+                            loginController.canResendLinkIn.value > 0
+                        ? null
+                        : () async {
+                            await loginController.resendVerificationLink();
+                          },
+                  ),
                   if (loginController.isSendingLink.value)
                     Padding(
                       padding: const EdgeInsets.only(top: 20),
