@@ -412,6 +412,23 @@ class ChatHeadTiles extends StatelessWidget {
                               await chatHeadController
                                   .cancelConnection(connectionDbId);
                             }
+                          } else if (snapshot.data == 'should_confirm') {
+                            var connection = chatHeadController.findConnection(
+                                connectionID!, currentUserID);
+                            var connection2 = chatHeadController.findConnection(
+                                currentUserID, connectionID!);
+                            if (connection != null) {
+                              int connectionDbId = connection['id'];
+                              _showConfirmationDialog(
+                                  context, connectionDbId, chatHeadController);
+                            } else if (connection2 != null) {
+                              int connectionDbId = connection2['id'];
+                              _showConfirmationDialog(
+                                  context, connectionDbId, chatHeadController);
+                            }
+                          } else if (snapshot.data == 'accepted') {
+                            _showDisconnectConfirmationDialog(
+                                context, connectionID!, chatHeadController);
                           }
                         },
                         style: ElevatedButton.styleFrom(
@@ -431,11 +448,8 @@ class ChatHeadTiles extends StatelessWidget {
   }
 }
 
-Future<void> _showDisconnectConfirmationDialog(
-    BuildContext context,
-    int currentUserID,
-    int userID,
-    ChatHeadController chatHeadController) async {
+Future<void> _showDisconnectConfirmationDialog(BuildContext context,
+    int connectionID, ChatHeadController chatHeadController) async {
   return showDialog<void>(
     context: context,
     builder: (BuildContext context) {
@@ -453,7 +467,7 @@ Future<void> _showDisconnectConfirmationDialog(
             child: const Text('Yes'),
             onPressed: () {
               chatHeadController.removeConnection(
-                  userID); // Pozovi funkciju za prekid konekcije
+                  connectionID); // Pozovi funkciju za prekid konekcije
               Navigator.of(context).pop();
             },
           ),
@@ -463,8 +477,8 @@ Future<void> _showDisconnectConfirmationDialog(
   );
 }
 
-Future<void> _showConfirmationDialog(BuildContext context, int currentUserID,
-    int connectionID, ChatHeadController chatHeadController) async {
+Future<void> _showConfirmationDialog(BuildContext context, int connectionID,
+    ChatHeadController chatHeadController) async {
   return showDialog<void>(
     context: context,
     builder: (BuildContext context) {
@@ -481,7 +495,6 @@ Future<void> _showConfirmationDialog(BuildContext context, int currentUserID,
           TextButton(
             child: const Text('Yes'),
             onPressed: () {
-              print(connectionID);
               chatHeadController.acceptRequest(connectionID);
               Navigator.of(context).pop();
             },
