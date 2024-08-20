@@ -319,7 +319,7 @@ class ChatHeadTiles extends StatelessWidget {
             String buttonText = '';
             Color buttonColor = kPrimaryColor;
             if (snapshot.data == "pending") {
-              buttonText = "Pending";
+              buttonText = "Cancel Request";
               buttonColor = Colors.orange;
             } else if (snapshot.data == "connect") {
               buttonText = "Connect";
@@ -398,39 +398,26 @@ class ChatHeadTiles extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ElevatedButton(
-                        onPressed: chatHeadController
-                                .isCooldownActive(connectionID!)
-                            ? null
-                            : () async {
-                                if (snapshot.data == 'connect') {
-                                  await chatHeadController.sendConnection(
-                                      currentUserID, userID!);
-                                } else if (snapshot.data == 'pending') {
-                                  var connection =
-                                      chatHeadController.findConnection(
-                                          connectionID!, currentUserID);
-                                  if (connection != null) {
-                                    int connectionDbId = connection['id'];
-                                    await chatHeadController
-                                        .cancelConnection(connectionDbId);
-                                    chatHeadController.startCooldown(
-                                        connectionDbId, Duration(minutes: 5));
-                                  }
-                                }
-                              },
+                        onPressed: () async {
+                          if (snapshot.data == 'connect') {
+                            await chatHeadController.sendConnection(
+                                currentUserID, userID!);
+                          } else if (snapshot.data == 'pending') {
+                            var connection = chatHeadController.findConnection(
+                                connectionID!, currentUserID);
+                            print(connection);
+
+                            if (connection != null) {
+                              int connectionDbId = connection['id'];
+                              await chatHeadController
+                                  .cancelConnection(connectionDbId);
+                            }
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              chatHeadController.isCooldownActive(connectionID!)
-                                  ? Colors.grey
-                                  : buttonColor,
+                          backgroundColor: buttonColor,
                         ),
-                        child: chatHeadController
-                                .isCooldownActive(connectionID!)
-                            ? Text(
-                                "Wait ${chatHeadController.getRemainingCooldownTime(connectionID!)}s")
-                            : Text(snapshot.data == 'pending'
-                                ? 'Cancel Request'
-                                : buttonText),
+                        child: Text(buttonText),
                       ),
                     ],
                   ),
