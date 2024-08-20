@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/controller/profile_controller/profile_controller.dart';
 import 'package:task_management_app/constant/app_images.dart';
@@ -13,6 +14,7 @@ import 'dart:io';
 class EProfileEdit extends StatelessWidget {
   const EProfileEdit({Key? key}) : super(key: key);
 
+  @override
   @override
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.put(ProfileController());
@@ -34,14 +36,21 @@ class EProfileEdit extends StatelessWidget {
             child: Stack(
               children: [
                 Obx(() {
-                  // Prvo prikazujemo trenutnu profilnu sliku iz baze (ako postoji)
+                  String displayPicture = profileController
+                          .tempProfilePicturePath.value.isNotEmpty
+                      ? profileController.tempProfilePicturePath.value
+                      : profileController.profilePicturePath.value.isNotEmpty
+                          ? profileController.profilePicturePath.value
+                          : loginController.profilePictureUrl.value;
+
                   String profilePictureUrl =
                       loginController.profilePictureUrl.value;
-                  return ClipRRect(
-                    borderRadius: RadiusHandler.radius100,
-                    child: profilePictureUrl.isNotEmpty 
-                        ? Image.network(
-                            profilePictureUrl,
+                  return profileController
+                          .tempProfilePicturePath.value.isNotEmpty
+                      ? ClipRRect(
+                          borderRadius: RadiusHandler.radius100,
+                          child: Image.file(
+                            File(displayPicture),
                             height: 100,
                             width: 100,
                             fit: BoxFit.cover,
@@ -53,30 +62,50 @@ class EProfileEdit extends StatelessWidget {
                                 fit: BoxFit.cover,
                               );
                             },
-                          )
-                        : (profileController.profilePicturePath.value.isNotEmpty
-                            ? Image.file(
-                                File(
-                                    profileController.profilePicturePath.value),
-                                height: 100,
-                                width: 100,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Image.asset(
-                                    'assets/images/user.png',
-                                    height: 100,
-                                    width: 100,
-                                    fit: BoxFit.cover,
-                                  );
-                                },
-                              )
-                            : Image.asset(
-                                'assets/images/user.png',
-                                height: 100,
-                                width: 100,
-                                fit: BoxFit.cover,
-                              )),
-                  );
+                          ),
+                        )
+                      : ClipRRect(
+                          borderRadius: RadiusHandler.radius100,
+                          child: profilePictureUrl.isNotEmpty
+                              ? Image.network(
+                                  profilePictureUrl,
+                                  height: 100,
+                                  width: 100,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      'assets/images/user.png',
+                                      height: 100,
+                                      width: 100,
+                                      fit: BoxFit.cover,
+                                    );
+                                  },
+                                )
+                              : (profileController
+                                      .profilePicturePath.value.isNotEmpty
+                                  ? Image.file(
+                                      File(profileController
+                                          .profilePicturePath.value),
+                                      height: 100,
+                                      width: 100,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return Image.asset(
+                                          'assets/images/user.png',
+                                          height: 100,
+                                          width: 100,
+                                          fit: BoxFit.cover,
+                                        );
+                                      },
+                                    )
+                                  : Image.asset(
+                                      'assets/images/user.png',
+                                      height: 100,
+                                      width: 100,
+                                      fit: BoxFit.cover,
+                                    )),
+                        );
                 }),
                 Positioned(
                   bottom: 0,
@@ -103,17 +132,20 @@ class EProfileEdit extends StatelessWidget {
           CustomTextField(
             labelText: 'Your first name',
             hintText: 'example : Gustavo',
-            controller: profileController.nameController,
+            controller: profileController
+                .nameController.value, // Access the controller using .value
           ),
           CustomTextField(
             labelText: 'Your last name',
             hintText: 'example : Dias',
-            controller: profileController.lastNameController,
+            controller: profileController
+                .lastNameController.value, // Access the controller using .value
           ),
           CustomTextField(
             labelText: 'Your email address',
             hintText: 'email123@gmail.com',
-            controller: profileController.emailController,
+            controller: profileController
+                .emailController.value, // Access the controller using .value
           ),
         ],
       ),
@@ -126,10 +158,20 @@ class EProfileEdit extends StatelessWidget {
               width: Get.width * 0.8,
               child: Obx(() => MyButton(
                     haveCustomElevation: true,
-                    onPressed: () {
+                    onPressed: () async {
                       if (!profileController.isLoading.value) {
                         profileController.updateUserProfile();
+                        if (profileController
+                            .tempProfilePicturePath.value.isNotEmpty) {
+                          profileController.updateProfilePicture(File(
+                              profileController.tempProfilePicturePath.value));
+                        }
                       }
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      String? token = prefs.getString('token');
+                      await loginController.getUserInfo(
+                          token!, profileController.id.value);
                     },
                     text: profileController.isLoading.value
                         ? 'Saving...'

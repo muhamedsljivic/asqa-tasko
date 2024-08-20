@@ -9,15 +9,16 @@ import 'package:task_management_app/view/screens/bottom_nav_bar/bottom_nav_bar.d
 import 'package:image_picker/image_picker.dart';
 
 class ProfileController extends GetxController {
-  var nameController = TextEditingController();
-  var lastNameController = TextEditingController();
-  var emailController = TextEditingController();
+  var nameController = TextEditingController().obs;
+  var lastNameController = TextEditingController().obs;
+  var emailController = TextEditingController().obs;
   var passwordController = TextEditingController();
   var isLoading = false.obs;
   var userCredits = 0.0.obs;
   var id = 0.obs;
   var profilePicturePath = ''.obs;
   var profilePictureUrl = ''.obs;
+  var tempProfilePicturePath = ''.obs; // Temporary path for picked photo
 
   final loginController = Get.find<LoginController>();
   @override
@@ -49,9 +50,9 @@ class ProfileController extends GetxController {
         if (response.statusCode == 200) {
           final responseData = json.decode(response.body);
 
-          nameController.text = responseData['data']['name'];
-          lastNameController.text = responseData['data']['last_name'];
-          emailController.text = responseData['data']['email'];
+          nameController.value.text = responseData['data']['name'];
+          lastNameController.value.text = responseData['data']['last_name'];
+          emailController.value.text = responseData['data']['email'];
           profilePicturePath.value =
               responseData['data']['profile_picture'] ?? '';
           id.value = responseData['data']['id'];
@@ -122,9 +123,9 @@ class ProfileController extends GetxController {
             'Authorization': 'Bearer $token',
           },
           body: jsonEncode(<String, String>{
-            'name': nameController.text,
-            'last_name': lastNameController.text,
-            'email': emailController.text,
+            'name': nameController.value.text,
+            'last_name': lastNameController.value.text,
+            'email': emailController.value.text,
             if (passwordController.text.isNotEmpty)
               'password': passwordController.text,
           }),
@@ -133,6 +134,8 @@ class ProfileController extends GetxController {
         if (response.statusCode == 200) {
           Get.snackbar('Success', 'Profile updated successfully');
           await fetchUserProfile(); // Refresh user data after update
+          await loginController.getUserInfo(
+              token, id.value); // Update LoginController
           Get.off(() => BottomNavBar());
         } else {
           Get.snackbar('Error', 'Failed to update profile');
@@ -193,8 +196,9 @@ class ProfileController extends GetxController {
       final pickedFile =
           await ImagePicker().pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
-        profilePicturePath.value = pickedFile.path;
-        await updateProfilePicture(File(pickedFile.path));
+        // profilePicturePath.value = pickedFile.path;
+        tempProfilePicturePath.value = pickedFile.path;
+        // await updateProfilePicture(File(pickedFile.path));
       }
     } catch (e) {
       Get.snackbar('Error', 'An error occurred while picking the image: $e');
@@ -204,7 +208,4 @@ class ProfileController extends GetxController {
   Future<void> refreshUserCredits() async {
     await fetchUserProfile();
   }
-
-
-
 }
