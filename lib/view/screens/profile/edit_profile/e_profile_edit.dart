@@ -170,6 +170,7 @@ class EProfileEdit extends StatelessWidget {
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       String? token = prefs.getString('token');
+                      print("TOKENN ${token}");
                       await loginController.getUserInfo(
                           token!, profileController.id.value);
                     },

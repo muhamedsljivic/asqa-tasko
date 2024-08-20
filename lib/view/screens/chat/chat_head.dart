@@ -468,6 +468,7 @@ Future<void> _showDisconnectConfirmationDialog(BuildContext context,
             onPressed: () {
               chatHeadController.removeConnection(
                   connectionID); // Pozovi funkciju za prekid konekcije
+
               Navigator.of(context).pop();
             },
           ),
