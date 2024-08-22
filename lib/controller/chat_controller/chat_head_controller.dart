@@ -316,7 +316,7 @@ class ChatHeadController extends GetxController {
             acceptedConnections.add(ChatHeadModel(
                 profileImage:
                     conn['profile_picture'] ?? 'assets/images/profile_icon.png',
-                name: conn['connection_name'] ?? '',
+                name: conn['full_name'] ?? '',
                 lastName: conn['last_name'] ?? '',
                 userID: conn['connection_id'],
                 connectionID: conn['id'],
@@ -396,6 +396,8 @@ class ChatHeadController extends GetxController {
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
         print('Zahtjev za konekciju prihvaćen: $userID');
+        fetchConnections();
+        fetchUsers();
       } else {
         Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
         print(
@@ -509,6 +511,40 @@ class ChatHeadController extends GetxController {
     }
   }
 
+  void startCooldown(int userId) {
+    if (cooldowns.containsKey(userId)) {
+      cooldowns[userId]!.cancel(); // Cancel any existing timer for the user
+    }
+
+    cooldownTimers[userId] = 300; // 5 minutes in seconds
+
+    cooldowns[userId] = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (cooldownTimers[userId]! <= 0) {
+        cooldowns[userId]!.cancel();
+        cooldownTimers.remove(userId);
+        cooldowns.remove(userId);
+      } else {
+        cooldownTimers[userId] = cooldownTimers[userId]! - 1;
+      }
+    });
+  }
+
+  // Method to check if a user is on cooldown
+  bool isOnCooldown(int userId) {
+    return cooldownTimers.containsKey(userId);
+  }
+
+  // Method to get the remaining cooldown time
+  String getCooldownTime(int userId) {
+    if (cooldownTimers.containsKey(userId)) {
+      int seconds = cooldownTimers[userId]!;
+      int minutes = seconds ~/ 60;
+      seconds = seconds % 60;
+      return '${minutes}:${seconds.toString().padLeft(2, '0')}';
+    }
+    return '';
+  }
+
   Future<void> cancelConnection(int connectionID) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -547,25 +583,6 @@ class ChatHeadController extends GetxController {
 
   int? getRemainingCooldownTime(int connectionID) {
     return cooldownTimers[connectionID];
-  }
-
-  void startCooldown(int connectionID, Duration duration) {
-    int seconds = duration.inSeconds;
-    cooldownTimers[connectionID] = seconds;
-    print(cooldownTimers[connectionID]);
-    print(connectionID);
-    print(cooldownTimers);
-
-    Timer.periodic(Duration(seconds: 1), (timer) {
-      if (cooldownTimers[connectionID]! > 0) {
-        cooldownTimers[connectionID] = cooldownTimers[connectionID]! - 1;
-        update(); // Ažuriraj UI
-      } else {
-        cooldownTimers.remove(connectionID);
-        timer.cancel(); // Zaustavi timer
-        update(); // Ponovo ažuriraj UI kad tajmer istekne
-      }
-    });
   }
 
   List<ChatHeadModel> get getChatHeads => chatHeads;

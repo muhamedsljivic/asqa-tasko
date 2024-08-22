@@ -159,7 +159,10 @@ class EProfileEdit extends StatelessWidget {
               child: Obx(() => MyButton(
                     haveCustomElevation: true,
                     onPressed: () async {
-                      if (!profileController.isLoading.value) {
+                      if (!loginController.emailVerified.value) {
+                        Get.snackbar(
+                            "Error", "You have to verify your email first");
+                      } else if (!profileController.isLoading.value) {
                         profileController.updateUserProfile();
                         if (profileController
                             .tempProfilePicturePath.value.isNotEmpty) {
@@ -167,12 +170,14 @@ class EProfileEdit extends StatelessWidget {
                               profileController.tempProfilePicturePath.value));
                         }
                       }
-                      SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      String? token = prefs.getString('token');
-                      print("TOKENN ${token}");
-                      await loginController.getUserInfo(
-                          token!, profileController.id.value);
+                      if (loginController.emailVerified.value) {
+                        SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                        String? token = prefs.getString('token');
+                        print("TOKENN ${token}");
+                        await loginController.getUserInfo(
+                            token!, profileController.id.value);
+                      }
                     },
                     text: profileController.isLoading.value
                         ? 'Saving...'

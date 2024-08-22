@@ -318,6 +318,7 @@ class ChatHeadTiles extends StatelessWidget {
 
             String buttonText = '';
             Color buttonColor = kPrimaryColor;
+
             if (snapshot.data == "pending") {
               buttonText = "Cancel Request";
               buttonColor = Colors.orange;
@@ -331,6 +332,7 @@ class ChatHeadTiles extends StatelessWidget {
               buttonText = "Disconnect";
               buttonColor = Colors.red;
             }
+
             String imageURL = profileImage != null && profileImage!.isNotEmpty
                 ? profileImage!
                 : 'assets/images/user.png';
@@ -405,12 +407,11 @@ class ChatHeadTiles extends StatelessWidget {
                           } else if (snapshot.data == 'pending') {
                             var connection = chatHeadController.findConnection(
                                 connectionID!, currentUserID);
-                            print(connection);
-
                             if (connection != null) {
                               int connectionDbId = connection['id'];
                               await chatHeadController
                                   .cancelConnection(connectionDbId);
+                              chatHeadController.startCooldown(userID!);
                             }
                           } else if (snapshot.data == 'should_confirm') {
                             var connection = chatHeadController.findConnection(

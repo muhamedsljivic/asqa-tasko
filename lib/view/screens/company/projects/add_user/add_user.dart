@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
+import 'package:task_management_app/controller/login_controller/login_controller.dart';
 import 'package:task_management_app/view/widget/back_button.dart';
 
 class ConnectedUsersScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class ConnectedUsersScreen extends StatefulWidget {
 
 class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
   final ChatHeadController controller = Get.find<ChatHeadController>();
+  final LoginController loginController = Get.find<LoginController>();
 
   @override
   void initState() {
@@ -77,7 +79,8 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundImage: data.profileImage != null
-                            ? AssetImage(data.profileImage!)
+                            ? AssetImage(
+                                'https://app.asqa-tasko.com/${data.profileImage!}')
                             : AssetImage('assets/images/profile_icon.png')
                                 as ImageProvider,
                       ),

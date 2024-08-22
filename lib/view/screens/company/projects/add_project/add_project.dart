@@ -75,7 +75,6 @@ class _AddProjectState extends State<AddProject> {
                                 fromAddTask: false,
                                 assignedUserIds: assignedUserIds,
                               ));
-                          print(result);
 
                           if (result != null) {
                             setState(() {
