@@ -25,8 +25,14 @@ class ChatHeadController extends GetxController {
   var usersPerPageConnections = 5;
   var isLoadingMoreConnections = false.obs;
   var connectionCooldowns = <int, DateTime>{}.obs;
+  var isCanceledRequest = false.obs;
+
   var cooldowns = <int, Timer>{}.obs;
   var cooldownTimers = <int, int>{}.obs;
+
+  void cancelledRequest() {
+    isCanceledRequest.value = false;
+  }
 
   @override
   void onInit() {
@@ -559,6 +565,7 @@ class ChatHeadController extends GetxController {
     );
 
     if (response.statusCode == 200) {
+      isCanceledRequest.value = true;
       // Ukloni konekciju lokalno koristeći connectionID
       connections
           .removeWhere((connection) => connection.connectionID == connectionID);

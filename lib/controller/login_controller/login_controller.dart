@@ -89,13 +89,9 @@ class LoginController extends GetxController {
       await chatHeadController.fetchUsers();
 
       if (emailVerified.value) {
-        Get.off(
-          () => BottomNavBar(),
-        );
+        Get.offAll(() => BottomNavBar());
       } else {
-        Get.off(
-          () => EProfile(),
-        );
+        Get.offAll(() => EProfile());
       }
     } else {
       Get.snackbar('Error', 'Login failed');
@@ -148,7 +144,7 @@ class LoginController extends GetxController {
 
     // Navigate back to the login screen
 
-    Get.to(() => Login());
+    Get.offAll(() => Login());
   }
 
   Future<void> getUserInfo(String token, int userId) async {
