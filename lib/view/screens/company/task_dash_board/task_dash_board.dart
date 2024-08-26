@@ -10,7 +10,6 @@ import 'package:expandable_text/expandable_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-
 // ignore: must_be_immutable
 class TaskDashBoard extends StatefulWidget {
   TaskDashBoard({
@@ -262,79 +261,79 @@ class TaskDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(
-          height: 25,
+          height: 10,
         ),
-        Row(
-          children: [
-            Expanded(
-              flex: 7,
-              child: Row(
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      workingPersons(
-                        persons![0],
-                      ),
-                      Positioned(
-                        left: 25,
-                        child: workingPersons(
-                          persons![1],
-                        ),
-                      ),
-                      Positioned(
-                        left: 50,
-                        child: workingPersons(
-                          persons![2],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    width: 55,
-                  ),
-                  // GestureDetector(
-                  //   onTap: () => Get.to(const InviteEmployee()),
-                  //   child: MyText(
-                  //     text: 'Add more +',
-                  //     size: 12,
-                  //     color: kPurpleColor,
-                  //   ),
-                  // ),
-                ],
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // Image.asset(
-                      //   kClock,
-                      //   height: 15,
-                      // ),
-                      // MyText(
-                      //   text: 'EST. Times',
-                      //   size: 12,
-                      //   paddingLeft: 10,
-                      // )
-                    ],
-                  ),
-                  // MyText(
-                  //   paddingTop: 5,
-                  //   text: '$timeLeft',
-                  //   weight: FontWeight.w500,
-                  //   color: kBlackColor2,
-                  //   size: 12,
-                  // )
-                ],
-              ),
-            ),
-          ],
-        ),
+        // Row(
+        // children: [
+        // Expanded(
+        // flex: 7,
+        // child: Row(
+        //   children: [
+        // Stack(
+        //   clipBehavior: Clip.none,
+        //   children: [
+        //     workingPersons(
+        //       persons![0],
+        //     ),
+        //     Positioned(
+        //       left: 25,
+        //       child: workingPersons(
+        //         persons![1],
+        //       ),
+        //     ),
+        //     Positioned(
+        //       left: 50,
+        //       child: workingPersons(
+        //         persons![2],
+        //       ),
+        //     ),
+        //   ],
+        // ),
+        // Container(
+        //   width: 55,
+        // ),
+        // GestureDetector(
+        //   onTap: () => Get.to(const InviteEmployee()),
+        //   child: MyText(
+        //     text: 'Add more +',
+        //     size: 12,
+        //     color: kPurpleColor,
+        //   ),
+        // ),
+        //   ],
+        // ),
+        // ),
+        // Expanded(
+        //   flex: 3,
+        //   child: Column(
+        //     crossAxisAlignment: CrossAxisAlignment.end,
+        //     children: [
+        //       Row(
+        //         mainAxisAlignment: MainAxisAlignment.end,
+        //         children: [
+        // Image.asset(
+        //   kClock,
+        //   height: 15,
+        // ),
+        // MyText(
+        //   text: 'EST. Times',
+        //   size: 12,
+        //   paddingLeft: 10,
+        // )
+        // ],
+        // ),
+        // MyText(
+        //   paddingTop: 5,
+        //   text: '$timeLeft',
+        //   weight: FontWeight.w500,
+        //   color: kBlackColor2,
+        //   size: 12,
+        // )
+        // ],
+        // ),
+        // ),
+        // ],
+        // ),
         const SizedBox(
           height: 15,
         ),
@@ -355,6 +354,23 @@ class TaskDetails extends StatelessWidget {
         ),
         const SizedBox(
           height: 10,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(
+            bottom: 20,
+            left: 15,
+            right: 15,
+            top: 30,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              MyText(
+                weight: FontWeight.w500,
+                text: 'Tasks',
+              ),
+            ],
+          ),
         ),
         // LinearPercentIndicator(
         //   lineHeight: 7,

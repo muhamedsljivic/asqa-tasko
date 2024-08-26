@@ -121,7 +121,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   icon: notificationController.hasUnreadNotifications.value
                       ? kNotificationUnreadIcon
                       : kNotificationIcon,
-                  label: 'Notification',
+                  label: 'Notifications',
                   isSelected: currentIndex == 1,
                   onTap: () {
                     setState(() {

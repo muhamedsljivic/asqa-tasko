@@ -133,14 +133,14 @@ class EProfile extends StatelessWidget {
           ProfileTiles(
             icon: kEditIcon,
             iconSize: 17,
-            title: 'Edit profile',
+            title: 'Edit Profile',
             bgColor: kSecondaryColor,
             onTap: () => Get.toNamed(AppLinks.eProfileEdit),
           ),
           ProfileTiles(
             icon: kLogoutIcon,
             iconSize: 18,
-            title: 'Log out',
+            title: 'Log Out',
             bgColor: kSecondaryColor,
             onTap: () => loginController.logout(),
           ),

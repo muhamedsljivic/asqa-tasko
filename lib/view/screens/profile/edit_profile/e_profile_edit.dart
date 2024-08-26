@@ -11,15 +11,24 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:io';
 
-class EProfileEdit extends StatelessWidget {
+class EProfileEdit extends StatefulWidget {
   const EProfileEdit({Key? key}) : super(key: key);
 
   @override
+  State<EProfileEdit> createState() => _EProfileEditState();
+}
+
+class _EProfileEditState extends State<EProfileEdit> {
+  final ProfileController profileController = Get.put(ProfileController());
+  final loginController = Get.find<LoginController>();
+  @override
+  void initState() {
+    super.initState();
+    profileController.fetchUserProfile();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ProfileController profileController = Get.put(ProfileController());
-    final loginController = Get.find<LoginController>();
-
     return Scaffold(
       appBar: CustomAppBar(
         title: 'Edit Profile',

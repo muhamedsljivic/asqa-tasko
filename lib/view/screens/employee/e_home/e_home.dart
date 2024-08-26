@@ -4,7 +4,6 @@ import 'package:task_management_app/view/screens/company/tasks/completed_tasks.d
 import 'package:task_management_app/view/screens/company/tasks/running_tasks.dart';
 import 'package:task_management_app/view/screens/company/tasks/starting_tasks.dart';
 import 'package:task_management_app/constant/app_colors.dart';
-import 'package:task_management_app/constant/app_styling.dart';
 import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/dashboard_tiles.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
@@ -39,97 +38,110 @@ class _EHomeState extends State<EHome> {
 
         return Scaffold(
           appBar: const CustomAppBarWithLogo(),
-          body: ListView(
-            padding: DEFAULT_PADDING,
-            shrinkWrap: true,
-            physics: const BouncingScrollPhysics(),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MyText(
-                text: 'My Projects',
-                size: 18,
-                weight: FontWeight.w500,
+              Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: MyText(
+                  text: 'My Projects',
+                  size: 18,
+                  weight: FontWeight.w500,
+                ),
               ),
               SizedBox(
-                height: 20,
+                height: 25,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: dashBoardTiles(
-                        'Starting',
-                        '$startingTasksCount',
-                        kBlueColor,
-                        () => Get.to(() => const StartingTasks()),
-                        startingTasksCount > 1 ? false : true),
-                  ),
-                  const SizedBox(
-                    width: 15,
-                  ),
-                  Expanded(
-                    child: dashBoardTiles(
-                        'In Progress',
-                        '$runningTasksCount',
-                        kYellowColor,
-                        () => Get.to(() => const RunningTasks()),
-                        runningTasksCount > 1 ? false : true),
-                  ),
-                ],
+              Padding(
+                padding: EdgeInsets.only(right: 10, left: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: dashBoardTiles('Create', 'New', kRedColor,
+                          () => Get.to(() => AddProject()), true),
+                    ),
+                    const SizedBox(
+                      width: 15,
+                    ),
+                    Expanded(
+                      child: dashBoardTiles(
+                          'Starting',
+                          '$startingTasksCount',
+                          kBlueColor,
+                          () => Get.to(() => const StartingTasks()),
+                          startingTasksCount > 1 ? false : true),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 15,
+              ),
+              Padding(
+                padding: EdgeInsets.only(right: 10, left: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: dashBoardTiles(
+                          'In Progress',
+                          '$runningTasksCount',
+                          kYellowColor,
+                          () => Get.to(() => const RunningTasks()),
+                          runningTasksCount > 1 ? false : true),
+                    ),
+                    const SizedBox(
+                      width: 15,
+                    ),
+                    Expanded(
+                      child: dashBoardTiles(
+                          'Completed',
+                          '$completedTasksCount',
+                          kGreenColor,
+                          () => Get.to(() => const CompletedTasks()),
+                          completedTasksCount != 1 ? false : true),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: MyText(
+                  text: controller.projects.length == 1
+                      ? 'My Recent Project'
+                      : 'My Recent Projects',
+                  size: 16,
+                  weight: FontWeight.w500,
+                  paddingTop: 30,
+                ),
               ),
               const SizedBox(
                 height: 15,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: dashBoardTiles(
-                        'Completed',
-                        '$completedTasksCount',
-                        kGreenColor,
-                        () => Get.to(() => const CompletedTasks()),
-                        completedTasksCount != 1 ? false : true),
-                  ),
-                  const SizedBox(
-                    width: 15,
-                  ),
-                  Expanded(
-                    child: dashBoardTiles('Create', 'New', kRedColor,
-                        () => Get.to(() => AddProject()), true),
-                  ),
-                ],
-              ),
-             MyText(
-              text: controller.projects.length == 1 
-                  ? 'My Recent Project' 
-                  : 'My Recent Projects',
-              size: 16,
-              weight: FontWeight.w500,
-              paddingTop: 30,
-            ),
-              const SizedBox(
-                height: 30,
-              ),
-              Obx(() {
-                if (controller.isLoading.value) {
-                  return Center(child: CircularProgressIndicator());
-                }
+              Expanded(
+                child: Obx(() {
+                  if (controller.isLoading.value) {
+                    return Center(child: CircularProgressIndicator());
+                  }
 
-                if (controller.projects.isEmpty) {
-                  return Center(child: Text('No projects found'));
-                }
+                  if (controller.projects.isEmpty) {
+                    return Center(child: Text('No projects found'));
+                  }
 
-                return ListView.builder(
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  itemCount: controller.projects.length,
-                  physics: const BouncingScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    var project = controller.projects[index];
-                    return TasKWidget(
-                      project: project,
-                    );
-                  },
-                );
-              }),
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 15,
+                    ),
+                    itemCount: controller.projects.length,
+                    physics: const BouncingScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      var project = controller.projects[index];
+                      return TasKWidget(
+                        project: project,
+                      );
+                    },
+                  );
+                }),
+              ),
               const SizedBox(
                 height: 60,
               ),

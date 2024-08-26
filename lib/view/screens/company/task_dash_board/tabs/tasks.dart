@@ -1,7 +1,6 @@
 import 'package:task_management_app/controller/company_controller/task_controller/task_controller.dart';
 import 'package:task_management_app/model/task_model/task_model.dart';
 import 'package:task_management_app/view/screens/company/task_dash_board/tabs/detailed_task.dart';
-import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -32,25 +31,6 @@ class _TasksState extends State<Tasks> {
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  bottom: 30,
-                  left: 15,
-                  right: 15,
-                  top: 40,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    MyText(
-                      weight: FontWeight.w500,
-                      text: 'Tasks',
-                    ),
-                  ],
-                ),
-              ),
-            ),
             Obx(() {
               if (controller.isLoading.value) {
                 return SliverToBoxAdapter(

@@ -16,7 +16,7 @@ class SignUp extends StatelessWidget {
       builder: (signUpController) {
         return Scaffold(
           appBar: AppBar(
-            title: Text('Sign Up'),
+            title: const Text('Sign Up'),
           ),
           body: ListView(
             shrinkWrap: true,
@@ -94,18 +94,22 @@ class SignUp extends StatelessWidget {
                     onTap: () {
                       signUpController.termsHasBeenAccepted();
                     },
-                    child: Text('I accept the terms and conditions'),
+                    child: const Text('I accept the terms and conditions'),
                   ),
                 ],
               ),
-              MyButton(
-                onPressed: () {
-                  signUpController.register();
-                },
-                text: 'Sign Up',
-                textSize: 14,
-                haveRoundedEdges: true,
-              ),
+              Obx(() {
+                return signUpController.isLoading.value
+                    ? const Center(child: CircularProgressIndicator())
+                    : MyButton(
+                        onPressed: () {
+                          signUpController.register();
+                        },
+                        text: 'Sign Up',
+                        textSize: 14,
+                        haveRoundedEdges: true,
+                      );
+              }),
             ],
           ),
         );

@@ -499,7 +499,9 @@ class ChatHeadController extends GetxController {
             .removeWhere((connection) => connection.userID == connectionID);
         connectionsSearch
             .removeWhere((connection) => connection.userID == connectionID);
-
+        print(connectionsSearch);
+        fetchConnections();
+        fetchProjectUsers();
         update(); // Update the UI
 
         Get.snackbar('Success', 'Connection successfully deleted');
