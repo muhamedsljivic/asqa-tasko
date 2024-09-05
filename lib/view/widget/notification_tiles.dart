@@ -58,68 +58,68 @@ class NotificationTiles extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: kBorderColor,
-                      borderRadius: RadiusHandler.radius10,
-                      border: Border.all(
-                        color: kBorderColor,
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: () {
-                          if (connectionId != null) {
-                            controller.acceptRequest(connectionId!);
-                          } else {
-                            Get.snackbar('Error', 'Connection ID not found');
-                          }
-                        },
-                        child: MyText(
-                          text: 'Accept',
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(
-                  width: 15,
-                ),
-                Expanded(
-                  child: Container(
-                    height: 42,
-                    decoration: BoxDecoration(
-                      borderRadius: RadiusHandler.radius10,
-                      border: Border.all(
-                        color: kBorderColor,
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: () {
-                          if (connectionId != null) {
-                            controller.declineRequest(connectionId!);
-                          } else {
-                            Get.snackbar('Error', 'Connection ID not found');
-                          }
-                        },
-                        child: MyText(
-                          text: 'Decline',
-                          color: kSecondaryColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: Container(
+            //         height: 42,
+            //         decoration: BoxDecoration(
+            //           color: kBorderColor,
+            //           borderRadius: RadiusHandler.radius10,
+            //           border: Border.all(
+            //             color: kBorderColor,
+            //             width: 1.0,
+            //           ),
+            //         ),
+            //         child: Center(
+            //           child: GestureDetector(
+            //             onTap: () {
+            //               if (connectionId != null) {
+            //                 controller.acceptRequest(connectionId!);
+            //               } else {
+            //                 Get.snackbar('Error', 'Connection ID not found');
+            //               }
+            //             },
+            //             child: MyText(
+            //               text: 'Accept',
+            //               color: Colors.white,
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //     const SizedBox(
+            //       width: 15,
+            //     ),
+            //     Expanded(
+            //       child: Container(
+            //         height: 42,
+            //         decoration: BoxDecoration(
+            //           borderRadius: RadiusHandler.radius10,
+            //           border: Border.all(
+            //             color: kBorderColor,
+            //             width: 1.0,
+            //           ),
+            //         ),
+            //         child: Center(
+            //           child: GestureDetector(
+            //             onTap: () {
+            //               if (connectionId != null) {
+            //                 controller.declineRequest(connectionId!);
+            //               } else {
+            //                 Get.snackbar('Error', 'Connection ID not found');
+            //               }
+            //             },
+            //             child: MyText(
+            //               text: 'Decline',
+            //               color: kSecondaryColor,
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ],
+            // ),
           ],
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),

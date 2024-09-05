@@ -35,14 +35,21 @@ class CommentsCards extends StatelessWidget {
         children: [
           ListTile(
             leading: ClipRRect(
-              borderRadius: RadiusHandler.radius100,
-              child: Image.asset(
-                '$profileImage',
-                height: 40,
-                width: 40,
-                fit: BoxFit.cover,
-              ),
-            ),
+                borderRadius: RadiusHandler.radius100,
+                child: Image.network(
+                  'https://app.asqa-tasko.com/${profileImage}',
+                  height: 50,
+                  width: 50,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      'assets/images/user.png',
+                      height: 50,
+                      width: 50,
+                      fit: BoxFit.cover,
+                    );
+                  },
+                )),
             title: MyText(
               text: '$name',
               weight: FontWeight.w500,

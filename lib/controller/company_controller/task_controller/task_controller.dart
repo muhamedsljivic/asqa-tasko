@@ -72,7 +72,6 @@ class TaskController extends GetxController {
   }
 
   void fetchTasks(int? projectId) async {
-    
     isLoading.value = true;
 
     try {
@@ -153,40 +152,43 @@ class TaskController extends GetxController {
     update();
   }
 
-Future<bool> deleteTask(int taskID) async {
-  try {
-    isLoading.value = true;
+  Future<bool> deleteTask(int taskID) async {
+    try {
+      isLoading.value = true;
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString('token');
 
-    final response = await http.delete(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskID'),
-      headers: {
-        "Accept": "application/json",
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
+      final response = await http.delete(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/tasks/$taskID'),
+        headers: {
+          "Accept": "application/json",
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
 
-    if (response.statusCode == 204) { // HTTP status 204 znači da je uspješno obrisano bez sadržaja u odgovoru
-      tasks.removeWhere((task) => task.taskID == taskID);
-      update();
-      Get.snackbar("Success", "Task is deleted", snackPosition: SnackPosition.TOP);
-      return true;
-    } else {
-      Get.snackbar("Error", "Failed to delete task", snackPosition: SnackPosition.TOP);
+      if (response.statusCode == 204) {
+        // HTTP status 204 znači da je uspješno obrisano bez sadržaja u odgovoru
+        tasks.removeWhere((task) => task.taskID == taskID);
+        update();
+        Get.snackbar("Success", "Task is deleted",
+            snackPosition: SnackPosition.TOP);
+        return true;
+      } else {
+        Get.snackbar("Error", "Failed to delete task",
+            snackPosition: SnackPosition.TOP);
+        return false;
+      }
+    } catch (error) {
+      print("Error: $error");
+      Get.snackbar("Error", "An error occurred while deleting the task",
+          snackPosition: SnackPosition.TOP);
       return false;
+    } finally {
+      isLoading.value = false;
     }
-  } catch (error) {
-    print("Error: $error");
-    Get.snackbar("Error", "An error occurred while deleting the task", snackPosition: SnackPosition.TOP);
-    return false;
-  } finally {
-    isLoading.value = false;
   }
-}
-
 
   Future<void> addComment(int taskId, String content) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -300,7 +302,7 @@ Future<bool> deleteTask(int taskID) async {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
-
+        print(responseData);
         if (responseData is List) {
           var newComments = responseData.map<CommentModel>((json) {
             return CommentModel.fromJson(json);

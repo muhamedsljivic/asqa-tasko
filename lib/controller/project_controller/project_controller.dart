@@ -73,15 +73,16 @@ class ProjectController extends GetxController {
             projects.add(projectModel);
           }
           projects.sort((a, b) {
-                    DateTime aDate = a.updatedAt ?? a.createdAt!;
-                    DateTime bDate = b.updatedAt ?? b.createdAt!;
-                    return bDate.compareTo(aDate);
-                });
+            DateTime aDate = a.updatedAt ?? a.createdAt!;
+            DateTime bDate = b.updatedAt ?? b.createdAt!;
+            return bDate.compareTo(aDate);
+          });
         } else {
           print('Error: Invalid response data');
         }
       } else {
-        print('Error: Failed to fetch projects with status code ${response.statusCode}');
+        print(
+            'Error: Failed to fetch projects with status code ${response.statusCode}');
       }
     } catch (e) {
       print('Error: $e');
@@ -101,7 +102,8 @@ class ProjectController extends GetxController {
       }
 
       final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/${projectModel.id}/tasks'),
+        Uri.parse(
+            'https://app.asqa-tasko.com/api/v1/projects/${projectModel.id}/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -112,7 +114,8 @@ class ProjectController extends GetxController {
         List<dynamic> tasksData = json.decode(response.body)['data'];
 
         // Parsiraj zadatke
-        List<TaskModel> tasks = tasksData.map((taskJson) => TaskModel.fromJson(taskJson)).toList();
+        List<TaskModel> tasks =
+            tasksData.map((taskJson) => TaskModel.fromJson(taskJson)).toList();
 
         // Izračunaj napredak
         double progress = calculateTaskProgress(tasks);
@@ -121,9 +124,11 @@ class ProjectController extends GetxController {
         projectModel.tasks = tasks;
         projectModel.indicatorProgress = progress;
 
-        print('Project ${projectModel.projectName} has progress: ${projectModel.indicatorProgress * 100}%');
+        print(
+            'Project ${projectModel.projectName} has progress: ${projectModel.indicatorProgress * 100}%');
       } else {
-        print('Error fetching tasks for project ${projectModel.id}: ${response.statusCode}');
+        print(
+            'Error fetching tasks for project ${projectModel.id}: ${response.statusCode}');
       }
     } catch (e) {
       print('Error: $e');
@@ -136,7 +141,8 @@ class ProjectController extends GetxController {
       return 0.0;
     }
 
-    int completedTasks = tasks.where((task) => task.status == "completed").length;
+    int completedTasks =
+        tasks.where((task) => task.status == "completed").length;
 
     // Ispisivanje broja zadataka i broja završenih zadataka u konzolu
     print('Total tasks: ${tasks.length}');
@@ -370,20 +376,22 @@ class User {
   final String name;
   final String? lastName;
   final String email;
+  final String profilePicture;
 
   User({
     required this.id,
     required this.name,
     this.lastName,
     required this.email,
+    required this.profilePicture,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'],
-      name: json['name'],
-      lastName: json['last_name'],
-      email: json['email'],
-    );
+        id: json['id'],
+        name: json['name'],
+        lastName: json['last_name'],
+        email: json['email'],
+        profilePicture: json['profile_picture']);
   }
 }

@@ -244,8 +244,13 @@ class _DetailedTaskState extends State<DetailedTask>
                         }
 
                         final comment = _taskController.comments[index];
+                        print(
+                            'IMAGES FOR USER ${comment.user?.name} https://app.asqa-tasko.com/${comment.user?.profilePicture}');
                         return CommentsCards(
-                          profileImage: 'assets/images/user.png',
+                          profileImage: comment.user?.profilePicture != null
+                              ? '${comment.user?.profilePicture}'
+                              : 'assets/images/user.png',
+                          // profileImage: 'assets/images/user.png',
                           name:
                               '${comment.user?.name} ${comment.user?.lastName}',
                           status: comment.user?.email,
