@@ -10,8 +10,8 @@ class NotificationController extends GetxController {
   var notifications = <NotificationModel>[].obs;
   var isLoading = false.obs;
   var hasUnreadNotifications = false.obs;
-  Timer? _timer;
-  final AudioPlayer audioPlayer = AudioPlayer();
+  // Timer? _timer;
+  // final AudioPlayer audioPlayer = AudioPlayer();
   List<int> previousNotificationIds = [];
 
   @override
@@ -23,14 +23,14 @@ class NotificationController extends GetxController {
 
   @override
   void onClose() {
-    _timer?.cancel();
+    // _timer?.cancel();
     super.onClose();
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 30), (timer) {
-      fetchNotifications();
-    });
+    // _timer = Timer.periodic(Duration(seconds: 30), (timer) {
+    //   fetchNotifications();
+    // });
   }
 
   Future<void> fetchNotifications() async {
@@ -60,7 +60,7 @@ class NotificationController extends GetxController {
           notifications.value = newNotifications;
 
           if (hasNewNotifications) {
-            playNotificationSound();
+            // playNotificationSound();
           }
 
           checkForUnreadNotifications();
@@ -102,14 +102,14 @@ class NotificationController extends GetxController {
         notifications.any((notification) => notification.read == false);
   }
 
-  Future<void> playNotificationSound() async {
-    try {
-      await audioPlayer.play(AssetSource(
-          'sounds/notification_sound.mp3')); // Make sure the path is correct
-    } catch (e) {
-      print('Error playing notification sound: $e');
-    }
-  }
+  // Future<void> playNotificationSound() async {
+  //   try {
+  //     await audioPlayer.play(AssetSource(
+  //         'sounds/notification_sound.mp3')); // Make sure the path is correct
+  //   } catch (e) {
+  //     print('Error playing notification sound: $e');
+  //   }
+  // }
 
   Future<void> markAsRead(int notificationId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
