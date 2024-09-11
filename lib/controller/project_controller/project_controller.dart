@@ -35,61 +35,69 @@ class ProjectController extends GetxController {
     });
   }
 
-  Future<void> fetchProjects() async {
-    try {
-      isLoading.value = true;
+ Future<void> fetchProjects() async {
+  try {
+    isLoading.value = true;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString('token');
+    // Retrieve token from SharedPreferences
+    final sharedPreferences = await SharedPreferences.getInstance();
+    final token = sharedPreferences.getString('token');
 
-      if (token == null) {
-        print('Error: No token found');
-        isLoading.value = false;
+    // Handle missing token
+    if (token == null) {
+      print('Error: Missing authentication token');
+      isLoading.value = false;
+      return;
+    }
+
+    // Fetch projects from API
+    final response = await http.get(
+      Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    // Handle successful response
+    if (response.statusCode == 200) {
+      final responseData = json.decode(response.body) as Map<String, dynamic>;
+
+      // Check for valid data structure
+      if (!responseData.containsKey('data') || responseData['data'] == null) {
+        print('Error: Invalid response data format');
         return;
       }
 
-      final response = await http.get(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-      );
+      final projectsData = responseData['data'] as List<dynamic>;
 
-      if (response.statusCode == 200) {
-        Map<String, dynamic> responseData = json.decode(response.body);
-
-        if (responseData.containsKey('data') && responseData['data'] != null) {
-          List<dynamic> projectsData = responseData['data'];
-
-          projects.clear();
-          for (var project in projectsData) {
-            ProjectModel projectModel = ProjectModel.fromJson(project);
-
-            // Učitaj zadatke za svaki projekat
-            await fetchTasksForProject(projectModel);
-
-            // Dodaj projekat sa zadacima i izračunatim napretkom u listu
-            projects.add(projectModel);
-          }
-          projects.sort((a, b) {
-            DateTime aDate = a.updatedAt ?? a.createdAt!;
-            DateTime bDate = b.updatedAt ?? b.createdAt!;
-            return bDate.compareTo(aDate);
-          });
-        } else {
-          print('Error: Invalid response data');
+      projects.clear();
+      for (final project in projectsData) {
+        if (project == null) {
+          continue; // Skip null projects
         }
-      } else {
-        print(
-            'Error: Failed to fetch projects with status code ${response.statusCode}');
+
+        final projectModel = ProjectModel.fromJson(project);
+
+        // Fetch tasks for the project (consider using async/await or a separate function)
+        await fetchTasksForProject(projectModel);
+
+        // Calculate and set project progress
+        projectModel.indicatorProgress = calculateTaskProgress(projectModel.tasks);
+
+        projects.add(projectModel);
       }
-    } catch (e) {
-      print('Error: $e');
-    } finally {
-      isLoading.value = false;
+
+      projects.sort((a, b) => b.updatedAt?.compareTo(a.updatedAt!) ?? b.createdAt!.compareTo(a.createdAt!));
+    } else {
+      print('Error fetching projects: Status code ${response.statusCode}');
     }
+  } catch (error) {
+    print('Error fetching projects: $error');
+  } finally {
+    isLoading.value = false;
   }
+}
 
   Future<void> fetchTasksForProject(ProjectModel projectModel) async {
     try {
