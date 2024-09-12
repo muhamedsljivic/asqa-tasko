@@ -59,6 +59,8 @@ class ProjectController extends GetxController {
       },
     );
 
+    print('Odgovor od api za projekte: ${response.body}');
+
     // Handle successful response
     if (response.statusCode == 200) {
       final responseData = json.decode(response.body) as Map<String, dynamic>;
@@ -79,7 +81,7 @@ class ProjectController extends GetxController {
 
         final projectModel = ProjectModel.fromJson(project);
 
-        // Fetch tasks for the project (consider using async/await or a separate function)
+        // Fetch tasks for the project
         await fetchTasksForProject(projectModel);
 
         // Calculate and set project progress
@@ -98,6 +100,7 @@ class ProjectController extends GetxController {
     isLoading.value = false;
   }
 }
+
 
   Future<void> fetchTasksForProject(ProjectModel projectModel) async {
     try {
