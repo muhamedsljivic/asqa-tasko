@@ -156,11 +156,11 @@ class _TaskDashBoardState extends State<TaskDashBoard>
                 projectProgress: widget.projectProgress,
                 indicatorProgress: widget.indicatorProgress,
                 projectStatus: widget.projectStatus,
-                persons: const [
-                  'assets/images/user.png',
-                  'assets/images/user.png',
-                  'assets/images/user.png',
-                ],
+                // persons: const [
+                //   'assets/images/user.png',
+                //   'assets/images/user.png',
+                //   'assets/images/user.png',
+                // ],
                 description: widget.projectDesc,
                 timeLeft: '4 d, 56 m, 45 s',
               ),
@@ -411,15 +411,15 @@ class TaskDetails extends StatelessWidget {
         color: kPrimaryColor,
         borderRadius: RadiusHandler.radius100,
       ),
-      child: ClipRRect(
-        borderRadius: RadiusHandler.radius100,
-        child: Image.asset(
-          '$img',
-          height: 42,
-          width: 42,
-          fit: BoxFit.cover,
-        ),
-      ),
+      // child: ClipRRect(
+      //   borderRadius: RadiusHandler.radius100,
+      //   child: Image.asset(
+      //     '$img',
+      //     height: 42,
+      //     width: 42,
+      //     fit: BoxFit.cover,
+      //   ),
+      // ),
     );
   }
 

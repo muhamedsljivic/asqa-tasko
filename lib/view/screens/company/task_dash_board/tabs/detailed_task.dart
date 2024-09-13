@@ -62,7 +62,7 @@ class _DetailedTaskState extends State<DetailedTask>
     } else {
       taskId = -1;
     }
-    _taskController.fetchComments(taskId);
+    _taskController.loadMoreComments(taskId);
     _loadUserId();
   }
 

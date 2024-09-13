@@ -85,6 +85,7 @@ class CommentModel {
   });
 
   factory CommentModel.fromJson(Map<String, dynamic> json) {
+    print("Error aa ${json['id'].runtimeType}");
     return CommentModel(
       id: json['id'],
       content: json['content'],
