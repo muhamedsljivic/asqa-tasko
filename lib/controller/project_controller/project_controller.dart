@@ -35,72 +35,74 @@ class ProjectController extends GetxController {
     });
   }
 
- Future<void> fetchProjects() async {
-  try {
-    isLoading.value = true;
+  Future<void> fetchProjects() async {
+    try {
+      isLoading.value = true;
 
-    // Retrieve token from SharedPreferences
-    final sharedPreferences = await SharedPreferences.getInstance();
-    final token = sharedPreferences.getString('token');
+      // Retrieve token from SharedPreferences
+      final sharedPreferences = await SharedPreferences.getInstance();
+      final token = sharedPreferences.getString('token');
 
-    // Handle missing token
-    if (token == null) {
-      print('Error: Missing authentication token');
-      isLoading.value = false;
-      return;
-    }
-
-    // Fetch projects from API
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    print('Odgovor od api za projekte: ${response.body}');
-
-    // Handle successful response
-    if (response.statusCode == 200) {
-      final responseData = json.decode(response.body) as Map<String, dynamic>;
-
-      // Check for valid data structure
-      if (!responseData.containsKey('data') || responseData['data'] == null) {
-        print('Error: Invalid response data format');
+      // Handle missing token
+      if (token == null) {
+        print('Error: Missing authentication token');
+        isLoading.value = false;
         return;
       }
 
-      final projectsData = responseData['data'] as List<dynamic>;
+      // Fetch projects from API
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
 
-      projects.clear();
-      for (final project in projectsData) {
-        if (project == null) {
-          continue; // Skip null projects
+      print('Odgovor od api za projekte: ${response.body}');
+
+      // Handle successful response
+      if (response.statusCode == 200) {
+        final responseData = json.decode(response.body) as Map<String, dynamic>;
+
+        // Check for valid data structure
+        if (!responseData.containsKey('data') || responseData['data'] == null) {
+          print('Error: Invalid response data format');
+          return;
         }
 
-        final projectModel = ProjectModel.fromJson(project);
+        final projectsData = responseData['data'] as List<dynamic>;
 
-        // Fetch tasks for the project
-        await fetchTasksForProject(projectModel);
+        projects.clear();
+        for (final project in projectsData) {
+          if (project == null) {
+            continue; // Skip null projects
+          }
 
-        // Calculate and set project progress
-        projectModel.indicatorProgress = calculateTaskProgress(projectModel.tasks);
+          final projectModel = ProjectModel.fromJson(project);
 
-        projects.add(projectModel);
+          // Fetch tasks for the project
+          await fetchTasksForProject(projectModel);
+
+          // Calculate and set project progress
+          projectModel.indicatorProgress =
+              calculateTaskProgress(projectModel.tasks);
+
+          projects.add(projectModel);
+        }
+
+        projects.sort((a, b) =>
+            b.updatedAt?.compareTo(a.updatedAt!) ??
+            b.createdAt!.compareTo(a.createdAt!));
+      } else {
+        print('Error fetching projects: Status code ${response.statusCode}');
       }
-
-      projects.sort((a, b) => b.updatedAt?.compareTo(a.updatedAt!) ?? b.createdAt!.compareTo(a.createdAt!));
-    } else {
-      print('Error fetching projects: Status code ${response.statusCode}');
+    } catch (error) {
+      print('Error fetching projects: $error');
+    } finally {
+      isLoading.value = false;
     }
-  } catch (error) {
-    print('Error fetching projects: $error');
-  } finally {
-    isLoading.value = false;
   }
-}
-
 
   Future<void> fetchTasksForProject(ProjectModel projectModel) async {
     try {
@@ -403,6 +405,6 @@ class User {
         name: json['name'],
         lastName: json['last_name'],
         email: json['email'],
-        profilePicture: json['profile_picture']);
+        profilePicture: json['profile_picture'] ?? '');
   }
 }
