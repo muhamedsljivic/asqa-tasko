@@ -91,9 +91,8 @@ class AddTask extends StatelessWidget {
                     isExpanded: true,
                     underline: SizedBox(),
                     value: selectedStatus.value.isEmpty
-                        ? null
+                        ? 'starting'
                         : selectedStatus.value,
-                    hint: Text('Select status'),
                     items: ['starting', 'in_progress', 'completed']
                         .map((status) => DropdownMenuItem(
                               value: status,

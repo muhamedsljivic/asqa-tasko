@@ -179,11 +179,11 @@ class _DetailedTaskState extends State<DetailedTask>
                 taskDesc: widget.taskDesc,
                 urgentTask: widget.urgentTask,
                 taskStatus: widget.taskStatus,
-                persons: const [
-                  'assets/images/user.png',
-                  'assets/images/user.png',
-                  'assets/images/user.png',
-                ],
+                // persons: const [
+                //   'assets/images/user.png',
+                //   'assets/images/user.png',
+                //   'assets/images/user.png',
+                // ],
                 description: widget.taskDesc,
                 timeLeft: '4 d, 56 m, 45 s',
               ),
@@ -391,36 +391,36 @@ class TaskDetails extends StatelessWidget {
         ),
         Row(
           children: [
-            Expanded(
-              flex: 7,
-              child: Row(
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      workingPersons(
-                        persons![0],
-                      ),
-                      Positioned(
-                        left: 25,
-                        child: workingPersons(
-                          persons![1],
-                        ),
-                      ),
-                      Positioned(
-                        left: 50,
-                        child: workingPersons(
-                          persons![2],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    width: 55,
-                  ),
-                ],
-              ),
-            ),
+            // Expanded(
+            //   flex: 7,
+            //   child: Row(
+            //     children: [
+            // Stack(
+            //   clipBehavior: Clip.none,
+            //   children: [
+            //     workingPersons(
+            //       persons![0],
+            //     ),
+            //     Positioned(
+            //       left: 25,
+            //       child: workingPersons(
+            //         persons![1],
+            //       ),
+            //     ),
+            //     Positioned(
+            //       left: 50,
+            //       child: workingPersons(
+            //         persons![2],
+            //       ),
+            //     ),
+            //   ],
+            // ),
+            // Container(
+            //   width: 55,
+            // ),
+            //     ],
+            //   ),
+            // ),
             Expanded(
               flex: 3,
               child: Column(
