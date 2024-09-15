@@ -55,8 +55,12 @@ class TaskModel {
       personsWorking: json['persons_working'] ?? 0,
       indicatorProgress: (json['indicator_progress'] ?? 0.0).toDouble(),
       isSelected: false,
+
+      
       projectsId: json['projects_id'] ?? 0,
       taskID: json["id"],
+
+
       comments: json['comments'] != null
           ? (json['comments'] as List)
               .map((commentJson) => CommentModel.fromJson(commentJson))

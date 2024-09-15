@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/controller/chat_controller/chat_head_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
@@ -110,13 +112,14 @@ class _ChatHeadState extends State<ChatHead> {
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           sliver: Obx(() {
+              var recommendedUsers = controller.getRecommendedUsers();
             return SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
-                  if (index >= controller.searchResults.length) {
-                    return null;
-                  }
-                  var data = controller.searchResults[index];
+                 if (index >= recommendedUsers.length) {
+                  return null;
+                }
+                 var data = recommendedUsers[index];
                   return ChatHeadTiles(
                     name: data.name,
                     lastName: data.lastName,
@@ -127,7 +130,7 @@ class _ChatHeadState extends State<ChatHead> {
                     profileImage: data.profileImage,
                   );
                 },
-                childCount: controller.searchResults.length,
+              childCount: recommendedUsers.length,
               ),
             );
           }),
@@ -142,46 +145,51 @@ class _ChatHeadState extends State<ChatHead> {
   }
 
   Widget _buildConnectionsList(
-      ChatHeadController controller, ScrollController scrollController) {
-    return CustomScrollView(
-      controller: scrollController,
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          sliver: Obx(() {
-            return SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  if (index >= controller.connectionsSearch.length) {
-                    return null;
-                  }
-                  var data = controller.connectionsSearch[index];
-                  return ChatHeadTiles(
-                    name: data.name,
-                    lastName: '',
-                    userID: data.userID,
-                    email: data.email,
-                    isRecommendedList: false,
-                    profileImage: data.profileImage,
-                    connectionID: data.connectionID,
-                  );
-                },
-                childCount: controller.connectionsSearch.length,
-              ),
+    ChatHeadController controller, ScrollController scrollController) {
+  return CustomScrollView(
+    controller: scrollController,
+    physics: const BouncingScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        sliver: Obx(() {
+          print('Building connections list, total: ${controller.connectionsSearch.length}');
+          if (controller.connectionsSearch.isEmpty) {
+            return SliverToBoxAdapter(
+              child: Center(child: Text('No connections found')),
             );
-          }),
-        ),
-        SliverToBoxAdapter(
-          child: Obx(() {
-            return controller.isLoadingMoreConnections.value
-                ? Center(child: CircularProgressIndicator())
-                : SizedBox(height: 70);
-          }),
-        ),
-      ],
-    );
-  }
+          }
+          return SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                var data = controller.connectionsSearch[index];
+                return ChatHeadTiles(
+                  name: data.name,
+                  lastName: data.lastName,
+                  userID: data.userID,
+                  email: data.email,
+                  isRecommendedList: false,
+                  profileImage: data.profileImage,
+                  connectionID: data.connectionID,
+                  connectionStatus: data.connectionStatus,
+                );
+              },
+              childCount: controller.connectionsSearch.length,
+            ),
+          );
+        }),
+      ),
+      SliverToBoxAdapter(
+        child: Obx(() {
+          return controller.isLoadingMoreConnections.value
+              ? Center(child: CircularProgressIndicator())
+              : SizedBox(height: 70);
+        }),
+      ),
+    ],
+  );
+}
+
 
   Widget search() {
     final controller = Get.find<ChatHeadController>();
@@ -260,8 +268,15 @@ Widget currentUser() {
   );
 }
 
-class ChatHeadTiles extends StatelessWidget {
-  ChatHeadTiles({
+
+class ChatHeadTiles extends StatefulWidget {
+  final int? connectionID;
+  final String? profileImage, name, lastName, msg, time, email;
+  final int? userID;
+  final bool? online, unreadMsg, isRecommendedList;
+  final String? connectionStatus;
+
+  const ChatHeadTiles({
     Key? key,
     this.profileImage,
     this.name,
@@ -277,289 +292,310 @@ class ChatHeadTiles extends StatelessWidget {
     this.isRecommendedList,
   }) : super(key: key);
 
-  final int? connectionID;
-  final String? profileImage, name, lastName, msg, time, email;
-  final int? userID;
-  final bool? online, unreadMsg, isRecommendedList;
-  final String? connectionStatus;
+  @override
+  _ChatHeadTilesState createState() => _ChatHeadTilesState();
+}
+
+
+class _ChatHeadTilesState extends State<ChatHeadTiles> {
+  Future<String?>? _connectionStatusFuture;
+  int? _currentUserID;
+  Timer? _cancelTimer;
+  int _remainingSeconds = 0;
+  bool _isCanceling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _connectionStatusFuture = _initializeConnectionStatus();
+  }
+
+  @override
+  void dispose() {
+    _cancelTimer?.cancel(); // Cancel the timer when widget is disposed
+    super.dispose();
+  }
+
+  Future<String?> _initializeConnectionStatus() async {
+    // Get current user ID
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? currentUserIDString = prefs.getString('user_id');
+    int currentUserID = int.parse(currentUserIDString ?? '0');
+    _currentUserID = currentUserID;
+
+    // Get connection status
+    final chatHeadController = Get.find<ChatHeadController>();
+    return await chatHeadController.checkConnectionStatus(currentUserID, widget.userID!);
+  }
+
+  String _formatRemainingTime() {
+    int minutes = _remainingSeconds ~/ 60;
+    int seconds = _remainingSeconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ChatHeadController chatHeadController = Get.put(ChatHeadController());
-    return FutureBuilder<SharedPreferences>(
-      future: SharedPreferences.getInstance(),
+    return FutureBuilder<String?>(
+      future: _connectionStatusFuture,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return Center(
-            child: Container(),
-          );
+        if (snapshot.connectionState != ConnectionState.done) {
+          // While the future is loading, show a loading indicator
+          return Center(child: CircularProgressIndicator());
         }
 
-        SharedPreferences prefs = snapshot.data!;
-        String? currentUserIDString = prefs.getString('user_id');
-        int currentUserID = int.parse(currentUserIDString ?? '');
+        if (snapshot.hasError) {
+          // Handle errors here
+          return Center(child: Text('Error loading data'));
+        }
 
-        if (userID == currentUserID) {
+        // Data is available
+        String? connectionStatus = snapshot.data;
+
+        if (_currentUserID == null) {
+          // If _currentUserID is still null, show a loading indicator
+          return Center(child: CircularProgressIndicator());
+        }
+
+        if (widget.userID == _currentUserID) {
+          // Don't display the current user
           return SizedBox.shrink();
         }
 
-        return FutureBuilder<String?>(
-          future: _checkConnectionStatus(userID, chatHeadController),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return Center(
-                child: Container(),
-              );
-            }
+        if (widget.isRecommendedList == true && connectionStatus == "accepted") {
+          return SizedBox.shrink();
+        }
 
-            if (snapshot.data == "accepted" && isRecommendedList!) {
-              return SizedBox.shrink();
-            }
+        // Determine button text and action based on connection status
+        String buttonText = '';
+        Color buttonColor = kPrimaryColor;
+        VoidCallback? onPressed;
 
-            String buttonText = '';
-            Color buttonColor = kPrimaryColor;
-
-            if (snapshot.data == "pending") {
+        if (_isCanceling) {
+          buttonText = _formatRemainingTime();
+          buttonColor = Colors.grey; // Color for the disabled state
+          onPressed = null; // Disable button
+        } else {
+          switch (connectionStatus) {
+            case 'pending':
               buttonText = "Cancel Request";
               buttonColor = Colors.orange;
-            } else if (snapshot.data == "connect") {
+              onPressed = () async {
+                final chatHeadController = Get.find<ChatHeadController>();
+                var connection = chatHeadController.findConnection(widget.connectionID!, _currentUserID!);
+                if (connection != null) {
+                  int connectionDbId = connection['id'];
+                  await chatHeadController.cancelConnection(connectionDbId);
+                  chatHeadController.startCooldown(widget.userID!);
+                  _startCancelTimer(); // Start timer on cancel request
+                  setState(() {
+                    _connectionStatusFuture = _initializeConnectionStatus(); // Refresh status
+                  });
+                }
+              };
+              break;
+            case 'connect':
               buttonText = "Connect";
               buttonColor = Colors.blue;
-            } else if (snapshot.data == 'should_confirm') {
+              onPressed = () async {
+                final chatHeadController = Get.find<ChatHeadController>();
+                await chatHeadController.sendConnection(_currentUserID!, widget.userID!);
+                setState(() {
+                  _connectionStatusFuture = _initializeConnectionStatus(); // Refresh status
+                });
+              };
+              break;
+            case 'should_confirm':
               buttonText = "Confirm";
               buttonColor = Colors.green;
-            } else if (snapshot.data == 'accepted') {
+              onPressed = () async {
+                final chatHeadController = Get.find<ChatHeadController>();
+                var connection = chatHeadController.findConnection(widget.connectionID!, _currentUserID!);
+                var connection2 = chatHeadController.findConnection(_currentUserID!, widget.connectionID!);
+                if (connection != null) {
+                  int connectionDbId = connection['id'];
+                  _showConfirmationDialog(connectionDbId);
+                } else if (connection2 != null) {
+                  int connectionDbId = connection2['id'];
+                  _showConfirmationDialog(connectionDbId);
+                }
+              };
+              break;
+            case 'accepted':
               buttonText = "Disconnect";
               buttonColor = Colors.red;
-            }
+              onPressed = () async {
+                _showDisconnectConfirmationDialog(widget.connectionID!);
+              };
+              break;
+            default:
+              buttonText = '';
+              buttonColor = kPrimaryColor;
+              onPressed = null; // No action
+          }
+        }
 
-            String imageURL = profileImage != null && profileImage!.isNotEmpty
-                ? profileImage!
-                : 'assets/images/user.png';
+        String imageURL = widget.profileImage != null && widget.profileImage!.isNotEmpty
+            ? widget.profileImage!
+            : 'assets/images/user.png';
 
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: kPrimaryColor,
-                boxShadow: [
-                  BoxShadow(
-                    blurRadius: 8,
-                    offset: const Offset(2, 2),
-                    color: kBlackColor.withOpacity(0.05),
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: kPrimaryColor,
+            boxShadow: [
+              BoxShadow(
+                blurRadius: 8,
+                offset: const Offset(2, 2),
+                color: kBlackColor.withOpacity(0.05),
+              ),
+            ],
+            borderRadius: RadiusHandler.radius10,
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              splashColor: kBlackColor.withOpacity(0.02),
+              highlightColor: kBlackColor.withOpacity(0.02),
+            ),
+            child: ListTile(
+              shape: RadiusHandler.roundedRadius10,
+              tileColor: kPrimaryColor,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              leading: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: RadiusHandler.radius100,
+                    child: Image.network(
+                      'https://app.asqa-tasko.com/${imageURL}',
+                      height: 50,
+                      width: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          'assets/images/user.png',
+                          height: 50,
+                          width: 50,
+                          fit: BoxFit.cover,
+                        );
+                      },
+                    ),
                   ),
                 ],
-                borderRadius: RadiusHandler.radius10,
               ),
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  splashColor: kBlackColor.withOpacity(0.02),
-                  highlightColor: kBlackColor.withOpacity(0.02),
-                ),
-                child: ListTile(
-                  shape: RadiusHandler.roundedRadius10,
-                  tileColor: kPrimaryColor,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  leading: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ClipRRect(
-                          borderRadius: RadiusHandler.radius100,
-                          child: Image.network(
-                            'https://app.asqa-tasko.com/${imageURL}',
-                            height: 50,
-                            width: 50,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Image.asset(
-                                'assets/images/user.png',
-                                height: 50,
-                                width: 50,
-                                fit: BoxFit.cover,
-                              );
-                            },
-                          )),
-                    ],
-                  ),
-                  title: MyText(
-                    text: '${name ?? ''} ${lastName ?? ''}',
-                    weight: FontWeight.w500,
-                    color: kBlackColor2,
-                    paddingBottom: 5,
-                    maxLines: 1,
-                    overFlow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: MyText(
-                    text: email ?? '',
-                    size: 12,
-                    maxLines: 1,
-                    overFlow: TextOverflow.ellipsis,
-                    color: unreadMsg == true ? kBlackColor2 : kDarkPurpleColor,
-                  ),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ElevatedButton(
-                        onPressed: () async {
-                          if (snapshot.data == 'connect') {
-                            await chatHeadController.sendConnection(
-                                currentUserID, userID!);
-                          } else if (snapshot.data == 'pending') {
-                            var connection = chatHeadController.findConnection(
-                                connectionID!, currentUserID);
-                            if (connection != null) {
-                              int connectionDbId = connection['id'];
-                              await chatHeadController
-                                  .cancelConnection(connectionDbId);
-                              chatHeadController.startCooldown(userID!);
-                            }
-                          } else if (snapshot.data == 'should_confirm') {
-                            var connection = chatHeadController.findConnection(
-                                connectionID!, currentUserID);
-                            var connection2 = chatHeadController.findConnection(
-                                currentUserID, connectionID!);
-                            if (connection != null) {
-                              int connectionDbId = connection['id'];
-                              _showConfirmationDialog(
-                                  context, connectionDbId, chatHeadController);
-                            } else if (connection2 != null) {
-                              int connectionDbId = connection2['id'];
-                              _showConfirmationDialog(
-                                  context, connectionDbId, chatHeadController);
-                            }
-                          } else if (snapshot.data == 'accepted') {
-                            _showDisconnectConfirmationDialog(
-                                context, connectionID!, chatHeadController);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: buttonColor,
-                        ),
-                        child: Text(buttonText),
-                      ),
-                    ],
-                  ),
-                ),
+              title: MyText(
+                text: '${widget.name ?? ''} ${widget.lastName ?? ''}',
+                weight: FontWeight.w500,
+                color: kBlackColor2,
+                paddingBottom: 5,
+                maxLines: 1,
+                overFlow: TextOverflow.ellipsis,
               ),
-            );
-          },
+              subtitle: MyText(
+                text: widget.email ?? '',
+                size: 12,
+                maxLines: 1,
+                overFlow: TextOverflow.ellipsis,
+                color: widget.unreadMsg == true ? kBlackColor2 : kDarkPurpleColor,
+              ),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    onPressed: onPressed,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: buttonColor,
+                    ),
+                    child: Text(buttonText),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );
   }
-}
 
-Future<void> _showDisconnectConfirmationDialog(BuildContext context,
-    int connectionID, ChatHeadController chatHeadController) async {
-  return showDialog<void>(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: const Text('Disconnect'),
-        content: const Text('Are you sure you want to end this connection?'),
-        actions: <Widget>[
-          TextButton(
-            child: const Text('No'),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          TextButton(
-            child: const Text('Yes'),
-            onPressed: () {
-              chatHeadController.removeConnection(
-                  connectionID); // Pozovi funkciju za prekid konekcije
+  void _startCancelTimer() {
+    setState(() {
+      _remainingSeconds = 60; // Set the countdown time in seconds
+      _isCanceling = true;
+    });
 
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
+    _cancelTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (_remainingSeconds == 0) {
+        timer.cancel();
+        setState(() {
+          _isCanceling = false;
+        });
+      } else {
+        setState(() {
+          _remainingSeconds--;
+        });
+      }
+    });
+  }
 
-Future<void> _showConfirmationDialog(BuildContext context, int connectionID,
-    ChatHeadController chatHeadController) async {
-  return showDialog<void>(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: const Text('Confirm Connection'),
-        content: const Text('Do you want to confirm this connection?'),
-        actions: <Widget>[
-          TextButton(
-            child: const Text('No'),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          TextButton(
-            child: const Text('Yes'),
-            onPressed: () {
-              chatHeadController.acceptRequest(connectionID);
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
-
-Future<String?> _checkConnectionStatus(
-    int? listedUserID, chatHeadController) async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? currentUserIDString = prefs.getString('user_id');
-  int currentUserID = int.parse(currentUserIDString!);
-
-  return chatHeadController.checkConnectionStatus(currentUserID, listedUserID!);
-}
-
-Widget personProfileImage(String profileImage, bool online) {
-  return Stack(
-    children: [
-      Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 16,
-              offset: const Offset(0, 0),
-              color: kBlackColor.withOpacity(0.16),
+  Future<void> _showConfirmationDialog(int connectionID) async {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirm Connection'),
+          content: const Text('Do you want to confirm this connection?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('No'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Yes'),
+              onPressed: () async {
+                final chatHeadController = Get.find<ChatHeadController>();
+                await chatHeadController.acceptRequest(connectionID);
+                setState(() {
+                  _connectionStatusFuture = _initializeConnectionStatus(); // Refresh status
+                });
+                Navigator.of(context).pop();
+              },
             ),
           ],
-          borderRadius: RadiusHandler.radius100,
-          color: kPrimaryColor,
-        ),
-        child: ClipRRect(
-          borderRadius: RadiusHandler.radius100,
-          child: Image.asset(
-            profileImage,
-            height: 50,
-            width: 50,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
-      Positioned(
-        bottom: 3,
-        right: 2,
-        child: Align(
-          child: Container(
-            height: 12,
-            width: 12,
-            decoration: BoxDecoration(
-              borderRadius: RadiusHandler.radius100,
-              border: Border.all(
-                color: kPrimaryColor,
-                width: 2.0,
-              ),
-              color: online ? kOnlineGreenColor : kLastSeenColor,
+        );
+      },
+    );
+  }
+
+  Future<void> _showDisconnectConfirmationDialog(int connectionID) async {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Disconnect'),
+          content: const Text('Are you sure you want to end this connection?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('No'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
             ),
-          ),
-        ),
-      ),
-    ],
-  );
+            TextButton(
+              child: const Text('Yes'),
+              onPressed: () async {
+                final chatHeadController = Get.find<ChatHeadController>();
+                await chatHeadController.removeConnection(connectionID);
+                setState(() {
+                  _connectionStatusFuture = _initializeConnectionStatus(); // Refresh status
+                });
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

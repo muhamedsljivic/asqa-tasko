@@ -3,36 +3,38 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_management_app/model/notification_model/notification_model.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
 
 class NotificationController extends GetxController {
   var notifications = <NotificationModel>[].obs;
   var isLoading = false.obs;
-  var hasUnreadNotifications = false.obs;
-  // Timer? _timer;
-  // final AudioPlayer audioPlayer = AudioPlayer();
+  var unreadNotificationCount = 0.obs; // Dodali smo ovu varijablu
   List<int> previousNotificationIds = [];
+
+  Timer? _timer;
 
   @override
   void onInit() {
     super.onInit();
     fetchNotifications();
+    fetchUnreadNotificationCount();
     _startTimer();
   }
 
   @override
   void onClose() {
-    // _timer?.cancel();
+    _timer?.cancel();
     super.onClose();
   }
 
   void _startTimer() {
-    // _timer = Timer.periodic(Duration(seconds: 30), (timer) {
-    //   fetchNotifications();
-    // });
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) {
+      fetchNotifications();
+      fetchUnreadNotificationCount();
+    });
   }
 
+  // Metoda za dohvaćanje notifikacija
   Future<void> fetchNotifications() async {
     isLoading.value = true;
 
@@ -55,15 +57,14 @@ class NotificationController extends GetxController {
               .map((json) => NotificationModel.fromJson(json))
               .toList();
 
+          newNotifications.sort((a, b) => b.createdAt.compareTo(a.createdAt));
           bool hasNewNotifications = checkForNewNotifications(newNotifications);
 
           notifications.value = newNotifications;
 
           if (hasNewNotifications) {
-            // playNotificationSound();
+            // Ovdje možete pokrenuti zvuk notifikacije ili neku drugu akciju
           }
-
-          checkForUnreadNotifications();
         } else if (responseData is Map && responseData.containsKey('message')) {
           notifications.clear();
         } else {
@@ -82,6 +83,34 @@ class NotificationController extends GetxController {
     isLoading.value = false;
   }
 
+  // Metoda za dohvaćanje broja nepročitanih notifikacija
+  Future<void> fetchUnreadNotificationCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    if (token != null) {
+      final response = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/notifications/unread-count'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = json.decode(response.body);
+        unreadNotificationCount.value = responseData['unread_count'] ?? 0;
+      } else {
+        print(
+            'Failed to fetch unread notifications count. Status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+      }
+    } else {
+      print('Token nedostaje');
+    }
+  }
+
+  // Provjera ima li novih notifikacija
   bool checkForNewNotifications(List<NotificationModel> newNotifications) {
     List<int> newNotificationIds = newNotifications.map((e) => e.id).toList();
     bool hasNew = false;
@@ -97,20 +126,7 @@ class NotificationController extends GetxController {
     return hasNew;
   }
 
-  void checkForUnreadNotifications() {
-    hasUnreadNotifications.value =
-        notifications.any((notification) => notification.read == false);
-  }
-
-  // Future<void> playNotificationSound() async {
-  //   try {
-  //     await audioPlayer.play(AssetSource(
-  //         'sounds/notification_sound.mp3')); // Make sure the path is correct
-  //   } catch (e) {
-  //     print('Error playing notification sound: $e');
-  //   }
-  // }
-
+  // Označavanje notifikacije kao pročitane
   Future<void> markAsRead(int notificationId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -130,7 +146,11 @@ class NotificationController extends GetxController {
         notifications
             .removeWhere((notification) => notification.id == notificationId);
         print('Notifikacija označena kao pročitana: $notificationId');
-        checkForUnreadNotifications();
+
+        // Ažuriraj broj nepročitanih notifikacija
+        if (unreadNotificationCount.value > 0) {
+          unreadNotificationCount.value--;
+        }
       } else {
         Get.snackbar('Greška', 'Neuspješno označavanje notifikacije');
         print(
@@ -142,6 +162,7 @@ class NotificationController extends GetxController {
     }
   }
 
+  // Prihvaćanje zahtjeva
   Future<void> acceptRequest(int connectionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -160,10 +181,14 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        notifications.removeWhere(
-            (notification) => notification.connectionId == connectionId);
+        notifications
+            .removeWhere((notification) => notification.connectionId == connectionId);
         print('Zahtjev za konekciju prihvaćen: $connectionId');
-        checkForUnreadNotifications();
+
+        // Ažuriraj broj nepročitanih notifikacija
+        if (unreadNotificationCount.value > 0) {
+          unreadNotificationCount.value--;
+        }
       } else {
         Get.snackbar('Greška', 'Neuspješno prihvatanje zahtjeva za konekciju');
         print(
@@ -175,6 +200,7 @@ class NotificationController extends GetxController {
     }
   }
 
+  // Odbijanje zahtjeva
   Future<void> declineRequest(int connectionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
@@ -193,10 +219,14 @@ class NotificationController extends GetxController {
 
       print('Status kod: ${response.statusCode}');
       if (response.statusCode == 200) {
-        notifications.removeWhere(
-            (notification) => notification.connectionId == connectionId);
+        notifications
+            .removeWhere((notification) => notification.connectionId == connectionId);
         print('Zahtjev za konekciju odbijen: $connectionId');
-        checkForUnreadNotifications();
+
+        // Ažuriraj broj nepročitanih notifikacija
+        if (unreadNotificationCount.value > 0) {
+          unreadNotificationCount.value--;
+        }
       } else {
         Get.snackbar('Greška', 'Neuspješno odbijanje zahtjeva za konekciju');
         print(

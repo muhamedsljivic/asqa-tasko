@@ -46,10 +46,10 @@ class ChatScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                personProfileImage(
-                  receiveImage,
-                  online!,
-                ),
+                // personProfileImage(
+                //   receiveImage,
+                //   online!,
+                // ),
               ],
             ),
             title: MyText(

@@ -34,6 +34,12 @@ class ChatHeadController extends GetxController {
     isCanceledRequest.value = false;
   }
 
+  List<ChatHeadModel> getRecommendedUsers() {
+    return searchResults
+        .where((user) => user.connectionStatus != 'accepted')
+        .toList();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -53,10 +59,45 @@ class ChatHeadController extends GetxController {
     }
   }
 
+  final Map<int, DateTime> _connectionCooldowns = {};
+  final Map<int, bool> _isRequestCanceled = {};
+
   Future<void> fetchUsers({int page = 1, int limit = 20}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
+      int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
+
+      // Fetch all connections for the current user
+      final connectionsResponse = await http.get(
+        Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      Map<int, String> userConnectionStatus = {};
+
+      if (connectionsResponse.statusCode == 200) {
+        var connectionsData = json.decode(connectionsResponse.body);
+
+        for (var connectionData in connectionsData) {
+          int connectedUserId;
+          String status = connectionData['status'];
+
+          if (connectionData['user_id'] == currentUserId) {
+            connectedUserId = connectionData['connection_id'];
+          } else {
+            connectedUserId = connectionData['user_id'];
+          }
+
+          userConnectionStatus[connectedUserId] = status;
+        }
+      }
+
+      // Now fetch the users
       final response = await http.get(
         Uri.parse(
             'https://app.asqa-tasko.com/api/v1/users?page=$page&limit=$limit'),
@@ -68,30 +109,31 @@ class ChatHeadController extends GetxController {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
-        print("Response ${responseData}");
         var usersData = responseData['data'];
-        totalPages.value = responseData['total_pages'] ??
-            1; // Assuming API returns total pages
+        totalPages.value = responseData['total_pages'] ?? 1;
 
         if (page == 1) {
           chatHeads.clear();
         }
+
         chatHeads.addAll(List<ChatHeadModel>.from(usersData.map((user) {
-          print("Connections: ${user['connections']}");
+          int userId = user['id'];
+          String connectionStatus = userConnectionStatus[userId] ?? 'connect';
+
           return ChatHeadModel(
             profileImage:
                 user['profile_picture'] ?? 'assets/images/default_profile.png',
             name: user['name'] ?? '',
             lastName: user['last_name'] ?? '',
-            userID: user['id'],
+            userID: userId,
             msg: 'Hi !!!',
             time: 'Just now',
             unreadMsg: false,
-            connectionStatus: user['connection_status'] ?? 'connect',
+            connectionStatus: connectionStatus,
             email: user['email'],
             connections:
                 List<Map<String, dynamic>>.from(user['connections'] ?? []),
-            connectionID: user['id'],
+            connectionID: userId,
           );
         })));
         searchResults.assignAll(chatHeads);
@@ -119,49 +161,70 @@ class ChatHeadController extends GetxController {
     return null;
   }
 
-  Future<void> fetchConnections({int page = 1, int limit = 20}) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-    final response = await http.get(
-      Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
+  Future<void> fetchConnections() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? token = prefs.getString('token');
+  int currentUserId = int.parse(prefs.getString('user_id') ?? '0');
 
-    // Log the full response body
-    print('Response body: ${response.body}');
+  final response = await http.get(
+    Uri.parse('https://app.asqa-tasko.com/api/connections/my'),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': 'Bearer $token',
+    },
+  );
 
-    if (response.statusCode == 200) {
-      var responseData = json.decode(response.body);
+  if (response.statusCode == 200) {
+    var responseData = json.decode(response.body);
 
-      // Log the parsed response data
-      print('Parsed response data: $responseData');
+    print('Response Data: $responseData');
 
-      connections.addAll(List<ChatHeadModel>.from(responseData.map((user) {
-        print(user['id']);
-        return ChatHeadModel(
-          profileImage:
-              user['profile_picture'] ?? 'assets/images/default_profile.png',
-          name: user['full_name'] ?? '',
-          connectionID: user['id'],
-          userID: user['user_id'],
-          msg: 'Hi !!!',
-          time: 'Just now',
-          unreadMsg: false,
-          connectionStatus: user['status'],
-          email: user['email'],
-        );
-      })));
-      connectionsSearch.assignAll(connections);
-    } else {
-      // Log an error message with the status code
-      print('Failed to load users. Status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
+    connections.clear();
+
+    connections.addAll(List<ChatHeadModel>.from(responseData.map((connectionData) {
+      int connectedUserId = connectionData['connection_id'] == currentUserId
+          ? connectionData['user_id']
+          : connectionData['connection_id'];
+
+      String fullName = connectionData['full_name'] ?? '';
+      String firstName = '';
+      String lastName = '';
+
+      if (fullName.contains(' ')) {
+        var names = fullName.split(' ');
+        firstName = names[0];
+        lastName = names.sublist(1).join(' ');
+      } else {
+        firstName = fullName;
+      }
+
+      return ChatHeadModel(
+        profileImage: connectionData['profile_picture'] ?? 'assets/images/default_profile.png',
+        name: firstName,
+        lastName: lastName,
+        connectionID: connectionData['id'],
+        userID: connectedUserId,
+        msg: 'Hi !!!',
+        time: 'Just now',
+        unreadMsg: false,
+        connectionStatus: connectionData['status'],
+        email: connectionData['email'],
+      );
+    })));
+
+    print('Connections fetched: ${connections.length}');
+    for (var connection in connections) {
+      print('Connection: ${connection.name} ${connection.lastName}, UserID: ${connection.userID}');
     }
+
+    connectionsSearch.assignAll(connections);
+    update(); // Notify UI to refresh
+  } else {
+    print('Failed to load connections. Status code: ${response.statusCode}');
+    print('Response body: ${response.body}');
   }
+}
 
   // Method to load more users
   void loadMoreUsers() {
@@ -171,16 +234,8 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  void loadMoreMyConnections() async {
-    if (currentPageConnections.value < totalPagesConnections.value &&
-        !isLoadingMoreConnections.value) {
-      isLoadingMoreConnections.value = true;
-      currentPageConnections.value++;
-      await fetchConnections(
-          page: currentPageConnections.value, limit: usersPerPageConnections);
-      isLoadingMoreConnections.value = false;
-    }
-  }
+  
+
 
   Future<List?> fetchSingleUsersConnections(int id) async {
     try {
@@ -524,7 +579,7 @@ class ChatHeadController extends GetxController {
       cooldowns[userId]!.cancel(); // Cancel any existing timer for the user
     }
 
-    cooldownTimers[userId] = 300; // 5 minutes in seconds
+    cooldownTimers[userId] = 100; // 5 minutes in seconds
 
     cooldowns[userId] = Timer.periodic(Duration(seconds: 1), (timer) {
       if (cooldownTimers[userId]! <= 0) {
@@ -540,6 +595,13 @@ class ChatHeadController extends GetxController {
   // Method to check if a user is on cooldown
   bool isOnCooldown(int userId) {
     return cooldownTimers.containsKey(userId);
+  }
+
+  int getCooldownInSeconds(int userId) {
+    if (cooldownTimers.containsKey(userId)) {
+      return cooldownTimers[userId]!;
+    }
+    return 0;
   }
 
   // Method to get the remaining cooldown time
@@ -575,19 +637,25 @@ class ChatHeadController extends GetxController {
           .removeWhere((connection) => connection.connectionID == connectionID);
 
       // Postavi cooldown od 5 minuta
-      connectionCooldowns[connectionID] =
+      _connectionCooldowns[connectionID] =
           DateTime.now().add(Duration(minutes: 5));
-      Get.snackbar('Success',
-          'Connection request canceled. You can send a new request after 5 minutes.');
-      update(); // Ažuriraj UI
+      update();
     } else {
       Get.snackbar('Error', 'Failed to cancel connection request');
     }
   }
 
   bool isCooldownActive(int connectionID) {
-    return cooldownTimers[connectionID] != null &&
-        cooldownTimers[connectionID]! > 0;
+    final cooldownEndTime = _connectionCooldowns[connectionID];
+    if (cooldownEndTime == null) {
+      return false;
+    }
+    return cooldownEndTime.isAfter(DateTime.now());
+  }
+
+  bool isRequestCanceled(int connectionID) {
+    return _isRequestCanceled.containsKey(connectionID) &&
+        _isRequestCanceled[connectionID]!;
   }
 
   int? getRemainingCooldownTime(int connectionID) {

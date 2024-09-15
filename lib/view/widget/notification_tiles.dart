@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
 import 'package:task_management_app/constant/app_colors.dart';
 import 'package:task_management_app/constant/app_images.dart';
-import 'package:task_management_app/constant/app_styling.dart';
 
 import 'my_text.dart';
 

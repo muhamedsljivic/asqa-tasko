@@ -1,3 +1,4 @@
+import 'package:badges/badges.dart';
 import 'package:task_management_app/controller/notification_controller/notification_controller.dart';
 import 'package:task_management_app/view/screens/chat/chat_head.dart';
 import 'package:task_management_app/view/screens/company/c_home/c_home.dart';
@@ -11,6 +12,8 @@ import 'package:task_management_app/view/screens/profile/e_profile.dart';
 import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:badges/badges.dart' as badges;
+
 
 // ignore: must_be_immutable
 class BottomNavBar extends StatefulWidget {
@@ -107,7 +110,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               BottomNavBarItem(
-                icon: kHomeIcon,
+               icon: Image.asset(
+                kHomeIcon,
+                height: 18,
+                color: currentIndex == 0 ? kSecondaryColor : kDarkPurpleColor,
+              ),
                 label: 'Home',
                 isSelected: currentIndex == 0,
                 onTap: () {
@@ -116,23 +123,42 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   });
                 },
               ),
-              Obx(() {
-                return BottomNavBarItem(
-                  icon: notificationController.hasUnreadNotifications.value
-                      ? kNotificationUnreadIcon
-                      : kNotificationIcon,
-                  label: 'Notifications',
-                  isSelected: currentIndex == 1,
-                  onTap: () {
-                    setState(() {
-                      currentIndex = 1;
-                    });
-                  },
-                );
-              }),
+             Obx(() {
+                  return BottomNavBarItem(
+                    icon: badges.Badge(
+                        position: badges.BadgePosition.topEnd(top: -12, end: -12),
+                        badgeContent: Text(
+                          '${notificationController.unreadNotificationCount.value}',
+                          style: TextStyle(color: Colors.white, fontSize: 10),
+                        ),
+                        showBadge: notificationController.unreadNotificationCount.value > 0,
+                        badgeStyle: badges.BadgeStyle(
+                          badgeColor: Colors.red, // Set the badge color here
+                        ),
+                        child: Image.asset(
+                          kNotificationIcon,
+                          height: 18,
+                          color: currentIndex == 1 ? kSecondaryColor : kDarkPurpleColor,
+                        ),
+                      ),
+
+                    label: 'Notifications',
+                    isSelected: currentIndex == 1,
+                    onTap: () {
+                      setState(() {
+                        currentIndex = 1;
+                      });
+                    },
+                  );
+                }),
+
               Container(),
               BottomNavBarItem(
-                icon: kMessageIcon,
+                icon: Image.asset(
+                kMessageIcon,
+                height: 18,
+                color: currentIndex == 3 ? kSecondaryColor : kDarkPurpleColor,
+              ),
                 label: 'Connections',
                 isSelected: currentIndex == 3,
                 onTap: () {
@@ -142,8 +168,12 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 },
               ),
               BottomNavBarItem(
-                icon: widget.userType == 'company' ? kTaskIcon : kProfileIcon,
-                label: widget.userType == 'company' ? 'Task' : 'Profile',
+                 icon: Image.asset(
+                widget.userType == 'company' ? kTaskIcon : kProfileIcon,
+                height: 18,
+                color: currentIndex == 4 ? kSecondaryColor : kDarkPurpleColor,
+              ),
+               label: widget.userType == 'company' ? 'Task' : 'Profile',
                 isSelected: currentIndex == 4,
                 onTap: () {
                   setState(() {
@@ -161,14 +191,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
 // ignore: must_be_immutable
 class BottomNavBarItem extends StatelessWidget {
-  String? icon, label;
+   final Widget icon;
+    final String label;
   bool? isSelected;
   VoidCallback? onTap;
 
   BottomNavBarItem({
     Key? key,
-    this.icon,
-    this.label,
+    required this.icon,
+    required this.label,
     this.isSelected,
     this.onTap,
   }) : super(key: key);
@@ -183,11 +214,7 @@ class BottomNavBarItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Image.asset(
-              '$icon',
-              height: 18,
-              color: isSelected! ? kSecondaryColor : kDarkPurpleColor,
-            ),
+           icon,
             MyText(
               text: '$label',
               size: 10,
