@@ -5,7 +5,6 @@ import 'package:task_management_app/view/widget/my_text.dart';
 import 'package:task_management_app/view/widget/send_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'chat_head.dart';
 
 // ignore: must_be_immutable
 class ChatScreen extends StatelessWidget {

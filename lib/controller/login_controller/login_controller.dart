@@ -46,14 +46,14 @@ class LoginController extends GetxController {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (emailVerified.value) {
-          Get.to(() => BottomNavBar());
+          Get.offAll(() => BottomNavBar());
         } else {
-          Get.to(() => EProfile());
+          Get.offAll(() => EProfile());
         }
       });
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Get.to(() => Login());
+        Get.offAll(() => Login());
       });
     }
   }
@@ -76,7 +76,7 @@ class LoginController extends GetxController {
       final responseData = json.decode(response.body);
       final token = responseData['token'];
       final userId = responseData['user_id'];
-      
+
       print('Bearer Token: $token');
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', token);
@@ -90,9 +90,9 @@ class LoginController extends GetxController {
       await chatHeadController.fetchUsers();
 
       if (emailVerified.value) {
-        Get.offAll(() => BottomNavBar());
+        Get.off(() => BottomNavBar());
       } else {
-        Get.offAll(() => EProfile());
+        Get.off(() => EProfile());
       }
     } else {
       Get.snackbar('Error', 'Login failed');
@@ -143,8 +143,7 @@ class LoginController extends GetxController {
     email.value = '';
     userCredits.value = 0.0;
 
-    // Navigate back to the login screen
-
+    // Navigate back to the login screen and remove all other routes
     Get.offAll(() => Login());
   }
 

@@ -53,7 +53,7 @@ class AddTask extends StatelessWidget {
                           (project) => project.id == selectedProjectId.value),
                       onChanged: (ProjectModel? project) {
                         if (project != null) {
-                          print(project.assignees);
+                          print('Assignees ${project.assignees}');
                           selectedProjectName.value = project.projectName;
                           selectedProjectId.value = project.id ?? 0;
                           assignedUsers.assignAll(project.assignees);
@@ -119,7 +119,7 @@ class AddTask extends StatelessWidget {
                             spacing: 8.0,
                             children: assignedUsers.map((user) {
                               return ChoiceChip(
-                                label: Text(user.name),
+                                label: Text('${user.name} ${user.lastName}'),
                                 selected: selectedUser.value?.id == user.id,
                                 onSelected: (selected) {
                                   if (selected) {
