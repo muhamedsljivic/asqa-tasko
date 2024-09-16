@@ -214,52 +214,53 @@ class _DetailedTaskState extends State<DetailedTask>
               ),
             ),
             Expanded(
-              child: Obx(() {
-                if (_taskController.comments.isEmpty) {
-                  return Center(
-                    child: MyText(
-                      text: 'No comments',
-                      weight: FontWeight.w500,
-                      size: 16,
-                    ),
-                  );
-                }
+              child: Obx(() => _taskController.comments.isEmpty
+                  ? Center(
+                      child: MyText(
+                        text: 'No comments',
+                        weight: FontWeight.w500,
+                        size: 16,
+                      ),
+                    )
+                  : ListView.builder(
+                      reverse: true,
+                      itemCount: _taskController.comments.length +
+                          (_taskController.hasMoreComments.value ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index == _taskController.comments.length) {
+                          // Zadnji item - Load More gumb
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: ElevatedButton(
+                                onPressed: () =>
+                                    _taskController.loadMoreComments(taskId),
+                                child: _taskController.isLoadingMore.value
+                                    ? CircularProgressIndicator()
+                                    : Text('Load More'),
+                              ),
+                            ),
+                          );
+                        }
 
-                return ListView.builder(
-                  reverse: true,
-                  itemCount: _taskController.comments.length +
-                      (_taskController.hasMoreComments.value ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == _taskController.comments.length) {
-                      // Load More button
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: ElevatedButton(
-                            onPressed: () =>
-                                _taskController.loadMoreComments(taskId),
-                            child: _taskController.isLoadingMore.value
-                                ? CircularProgressIndicator()
-                                : Text('Load More'),
-                          ),
-                        ),
-                      );
-                    }
-
-                    final comment = _taskController.comments[index];
-                    return CommentsCards(
-                      profileImage: comment.user?.profilePicture ??
-                          'assets/images/user.png',
-                      name: '${comment.user?.name} ${comment.user?.lastName}',
-                      status: comment.user?.email,
-                      time: comment.createdAt,
-                      haveMedia: false,
-                      comment: comment.content,
-                      haveReplies: false,
-                    );
-                  },
-                );
-              }),
+                        final comment = _taskController.comments[index];
+                        print(
+                            'IMAGES FOR USER ${comment.user?.name} https://app.asqa-tasko.com/${comment.user?.profilePicture}');
+                        return CommentsCards(
+                          profileImage: comment.user?.profilePicture != null
+                              ? '${comment.user?.profilePicture}'
+                              : 'assets/images/user.png',
+                          // profileImage: 'assets/images/user.png',
+                          name:
+                              '${comment.user?.name} ${comment.user?.lastName}',
+                          status: comment.user?.email,
+                          time: comment.createdAt,
+                          haveMedia: false,
+                          comment: comment.content,
+                          haveReplies: false,
+                        );
+                      },
+                    )),
             ),
             Padding(
               padding: const EdgeInsets.all(8.0),

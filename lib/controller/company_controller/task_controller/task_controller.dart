@@ -219,7 +219,7 @@ class TaskController extends GetxController {
       var newComment = CommentModel.fromJson(responseData['data']);
       var task = tasks.firstWhere((task) => task.taskID == taskId);
       task.comments.add(newComment);
-      fetchComments(taskId);
+      loadMoreComments(taskId);
       update();
     } else {
       Get.snackbar('Error', 'Failed to add comment');
@@ -228,16 +228,12 @@ class TaskController extends GetxController {
 
 //load more comments
   Future<void> loadMoreComments(int taskId) async {
-    if (isLoadingMore.value || !hasMoreComments.value) return;
-
-    isLoadingMore.value = true;
-
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
       final response = await http.get(
         Uri.parse(
-            'https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments?page=$currentPage'),
+            'https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments?page=$currentPage&limit=10'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -247,36 +243,33 @@ class TaskController extends GetxController {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
-        print("Odgovor: $responseData");
 
+        // Assuming responseData contains a list of comments
         if (responseData is List) {
           var newComments = responseData.map<CommentModel>((json) {
             return CommentModel.fromJson(json);
           }).toList();
 
           if (newComments.isNotEmpty) {
-            // Dodajte nove komentare u postojeću listu
-            comments.addAll(newComments);
-            currentPage++; // Povećajte broj stranice
+            comments.addAll(newComments); // Append new comments
+            currentPage++; // Increment page for the next batch
           }
 
+          // Check if fewer than 10 comments were returned, meaning no more comments
           if (newComments.length < 10) {
-            // Nema više komentara za učitavanje
             hasMoreComments.value = false;
           }
         } else {
-          // Obrada neočekivanog formata odgovora
-          hasMoreComments.value = false;
           Get.snackbar('Error', 'Unexpected response format.');
+          hasMoreComments.value = false;
         }
       } else {
-        // Obrada greške statusa
         Get.snackbar('Error',
             'Failed to load more comments. Status code: ${response.statusCode}');
       }
     } catch (e) {
       print("Error loading more comments: $e");
-      Get.snackbar('Error', 'An error occurred while loading more comments');
+      Get.snackbar('Error', 'An error occurred while loading more comments.');
     } finally {
       isLoadingMore.value = false;
     }
@@ -312,11 +305,7 @@ class TaskController extends GetxController {
             return CommentModel.fromJson(json);
           }).toList();
 
-          if (currentPage == 1) {
-            comments.assignAll(newComments);
-          } else {
-            comments.addAll(newComments);
-          }
+          comments.assignAll(newComments);
 
           if (newComments.length < 10) {
             hasMoreComments.value = false;
