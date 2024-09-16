@@ -233,7 +233,7 @@ class TaskController extends GetxController {
       String? token = prefs.getString('token');
       final response = await http.get(
         Uri.parse(
-            'https://app.asqa-tasko.com/api/v1/tasks/$taskId/comments?page=$currentPage&limit=10'),
+            'https://app.asqa-tasko.com/api/v1/tasks/${taskId}/comments?page=${currentPage}'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -243,33 +243,37 @@ class TaskController extends GetxController {
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
-
-        // Assuming responseData contains a list of comments
+        print("Error ${responseData}");
         if (responseData is List) {
           var newComments = responseData.map<CommentModel>((json) {
             return CommentModel.fromJson(json);
           }).toList();
 
           if (newComments.isNotEmpty) {
-            comments.addAll(newComments); // Append new comments
-            currentPage++; // Increment page for the next batch
+            // Append new comments instead of replacing the list
+            comments.addAll(newComments);
+            currentPage++; // Increment page number
+          } else {
+            comments.clear();
           }
 
-          // Check if fewer than 10 comments were returned, meaning no more comments
           if (newComments.length < 10) {
+            // No more comments to load
             hasMoreComments.value = false;
           }
         } else {
-          Get.snackbar('Error', 'Unexpected response format.');
+          // Handle unexpected response format
           hasMoreComments.value = false;
+          Get.snackbar('Error', 'Unexpected response format.');
         }
       } else {
+        // Handle error status
         Get.snackbar('Error',
             'Failed to load more comments. Status code: ${response.statusCode}');
       }
     } catch (e) {
       print("Error loading more comments: $e");
-      Get.snackbar('Error', 'An error occurred while loading more comments.');
+      Get.snackbar('Error', 'An error occurred while loading more comments');
     } finally {
       isLoadingMore.value = false;
     }
