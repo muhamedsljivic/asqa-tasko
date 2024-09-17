@@ -79,10 +79,21 @@ class _ConnectedUsersScreenState extends State<ConnectedUsersScreen> {
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundImage: data.profileImage != null
-                        ? NetworkImage('https://app.asqa-tasko.com/${data.profileImage!}')
-                        : AssetImage('assets/images/profile_icon.png') as ImageProvider,
+                            ? NetworkImage(
+                                'https://app.asqa-tasko.com/${data.profileImage!}')
+                            : AssetImage('assets/images/profile_icon.png')
+                                as ImageProvider,
                       ),
-                      title: Text('${data.name} ${data.lastName}'),
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${data.name} ${data.lastName}'),
+                          Text(
+                            '${data.email}',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                        ],
+                      ),
                       trailing: Obx(() => Icon(
                             controller.selectedUserIds.contains(data.userID)
                                 ? Icons.check_box
