@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'dart:convert';
 
 class PublicProfileModel {
@@ -28,7 +29,7 @@ class NotificationModel {
   final DateTime createdAt;
   final DateTime updatedAt;
   final PublicProfileModel? user;
-  final int? connectionId; // Dodano
+  final int? connectionId;
 
   NotificationModel({
     required this.id,
@@ -38,7 +39,7 @@ class NotificationModel {
     required this.createdAt,
     required this.updatedAt,
     this.user,
-    this.connectionId, // Dodano
+    this.connectionId,
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
@@ -52,7 +53,16 @@ class NotificationModel {
       user: json['user'] != null
           ? PublicProfileModel.fromJson(json['user'])
           : null,
-      connectionId: json['connection_id'], // Dodano
+      connectionId: json['connection_id'],
     );
+  }
+
+  // Metoda za formatiranje datuma
+  String getFormattedCreatedAt() {
+    return DateFormat('yyyy-MM-dd HH:mm').format(createdAt);
+  }
+
+  String getFormattedUpdatedAt() {
+    return DateFormat('yyyy-MM-dd HH:mm').format(updatedAt);
   }
 }

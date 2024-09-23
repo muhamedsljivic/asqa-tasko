@@ -3,6 +3,7 @@ import 'package:task_management_app/view/widget/custom_app_bar.dart';
 import 'package:task_management_app/view/widget/notification_tiles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart'; // Dodajte intl paket
 
 class CNotifications extends StatelessWidget {
   const CNotifications({Key? key}) : super(key: key);
@@ -33,10 +34,14 @@ class CNotifications extends StatelessWidget {
                         itemCount: controller.notifications.length,
                         itemBuilder: (context, index) {
                           var data = controller.notifications[index];
+
+                          // Formatiranje vremena koristeći intl DateFormat
+                          String formattedTime = DateFormat('yyyy-MM-dd HH:mm').format(data.createdAt);
+
                           return NotificationTiles(
                             id: data.id, // Dodano za pozivanje markAsRead metode
-                            msg: data.data['message'] ?? 'Nema poruke', // Prikazivanje poruke iz data polja
-                            time: data.createdAt.toString(), // Prikazivanje vremena kreiranja
+                            msg: data.data['message'] ?? 'No message', // Prikazivanje poruke iz data polja
+                            time: formattedTime, // Prikazivanje formatiranog vremena kreiranja
                             requestToJoin: data.data['requestToJoin'] ?? false,
                           );
                         },
