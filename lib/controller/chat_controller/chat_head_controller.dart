@@ -263,49 +263,31 @@ class ChatHeadController extends GetxController {
     }
   }
 
-  Future<String?> checkConnectionStatus(int userId, int connectionId) async {
-    List? connections = await fetchSingleUsersConnections(userId);
-    List? connections2 = await fetchSingleUsersConnections(connectionId);
+ Future<String?> checkConnectionStatus(int userId, int connectionId) async {
+  List? connections = await fetchSingleUsersConnections(userId);
+  List? connections2 = await fetchSingleUsersConnections(connectionId);
 
-    // print('Connections for user $userId: $connections');
-    // print('Connections for user $connectionId: $connections2');
-
-    if (connections != null && connections2 != null) {
-      for (var connection in connections) {
-        if ((connection['user_id'] == userId &&
-                connection['connection_id'] == connectionId) ||
-            (connection['user_id'] == connectionId &&
-                connection['connection_id'] == userId)) {
-          if (connection['status'] == 'accepted') {
-            return 'accepted';
-          }
-        }
-      }
-
-      for (var connection in connections2) {
-        if ((connection['user_id'] == userId &&
-                connection['connection_id'] == connectionId) ||
-            (connection['user_id'] == connectionId &&
-                connection['connection_id'] == userId)) {
-          if (connection['status'] == 'pending' &&
-              connection['connection_id'] == userId) {
-            return 'should_confirm';
-          }
-        }
-      }
-
-      for (var connection in connections) {
-        if ((connection['user_id'] == userId &&
-                connection['connection_id'] == connectionId) ||
-            (connection['user_id'] == connectionId &&
-                connection['connection_id'] == userId)) {
-          return connection['status'];
-        }
+  if (connections != null && connections2 != null) {
+    // Provjera statusa konekcije u prvoj listi
+    for (var connection in connections) {
+      if ((connection['user_id'] == userId && connection['connection_id'] == connectionId) ||
+          (connection['user_id'] == connectionId && connection['connection_id'] == userId)) {
+        return connection['status'];  // Vraća status čim ga nađe
       }
     }
 
-    return 'connect';
+    // Provjera statusa konekcije u drugoj listi
+    for (var connection in connections2) {
+      if ((connection['user_id'] == userId && connection['connection_id'] == connectionId) ||
+          (connection['user_id'] == connectionId && connection['connection_id'] == userId)) {
+        return connection['status'];
+      }
+    }
   }
+
+  return 'connect';  // Ako ne pronađe konekciju, vraća 'connect'
+}
+
 
   Future<void> fetchAcceptedConnectionsExcludingCurrentUser() async {
     try {
@@ -436,6 +418,7 @@ class ChatHeadController extends GetxController {
       connectionsSearch.assignAll(connections.where((chatHead) {
         return chatHead.name.toLowerCase().contains(query.toLowerCase());
       }).toList());
+      
     }
   }
 
@@ -517,6 +500,8 @@ class ChatHeadController extends GetxController {
 
     if (response.statusCode == 201) {
       await fetchUsers();
+      await fetchConnections();
+      update(); 
       Get.snackbar('Success', 'Connection sent successfully');
     } else {
       Get.snackbar('Error', 'Failed to send connection');
@@ -639,6 +624,8 @@ class ChatHeadController extends GetxController {
       // Postavi cooldown od 5 minuta
       _connectionCooldowns[connectionID] =
           DateTime.now().add(Duration(minutes: 5));
+       await fetchUsers();
+      await fetchConnections();
       update();
     } else {
       Get.snackbar('Error', 'Failed to cancel connection request');

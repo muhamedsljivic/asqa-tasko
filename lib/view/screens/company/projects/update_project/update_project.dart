@@ -144,10 +144,11 @@ class _UpdateProjectState extends State<UpdateProject> {
                           return Chip(
                             avatar: CircleAvatar(
                               backgroundImage: user.profileImage != null
-                                  ? NetworkImage(user.profileImage!)
+                                  ? NetworkImage('https://app.asqa-tasko.com/${user.profileImage!}')
                                   : AssetImage(
                                           'assets/images/default_profile.png')
                                       as ImageProvider,
+
                             ),
                             label: Text('${user.name} ${user.lastName}'),
                             onDeleted: () {
