@@ -196,6 +196,8 @@ class ProjectController extends GetxController {
           assignees.assignAll((projectData['assignee_to'] as List)
               .map((assignee) => User.fromJson(assignee))
               .toList());
+              print('Assignees: ${assignees.map((user) => user.name).toList()}');
+
         }
       } else {
         print(

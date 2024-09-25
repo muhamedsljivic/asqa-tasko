@@ -27,7 +27,15 @@ class _UpdateProjectState extends State<UpdateProject> {
   @override
   void initState() {
     super.initState();
-    projectController.fetchProject(widget.projectID);
+   fetchProjectData();
+  }
+
+   Future<void> fetchProjectData() async {
+    await projectController.fetchProject(widget.projectID);
+    setState(() {
+      // Dodijelimo ID-jeve korisnika u 'assignedUserIds'
+      assignedUserIds = projectController.assignedUsers.map((user) => user.id).toList();
+    });
   }
 
   @override
