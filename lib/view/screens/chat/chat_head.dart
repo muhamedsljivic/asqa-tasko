@@ -18,6 +18,18 @@ class ChatHead extends StatefulWidget {
 
 class _ChatHeadState extends State<ChatHead> {
   final ChatHeadController chatHeadController = Get.find<ChatHeadController>();
+  Future<String?> _initializeConnectionStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? currentUserIDString = prefs.getString('user_id');
+    int currentUserID = int.parse(currentUserIDString ?? '0');
+
+    // Dohvatite kontroler
+    final chatHeadController = Get.find<ChatHeadController>();
+
+    // Proslijedite userID kako bi kontroler mogao dobiti status
+    return await chatHeadController.checkConnectionStatus(
+        currentUserID, currentUserID);
+  }
 
   int _currentIndex = 0;
   final List<String> _tabs = [
@@ -63,18 +75,24 @@ class _ChatHeadState extends State<ChatHead> {
                           (index) {
                             return Expanded(
                               child: GestureDetector(
-                           onTap: () {
-                                setState(() {
-                                  _currentIndex = index;
-                                });
-                                
-                                if (_currentIndex == 1) {
-                                  // Osvježi podatke za 'My Connections'
-                                  chatHeadController.fetchConnections().then((_) {
-                                    chatHeadController.update();  // Ažuriraj UI nakon preuzimanja podataka
-                                  });
-                                }
-                              },
+                              onTap: () {
+                                    setState(() {
+                                      _currentIndex = index;
+                                    });
+
+                                    if (_currentIndex == 0) {
+                                      chatHeadController.fetchConnections().then((_) {
+                                        chatHeadController.update(); // Sigurno ažuriraj UI
+                                      });
+                                    } else {
+                                      chatHeadController.fetchConnections().then((_) {
+                                        chatHeadController.update(); // Sigurno ažuriraj UI
+                                      });
+                                    }
+                                  },
+
+
+
                                 child: Container(
                                   height: 40,
                                   decoration: BoxDecoration(
@@ -154,55 +172,54 @@ class _ChatHeadState extends State<ChatHead> {
   }
 
   Widget _buildConnectionsList(
-  ChatHeadController controller, ScrollController scrollController) {
-    return CustomScrollView(
-      controller: scrollController,
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          sliver: Obx(() {
-            // Filtriraj samo korisnike sa statusom 'accepted'
-            var filteredConnections = controller.connectionsSearch
-                .where((user) => user.connectionStatus == 'accepted')
-                .toList();
+    ChatHeadController controller, ScrollController scrollController) {
+  return CustomScrollView(
+    controller: scrollController,
+    physics: const BouncingScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        sliver: Obx(() {
+          var filteredConnections = controller.connectionsSearch
+              .where((user) => user.connectionStatus == 'accepted')
+              .toList();
 
-            if (filteredConnections.isEmpty) {
-              return SliverToBoxAdapter(
-                child: Center(child: Text('No connections found')),
-              );
-            }
-
-            return SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  var data = filteredConnections[index];
-                  return ChatHeadTiles(
-                    name: data.name,
-                    lastName: data.lastName,
-                    userID: data.userID,
-                    email: data.email,
-                    isRecommendedList: false,
-                    profileImage: data.profileImage,
-                    connectionID: data.connectionID,
-                    connectionStatus: data.connectionStatus,
-                  );
-                },
-                childCount: filteredConnections.length,
-              ),
+          if (filteredConnections.isEmpty) {
+            return SliverToBoxAdapter(
+              child: Center(child: Text('No connections found')),
             );
-          }),
-        ),
-        SliverToBoxAdapter(
-          child: Obx(() {
-            return controller.isLoadingMoreConnections.value
-                ? Center(child: CircularProgressIndicator())
-                : SizedBox(height: 70);
-          }),
-        ),
-      ],
-    );
-  }
+          }
+
+          return SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                var data = filteredConnections[index];
+                return ChatHeadTiles(
+                  name: data.name,
+                  lastName: data.lastName,
+                  userID: data.userID,
+                  email: data.email,
+                  isRecommendedList: false,
+                  profileImage: data.profileImage,
+                  connectionID: data.connectionID,
+                  connectionStatus: data.connectionStatus,
+                );
+              },
+              childCount: filteredConnections.length,
+            ),
+          );
+        }),
+      ),
+      SliverToBoxAdapter(
+        child: Obx(() {
+          return controller.isLoadingMoreConnections.value
+              ? Center(child: CircularProgressIndicator())
+              : SizedBox(height: 70);
+        }),
+      ),
+    ],
+  );
+}
 
 
   Widget search() {
@@ -406,8 +423,7 @@ class _ChatHeadTilesState extends State<ChatHeadTiles> {
                   chatHeadController.startCooldown(widget.userID!);
                   _startCancelTimer(); // Start timer on cancel request
                   setState(() {
-                    _connectionStatusFuture =
-                        _initializeConnectionStatus(); // Refresh status
+                    _connectionStatusFuture = _initializeConnectionStatus();
                   });
                 }
               };

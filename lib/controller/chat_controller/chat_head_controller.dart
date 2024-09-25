@@ -263,6 +263,7 @@ class ChatHeadController extends GetxController {
     }
   }
 
+
  Future<String?> checkConnectionStatus(int userId, int connectionId) async {
   List? connections = await fetchSingleUsersConnections(userId);
   List? connections2 = await fetchSingleUsersConnections(connectionId);

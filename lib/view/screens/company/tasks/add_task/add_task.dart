@@ -25,7 +25,7 @@ class AddTask extends StatelessWidget {
     final RxString selectedProjectName = ''.obs;
     final RxInt selectedProjectId = 0.obs;
     final LoginController loginController = Get.find<LoginController>();
-    final RxString selectedStatus = ''.obs;
+    final RxString selectedStatus = 'starting'.obs;
     final RxList<User> assignedUsers = <User>[].obs;
     final Rx<User?> selectedUser = Rx<User?>(null);
 
@@ -90,9 +90,7 @@ class AddTask extends StatelessWidget {
                   return DropdownButton<String>(
                     isExpanded: true,
                     underline: SizedBox(),
-                    value: selectedStatus.value.isEmpty
-                        ? 'starting'
-                        : selectedStatus.value,
+                     value: selectedStatus.value,
                     items: ['starting', 'in_progress', 'completed']
                         .map((status) => DropdownMenuItem(
                               value: status,
@@ -170,7 +168,7 @@ class AddTask extends StatelessWidget {
                     taskDescriptionController.text,
                     selectedProjectId.value,
                     selectedUser.value?.id ?? 0,
-                    selectedStatus.value,
+                    selectedStatus.value.isEmpty ? 'starting' : selectedStatus.value,
                   );
 
                   if (success) {
