@@ -63,7 +63,7 @@ class TasKWidget extends StatelessWidget {
                 projectDesc: project.projectDesc,
                 projectStatus: project.statuses,
                 urgentProject: project.statuses == 'starting',
-                indicatorProgress: project.indicatorProgress,
+                indicatorProgress: project.indicatorProgress.value,
                 assignees: project.assignees,
                 ownerID: project.ownerID,
               ),
@@ -118,15 +118,15 @@ class TasKWidget extends StatelessWidget {
                     ),
                     MyText(
                       text:
-                          '${getProgress(project.indicatorProgress)}% complete',
+                          '${getProgress(project.indicatorProgress.value)}% complete',
                       size: 12,
-                      color: getProgressBarColor(project.indicatorProgress),
+                      color: getProgressBarColor(project.indicatorProgress.value),
                     ),
                   ],
                 ),
                 LinearPercentIndicator(
                   lineHeight: 7,
-                  percent: project.indicatorProgress,
+                  percent: project.indicatorProgress.value,
                   alignment: MainAxisAlignment.center,
                   padding: EdgeInsets.zero,
                   barRadius: const Radius.circular(50),
@@ -140,7 +140,7 @@ class TasKWidget extends StatelessWidget {
                       width: 13,
                       height: 13,
                       decoration: BoxDecoration(
-                        color: getProgressBarColor(project.indicatorProgress),
+                        color: getProgressBarColor(project.indicatorProgress.value),
                         border: Border.all(
                           width: 2.0,
                           color: kPrimaryColor,
@@ -150,7 +150,7 @@ class TasKWidget extends StatelessWidget {
                     ),
                   ),
                   backgroundColor: const Color(0xffF4F4FF),
-                  progressColor: getProgressBarColor(project.indicatorProgress),
+                  progressColor: getProgressBarColor(project.indicatorProgress.value),
                 ),
                 Row(
                   children: [

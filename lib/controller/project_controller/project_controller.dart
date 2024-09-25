@@ -43,7 +43,6 @@ class ProjectController extends GetxController {
       final sharedPreferences = await SharedPreferences.getInstance();
       final token = sharedPreferences.getString('token');
 
-      // Handle missing token
       if (token == null) {
         print('Error: Missing authentication token');
         isLoading.value = false;
@@ -59,34 +58,31 @@ class ProjectController extends GetxController {
         },
       );
 
-      print('Odgovor od api za projekte: ${response.body}');
-
-      // Handle successful response
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body) as Map<String, dynamic>;
 
-        // Check for valid data structure
         if (!responseData.containsKey('data') || responseData['data'] == null) {
           print('Error: Invalid response data format');
           return;
         }
 
         final projectsData = responseData['data'] as List<dynamic>;
-
         projects.clear();
+
         for (final project in projectsData) {
-          if (project == null) {
-            continue; // Skip null projects
-          }
+          if (project == null) continue;
 
           final projectModel = ProjectModel.fromJson(project);
 
           // Fetch tasks for the project
           await fetchTasksForProject(projectModel);
 
-          // Calculate and set project progress
-          projectModel.indicatorProgress =
-              calculateTaskProgress(projectModel.tasks);
+          // Set the initial progress from API if needed
+          // Only update if tasks are empty or not yet set
+          if (projectModel.tasks.isEmpty) {
+            projectModel.indicatorProgress.value =
+                (project['progress'] ?? 0.0).toDouble();
+          }
 
           projects.add(projectModel);
         }
@@ -125,20 +121,18 @@ class ProjectController extends GetxController {
 
       if (response.statusCode == 200) {
         List<dynamic> tasksData = json.decode(response.body)['data'];
-
-        // Parsiraj zadatke
         List<TaskModel> tasks =
             tasksData.map((taskJson) => TaskModel.fromJson(taskJson)).toList();
 
-        // Izračunaj napredak
+        // Calculate progress based on tasks
         double progress = calculateTaskProgress(tasks);
 
-        // Ažuriraj model projekta sa zadacima i izračunatim napretkom
+        // Update project model with tasks and calculated progress
         projectModel.tasks = tasks;
-        projectModel.indicatorProgress = progress;
+        projectModel.indicatorProgress.value = progress; // Update progress
 
         print(
-            'Project ${projectModel.projectName} has progress: ${projectModel.indicatorProgress * 100}%');
+            'Project ${projectModel.projectName} has progress: ${projectModel.indicatorProgress.value * 100}%');
       } else {
         print(
             'Error fetching tasks for project ${projectModel.id}: ${response.statusCode}');
@@ -255,6 +249,7 @@ class ProjectController extends GetxController {
             isPublic: isPublic,
             bucketStatus: bucketStatus,
             userCount: userCount,
+            indicatorProgress: (data['progress'] ?? 0.0).toDouble().obs,
           );
 
           projects.add(project);

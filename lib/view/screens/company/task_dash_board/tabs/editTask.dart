@@ -224,6 +224,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                         _selectedAssigneeId?.value ?? 0,
                         _taskController.selectedStatus.value,
                       );
+                      await _projectController.fetchProjects();
                       // Get.snackbar('Success', 'Task updated successfully',
                       //     snackPosition: SnackPosition.BOTTOM,
                       //     backgroundColor: Colors.green,
