@@ -249,7 +249,8 @@ class ProjectController extends GetxController {
             isPublic: isPublic,
             bucketStatus: bucketStatus,
             userCount: userCount,
-            indicatorProgress: (data['progress'] ?? 0.0).toDouble().obs,
+            indicatorProgress: (data['progress'] != null ? (data['progress'] as num).toDouble() : 0.0).obs,
+
           );
 
           projects.add(project);
