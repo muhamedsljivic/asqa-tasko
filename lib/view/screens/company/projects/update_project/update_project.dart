@@ -195,7 +195,7 @@ class _UpdateProjectState extends State<UpdateProject> {
                       projectController.selectedStatus.value,
                       assignedUserIds);
                 },
-                text: 'Edit Project',
+                text: 'Save',
               ),
             ),
           ),
