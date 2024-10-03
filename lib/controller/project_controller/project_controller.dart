@@ -15,12 +15,14 @@ class ProjectController extends GetxController {
   var isLoading = false.obs;
   var assignees = <User>[].obs;
   Timer? _timer;
+  int? projectOwnerId;
 
   @override
   void onInit() {
     super.onInit();
     fetchProjects();
     startAutoRefresh();
+    
   }
 
   @override
@@ -39,7 +41,6 @@ class ProjectController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Retrieve token from SharedPreferences
       final sharedPreferences = await SharedPreferences.getInstance();
       final token = sharedPreferences.getString('token');
 
@@ -49,7 +50,6 @@ class ProjectController extends GetxController {
         return;
       }
 
-      // Fetch projects from API
       final response = await http.get(
         Uri.parse('https://app.asqa-tasko.com/api/v1/projects?limit=10'),
         headers: {
@@ -73,23 +73,13 @@ class ProjectController extends GetxController {
           if (project == null) continue;
 
           final projectModel = ProjectModel.fromJson(project);
-
-          // Fetch tasks for the project
           await fetchTasksForProject(projectModel);
-
-          // Set the initial progress from API if needed
-          // Only update if tasks are empty or not yet set
-          if (projectModel.tasks.isEmpty) {
-            projectModel.indicatorProgress.value =
-                (project['progress'] ?? 0.0).toDouble();
-          }
+          await updateProjectStatus(projectModel);
 
           projects.add(projectModel);
         }
 
-        projects.sort((a, b) =>
-            b.updatedAt?.compareTo(a.updatedAt!) ??
-            b.createdAt!.compareTo(a.createdAt!));
+        projects.sort((a, b) => b.updatedAt?.compareTo(a.updatedAt!) ?? b.createdAt!.compareTo(a.createdAt!));
       } else {
         print('Error fetching projects: Status code ${response.statusCode}');
       }
@@ -111,8 +101,7 @@ class ProjectController extends GetxController {
       }
 
       final response = await http.get(
-        Uri.parse(
-            'https://app.asqa-tasko.com/api/v1/projects/${projectModel.id}/tasks'),
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/${projectModel.id}/tasks'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -121,21 +110,15 @@ class ProjectController extends GetxController {
 
       if (response.statusCode == 200) {
         List<dynamic> tasksData = json.decode(response.body)['data'];
-        List<TaskModel> tasks =
-            tasksData.map((taskJson) => TaskModel.fromJson(taskJson)).toList();
+        List<TaskModel> tasks = tasksData.map((taskJson) => TaskModel.fromJson(taskJson)).toList();
 
-        // Calculate progress based on tasks
         double progress = calculateTaskProgress(tasks);
 
-        // Update project model with tasks and calculated progress
         projectModel.tasks = tasks;
-        projectModel.indicatorProgress.value = progress; // Update progress
+        projectModel.indicatorProgress.value = progress;
 
-        print(
-            'Project ${projectModel.projectName} has progress: ${projectModel.indicatorProgress.value * 100}%');
       } else {
-        print(
-            'Error fetching tasks for project ${projectModel.id}: ${response.statusCode}');
+        print('Error fetching tasks for project ${projectModel.id}: ${response.statusCode}');
       }
     } catch (e) {
       print('Error: $e');
@@ -144,65 +127,72 @@ class ProjectController extends GetxController {
 
   double calculateTaskProgress(List<TaskModel> tasks) {
     if (tasks.isEmpty) {
-      print('No tasks found for the project.');
       return 0.0;
     }
 
-    int completedTasks =
-        tasks.where((task) => task.status == "completed").length;
-
-    // Ispisivanje broja zadataka i broja završenih zadataka u konzolu
-    print('Total tasks: ${tasks.length}');
-    print('Completed tasks: $completedTasks');
-
+    int completedTasks = tasks.where((task) => task.status == "completed").length;
     return completedTasks / tasks.length;
   }
 
-  Future<void> fetchProject(int projectID) async {
+Future<void> updateProjectStatus(ProjectModel projectModel) async {
+  try {
+    print('Calling updateProjectStatus for project: ${projectModel.projectName}');
+    int completedTasks = projectModel.tasks.where((task) => task.status == "completed").length;
+    int inProgressTasks = projectModel.tasks.where((task) => task.status == "in_progress").length;
+
+    String newStatus = 'starting';
+
+    print('Completed tasks: $completedTasks, In progress tasks: $inProgressTasks, Total tasks: ${projectModel.tasks.length}');
+
+    if (completedTasks == projectModel.tasks.length) {
+      newStatus = 'completed';
+    } else if (inProgressTasks > 0) {
+      newStatus = 'in_progress';
+    }
+
+    // Koristimo `.value` za pristup `RxString`
+   if (projectModel.statuses != newStatus) {
+  projectModel.statuses = newStatus;
+}
+
+  } catch (e) {
+    print('Error updating project status: $e');
+  }
+}
+
+
+
+
+  Future<void> updateProject(int projectID, String name, String description, String status, List<int> assignee_to) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-
       if (token == null) {
         print('Error: No token found');
         throw Exception('No token found');
       }
 
-      final url =
-          Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID');
-      print('Fetching project with ID: $projectID from URL: $url');
-
-      final response = await http.get(
-        url,
+      final response = await http.put(
+        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
+        body: json.encode({
+          'project_name': name,
+          'project_desc': description,
+          'statuses': status,
+          'assigneeTo': assignee_to,
+        }),
       );
 
-      print('Response status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        Map<String, dynamic> responseData = json.decode(response.body);
-        var projectData = responseData['data'];
-
-        projectNameController.text = projectData['project_name'];
-        projectDescriptionController.text = projectData['project_desc'];
-        selectedStatus.value = projectData['statuses'];
-
-        // Handle assignees
-        if (projectData['assignee_to'] != null) {
-          assignees.assignAll((projectData['assignee_to'] as List)
-              .map((assignee) => User.fromJson(assignee))
-              .toList());
-              print('Assignees: ${assignees.map((user) => user.name).toList()}');
-
-        }
+      if (response.statusCode == 202) {
+        fetchProjects();
+        Get.back();
+        Get.snackbar('Success', 'Project updated successfully');
       } else {
-        print(
-            'Error: Failed to fetch project with status code ${response.statusCode}');
-        throw Exception('Failed to fetch project');
+        print('Error: Failed to update project with status code ${response.statusCode}');
+        throw Exception('Failed to update project');
       }
     } catch (e) {
       print('Error: $e');
@@ -210,8 +200,8 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<bool> addProject(
-      String name, String description, List<int> assignee_to) async {
+  // Metoda za dodavanje novog projekta
+  Future<bool> addProject(String name, String description, List<int> assignee_to) async {
     try {
       isLoading.value = true;
 
@@ -234,34 +224,8 @@ class ProjectController extends GetxController {
       );
 
       if (response.statusCode == 201) {
-        Map<String, dynamic> responseData = json.decode(response.body);
-
-        if (responseData.containsKey('data') && responseData['data'] != null) {
-          Map<String, dynamic> data = responseData['data'];
-          String projectName = data['project_name'] ?? '';
-          String projectDesc = data['project_desc'] ?? '';
-          String statuses = data['statuses'] ?? '';
-          bool isPublic = data['is_public'] ?? false;
-          String bucketStatus = data['bucket_status'] ?? '';
-          int userCount = data['user_count'] ?? 0;
-          ProjectModel project = ProjectModel(
-            projectName: projectName,
-            projectDesc: projectDesc,
-            statuses: statuses,
-            isPublic: isPublic,
-            bucketStatus: bucketStatus,
-            userCount: userCount,
-            indicatorProgress: (data['progress'] != null ? (data['progress'] as num).toDouble() : 0.0).obs,
-
-          );
-
-          projects.add(project);
-          fetchProjects();
-          return true;
-        } else {
-          print('Error: Invalid response data');
-          return false;
-        }
+        fetchProjects();
+        return true;
       } else {
         Get.snackbar('Error', 'Failed to add project');
         return false;
@@ -275,68 +239,40 @@ class ProjectController extends GetxController {
     }
   }
 
-  Future<void> updateProject(int projectID, String name, String description,
-      String status, List<int> assignee_to) async {
+  Future<void> fetchProject(int projectID) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString('token');
-      print(token);
+
       if (token == null) {
-        print('Error: No token found');
         throw Exception('No token found');
       }
 
-      final response = await http.put(
-        Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID'),
+      final url = Uri.parse('https://app.asqa-tasko.com/api/v1/projects/$projectID');
+      final response = await http.get(
+        url,
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
-        body: json.encode({
-          'project_name': name,
-          'project_desc': description,
-          'statuses': status,
-          'assigneeTo': assignee_to,
-        }),
       );
 
-      print('Response status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
+      if (response.statusCode == 200) {
+        Map<String, dynamic> responseData = json.decode(response.body);
+        var projectData = responseData['data'];
 
-      if (response.statusCode == 202) {
-        fetchProjects();
+        projectNameController.text = projectData['project_name'];
+        projectDescriptionController.text = projectData['project_desc'];
+        selectedStatus.value = projectData['statuses'];
 
-        Get.back();
-        Get.snackbar('Success', 'Project updated successfully');
+        if (projectData['assignee_to'] != null) {
+          assignees.assignAll((projectData['assignee_to'] as List).map((assignee) => User.fromJson(assignee)).toList());
+        }
       } else {
-        print(
-            'Error: Failed to update project with status code ${response.statusCode}');
-        throw Exception('Failed to update project');
+        throw Exception('Failed to fetch project');
       }
     } catch (e) {
-      print('Error: $e');
       throw e;
-    }
-  }
-
-  Future<void> updateProjectProgress(int projectId) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-
-    final response = await http.post(
-      Uri.parse(
-          'https://app.asqa-tasko.com/api/v1/projects/$projectId/update-progress'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      print('Project progress updated successfully');
-    } else {
-      print(
-          'Failed to update project progress. Status code: ${response.statusCode}');
     }
   }
 
@@ -355,13 +291,16 @@ class ProjectController extends GetxController {
     );
 
     if (response.statusCode == 204) {
-      fetchProjects(); // Refresh projects list after deleting project
+      fetchProjects();
     } else {
       Get.snackbar('Error', 'Failed to delete project');
     }
 
     isLoading.value = false;
   }
+
+  List<ProjectModel> get getProjects => projects.toList();
+  List<User> get assignedUsers => assignees;
 
   String getReadableStatus(String status) {
     switch (status) {
@@ -376,10 +315,6 @@ class ProjectController extends GetxController {
         return status;
     }
   }
-
-  List<ProjectModel> get getProjects => projects.toList();
-
-  List<User> get assignedUsers => assignees;
 }
 
 class User {
@@ -399,10 +334,11 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-        id: json['id'],
-        name: json['name'],
-        lastName: json['last_name'],
-        email: json['email'],
-        profilePicture: json['profile_picture'] ?? '');
+      id: json['id'],
+      name: json['name'],
+      lastName: json['last_name'],
+      email: json['email'],
+      profilePicture: json['profile_picture'] ?? '',
+    );
   }
 }

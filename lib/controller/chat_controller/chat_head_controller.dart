@@ -16,6 +16,7 @@ class ChatHeadController extends GetxController {
   var selectedUserIds = <int>[].obs;
   var connections = <ChatHeadModel>[].obs;
   var connectionsSearch = <ChatHeadModel>[].obs;
+   String? token;
 
   var currentPage = 1.obs;
   var totalPages = 1.obs;

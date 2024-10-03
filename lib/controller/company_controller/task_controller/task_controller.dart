@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_management_app/controller/project_controller/project_controller.dart';
 import 'dart:convert';
 import 'dart:async';
 
@@ -57,6 +58,9 @@ class TaskController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    tasks.listen((taskList) {
+      checkAndUpdateProjectStatus();
+    });
   }
 
   @override
@@ -70,6 +74,15 @@ class TaskController extends GetxController {
       // fetchTasks();
     });
   }
+
+  void checkAndUpdateProjectStatus() {
+    if (projectsId != null) {
+      ProjectController projectController = Get.find<ProjectController>();
+      projectController.fetchProject(projectsId!);
+      print('Tasks updated, checking project status...');
+    }
+  }
+  
 
   void fetchTasks(int? projectId) async {
     isLoading.value = true;

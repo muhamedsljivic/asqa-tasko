@@ -23,18 +23,26 @@ class _UpdateProjectState extends State<UpdateProject> {
   final ProjectController projectController = Get.put(ProjectController());
   final ChatHeadController chatHeadController = Get.put(ChatHeadController());
   List<int> assignedUserIds = [];
+  int? projectOwnerId;
 
   @override
   void initState() {
     super.initState();
-   fetchProjectData();
+    fetchProjectData();
   }
 
-   Future<void> fetchProjectData() async {
+  // Metoda za dohvatanje podataka o projektu
+  Future<void> fetchProjectData() async {
     await projectController.fetchProject(widget.projectID);
     setState(() {
-      // Dodijelimo ID-jeve korisnika u 'assignedUserIds'
+      // Postavi ID-jeve korisnika
       assignedUserIds = projectController.assignedUsers.map((user) => user.id).toList();
+
+      // Postavi ID vlasnika projekta
+      projectOwnerId = projectController.projectOwnerId;
+      if (projectOwnerId != null && !assignedUserIds.contains(projectOwnerId)) {
+        assignedUserIds.add(projectOwnerId!);
+      }
     });
   }
 
@@ -54,45 +62,30 @@ class _UpdateProjectState extends State<UpdateProject> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Polje za unos naziva projekta
                 AddProjectInputField(
                   labelText: 'Project name',
                   hintText: 'Type here...',
                   controller: projectController.projectNameController,
                 ),
+                
+                // Polje za unos opisa projekta
                 AddProjectInputField(
                   labelText: 'Project description (1000)',
                   hintText: 'Type here...',
                   controller: projectController.projectDescriptionController,
                   maxLines: 4,
                 ),
-                // Obx(() {
-                //   return DropdownButton<String>(
-                //     isExpanded: true,
-                //     underline: SizedBox(),
-                //     value: projectController.selectedStatus.value,
-                //     items: ['starting', 'in_progress', 'completed']
-                //         .map((status) => DropdownMenuItem(
-                //               value: status,
-                //               child: Text(
-                //                   projectController.getReadableStatus(status)),
-                //             ))
-                //         .toList(),
-                //     onChanged: (String? value) {
-                //       if (value != null) {
-                //         projectController.selectedStatus.value = value;
-                //         print(value);
-                //       }
-                //     },
-                //   );
-                // }),
-                SizedBox(
-                  height: 20,
-                ),
+                SizedBox(height: 20),
+
+                // Naslov za dodavanje korisnika
                 MyText(
                   text: 'User assignments',
                   weight: FontWeight.w500,
                   paddingBottom: 8.0,
                 ),
+                
+                // Red sa dugmetom za dodavanje korisnika i prikazom postojećih korisnika
                 Row(
                   children: [
                     Padding(
@@ -103,11 +96,20 @@ class _UpdateProjectState extends State<UpdateProject> {
                                 fromAddTask: false,
                                 assignedUserIds: assignedUserIds,
                               ));
-                          print(result);
 
                           if (result != null) {
                             setState(() {
-                              assignedUserIds = result;
+                              // Ispravno konvertovanje `result` u `List<int>`
+                              assignedUserIds = [
+                                ...assignedUserIds,
+                                ...result.map((e) => e as int).toSet().toList()
+                              ];
+
+                              // Provjeri da li vlasnik projekta ostaje u listi
+                              if (projectOwnerId != null &&
+                                  !assignedUserIds.contains(projectOwnerId)) {
+                                assignedUserIds.add(projectOwnerId!);
+                              }
                             });
                           }
                         },
@@ -118,16 +120,8 @@ class _UpdateProjectState extends State<UpdateProject> {
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: const ClipRRect(
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(100)),
+                              borderRadius: BorderRadius.all(Radius.circular(100)),
                               child: SizedBox(
-                                // height: 38,
-                                // width: 38,
-                                // child: Icon(
-                                //   Icons.add,
-                                //   size: 30,
-                                //   color: kSecondaryColor,
-                                // ),
                                 child: Text("Add Users"),
                               ),
                             ),
@@ -135,27 +129,29 @@ class _UpdateProjectState extends State<UpdateProject> {
                         ),
                       ),
                     ),
+
+                    // Prikaz liste korisnika u obliku Chip-ova
                     Expanded(
                       child: Wrap(
                         spacing: 8.0,
                         children: assignedUserIds.map((userId) {
-                          final user = chatHeadController.chatHeads
-                              .firstWhere((user) => user.userID == userId);
+                          final user = chatHeadController.chatHeads.firstWhere((user) => user.userID == userId);
+                          bool isProjectOwner = userId == projectOwnerId;
+
                           return Chip(
                             avatar: CircleAvatar(
                               backgroundImage: user.profileImage != null
                                   ? NetworkImage('https://app.asqa-tasko.com/${user.profileImage!}')
-                                  : AssetImage(
-                                          'assets/images/default_profile.png')
-                                      as ImageProvider,
-
+                                  : AssetImage('assets/images/default_profile.png') as ImageProvider,
                             ),
-                            label: Text('${user.name} ${user.lastName}'),
-                            onDeleted: () {
-                              setState(() {
-                                assignedUserIds.remove(userId);
-                              });
-                            },
+                            label: Text('${user.name} ${user.lastName}${isProjectOwner ? " (Owner)" : ""}'),
+                            onDeleted: isProjectOwner
+                                ? null
+                                : () {
+                                    setState(() {
+                                      assignedUserIds.remove(userId);
+                                    });
+                                  },
                           );
                         }).toList(),
                       ),
@@ -167,6 +163,8 @@ class _UpdateProjectState extends State<UpdateProject> {
           ),
         ],
       ),
+
+      // Navigacioni bar sa Save dugmetom
       bottomNavigationBar: BottomAppBar(
         elevation: 0,
         child: SizedBox(
@@ -182,18 +180,24 @@ class _UpdateProjectState extends State<UpdateProject> {
                     Get.snackbar('Error', 'Name is required');
                     return;
                   }
-                  if (projectController
-                      .projectDescriptionController.text.isEmpty) {
+                  if (projectController.projectDescriptionController.text.isEmpty) {
                     Get.snackbar('Error', 'Description is required');
                     return;
                   }
 
+                  // Provjeri da li vlasnik projekta ostaje u listi
+                  if (projectOwnerId != null && !assignedUserIds.contains(projectOwnerId)) {
+                    assignedUserIds.add(projectOwnerId!);
+                  }
+
+                  // Ažuriranje projekta
                   await projectController.updateProject(
-                      widget.projectID,
-                      projectController.projectNameController.text,
-                      projectController.projectDescriptionController.text,
-                      projectController.selectedStatus.value,
-                      assignedUserIds);
+                    widget.projectID,
+                    projectController.projectNameController.text,
+                    projectController.projectDescriptionController.text,
+                    projectController.selectedStatus.value,
+                    assignedUserIds,
+                  );
                 },
                 text: 'Save',
               ),

@@ -41,6 +41,7 @@ class LoginController extends GetxController {
     String? token = prefs.getString('token');
 
     if (token != null) {
+      Get.find<ChatHeadController>().token = token;
       String userId = prefs.getString('user_id') ?? '';
       await getUserInfo(token, int.parse(userId));
 

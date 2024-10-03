@@ -394,10 +394,12 @@ class _ChatHeadTilesState extends State<ChatHeadTiles> {
           return SizedBox.shrink();
         }
 
-        if (widget.isRecommendedList == true &&
-            connectionStatus == "accepted") {
+       if (widget.isRecommendedList == true && connectionStatus == "accepted") {
           return SizedBox.shrink();
+        } else if (widget.isRecommendedList == false) {
+          connectionStatus = "accepted";  // Uvijek prikazuj Disconnect dugme u My Connections tabu
         }
+
 
         // Determine button text and action based on connection status
         String buttonText = '';
