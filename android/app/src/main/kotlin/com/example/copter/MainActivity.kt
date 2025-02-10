@@ -1,4 +1,4 @@
-package com.example.task_management_app
+package com.asqatasko.tasko
 
 import io.flutter.embedding.android.FlutterActivity
 

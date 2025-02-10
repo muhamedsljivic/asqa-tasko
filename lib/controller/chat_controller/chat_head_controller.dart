@@ -272,22 +272,40 @@ class ChatHeadController extends GetxController {
   if (connections != null && connections2 != null) {
     // Provjera statusa konekcije u prvoj listi
     for (var connection in connections) {
-      if ((connection['user_id'] == userId && connection['connection_id'] == connectionId) ||
-          (connection['user_id'] == connectionId && connection['connection_id'] == userId)) {
-        return connection['status'];  // Vraća status čim ga nađe
+      if (connection['user_id'] == userId && connection['connection_id'] == connectionId) {
+        // Trenutni korisnik je inicijator
+        if (connection['status'] == 'pending') {
+          return 'cancel_request'; // Prikazuje "Cancel Request" za inicijatora
+        }
+        return connection['status'];
+      } else if (connection['user_id'] == connectionId && connection['connection_id'] == userId) {
+        // Trenutni korisnik je primalac
+        if (connection['status'] == 'pending') {
+          return 'should_confirm'; // Prikazuje "Accept" za primaoca
+        }
+        return connection['status'];
       }
     }
 
     // Provjera statusa konekcije u drugoj listi
     for (var connection in connections2) {
-      if ((connection['user_id'] == userId && connection['connection_id'] == connectionId) ||
-          (connection['user_id'] == connectionId && connection['connection_id'] == userId)) {
+      if (connection['user_id'] == userId && connection['connection_id'] == connectionId) {
+        // Trenutni korisnik je inicijator
+        if (connection['status'] == 'pending') {
+          return 'cancel_request'; // Prikazuje "Cancel Request" za inicijatora
+        }
+        return connection['status'];
+      } else if (connection['user_id'] == connectionId && connection['connection_id'] == userId) {
+        // Trenutni korisnik je primalac
+        if (connection['status'] == 'pending') {
+          return 'should_confirm'; // Prikazuje "Accept" za primaoca
+        }
         return connection['status'];
       }
     }
   }
 
-  return 'connect';  // Ako ne pronađe konekciju, vraća 'connect'
+  return 'connect'; // Ako nema konekcije, vraća "Connect"
 }
 
 
